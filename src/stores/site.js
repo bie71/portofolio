@@ -107,6 +107,14 @@ const defaultSiteData = {
         link: 'https://github.com/bie71/smartseller-lite',
         tags: ['Vue 3', 'Golang', 'PostgreSQL', 'Dropship Management'],
       },
+      {
+        id: 'project-8',
+        title: 'OrderLite 📦',
+        description: 'Aplikasi pencatatan pesanan & produk offline-first dengan kompresi gambar native Rust milidetik, ekspor resi PNG instan, dan sinkronisasi cadangan Google Drive OAuth2.',
+        image: '/img/foto/orderlite.png',
+        link: 'https://github.com/bie71/order-lite',
+        tags: ['React Native', 'Expo', 'SQLite WAL', 'Native Rust Bridge', 'Google Drive REST API'],
+      },
     ],
   },
   clients: {
