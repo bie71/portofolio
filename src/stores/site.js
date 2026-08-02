@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 
-const STORAGE_KEY = 'portfolio-site-data-v7';
+const STORAGE_KEY = 'portfolio-site-data-v8';
 const THEME_KEY = 'portfolio-theme';
 
 const defaultSiteData = {
@@ -52,11 +52,20 @@ const defaultSiteData = {
     description: 'Beberapa karya dan eksperimen terbaru.',
     items: [
       {
+        id: 'project-10',
+        title: 'Spring Boot PostgreSQL CRUD',
+        category: 'java',
+        description: 'Aplikasi REST API CRUD Produk Toko berbasis Spring Boot 3, Spring Data JPA, database PostgreSQL, containerization Docker Compose, serta dokumentasi interaktif Swagger UI.',
+        image: '/img/foto/springboot-crud.jpg',
+        link: 'https://github.com/bie71/springboot-crud',
+        tags: ['Spring Boot 3', 'Java 17', 'PostgreSQL', 'Docker', 'Swagger UI'],
+      },
+      {
         id: 'project-9',
         title: 'NexusBank CLI',
         category: 'java',
         description: 'Aplikasi perbankan CLI berbasis Java 17 & OOP murni dengan kustom exception handling, JUnit 5 unit testing, dan enkapsulasi file persistence JSON (Jackson).',
-        image: '/img/foto/nexusbank-cli.png',
+        image: '/img/foto/nexusbank-cli.jpg',
         link: 'https://github.com/bie71/java-nexusBank-cli',
         tags: ['Java 17', 'OOP', 'JUnit 5', 'Jackson JSON', 'Maven'],
       },
