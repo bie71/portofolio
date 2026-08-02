@@ -2,7 +2,7 @@
   <section id="home" class="bg-transparent pt-36 backdrop-blur-sm dark:bg-dark dark:bg-opacity-80">
     <div class="container">
       <div ref="wrapperEl" class="div-RL flex flex-wrap">
-        <div class="w-full self-center px-4 lg:w-1/2">
+        <div class="w-full self-center px-4 lg:w-1/2 mb-10">
           <h1 class="text-base font-semibold text-primary md:text-xl">
             {{ store.data.hero.greeting }}
             <span ref="nameEl" class="mt-1 block text-4xl font-bold text-dark dark:text-white lg:text-5xl">
