@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 
-const STORAGE_KEY = 'portfolio-site-data-v6';
+const STORAGE_KEY = 'portfolio-site-data-v7';
 const THEME_KEY = 'portfolio-theme';
 
 const defaultSiteData = {
@@ -52,8 +52,18 @@ const defaultSiteData = {
     description: 'Beberapa karya dan eksperimen terbaru.',
     items: [
       {
+        id: 'project-9',
+        title: 'NexusBank CLI',
+        category: 'java',
+        description: 'Aplikasi perbankan CLI berbasis Java 17 & OOP murni dengan kustom exception handling, JUnit 5 unit testing, dan enkapsulasi file persistence JSON (Jackson).',
+        image: '/img/foto/nexusbank-cli.png',
+        link: 'https://github.com/bie71/java-nexusBank-cli',
+        tags: ['Java 17', 'OOP', 'JUnit 5', 'Jackson JSON', 'Maven'],
+      },
+      {
         id: 'project-1',
         title: 'Personal Web Portfolio',
+        category: 'web',
         description: 'Web portfolio modern berbasis Vue 3 dan Tailwind CSS dengan dark mode, custom GSAP animations, dan bento grid layout yang responsif.',
         image: '/img/foto/web-portofolio.png',
         link: 'https://github.com/bie71/portofolio',
@@ -62,6 +72,7 @@ const defaultSiteData = {
       {
         id: 'project-2',
         title: 'Open Music API',
+        category: 'web',
         description: 'RESTful API untuk platform musik dengan fitur autentikasi JWT, kolaborasi, unggah gambar, dan ekspor album berbasis antrean pesan.',
         image: '/img/foto/Open-music-api.png',
         link: 'https://github.com/bie71/open_music_api',
@@ -70,6 +81,7 @@ const defaultSiteData = {
       {
         id: 'project-3',
         title: 'Application Game Store',
+        category: 'go',
         description: 'Aplikasi pengelola kupon game otomatis dengan arsitektur bersih (Clean Architecture) untuk pembuatan prefix kode, kriteria diskon, dan minimum pembelian.',
         image: '/img/foto/Game-store.png',
         link: 'https://github.com/bie71/assignment-final-project',
@@ -78,6 +90,7 @@ const defaultSiteData = {
       {
         id: 'project-4',
         title: 'eMeeting - Room Booking System',
+        category: 'go',
         description: 'Sistem pemesanan ruang rapat tangguh dengan Fiber router, integrasi Supabase Database, konfigurasi Viper, dan dokumentasi Swagger UI otomatis.',
         image: '/img/foto/emeeting.png',
         link: 'https://github.com/bie71/e-meeting',
@@ -86,6 +99,7 @@ const defaultSiteData = {
       {
         id: 'project-5',
         title: 'Gudang App',
+        category: 'mobile',
         description: 'Aplikasi inventori offline-first dengan progres stok visual, asisten profit margin cerdas (AI), sinkronisasi asinkron 2 arah Google Sheets, dan pelaporan PDF/CSV.',
         image: '/img/foto/gudang-app.png',
         link: 'https://github.com/bie71/gudang-app',
@@ -94,6 +108,7 @@ const defaultSiteData = {
       {
         id: 'project-6',
         title: 'KumpulKuy Meetup Coordinator',
+        category: 'mobile',
         description: 'Platform koordinasi janji temu real-time terintegrasi LeafletJS Map, rute jalan OSRM, pelacakan GPS latar belakang, dan obrolan grup dengan status centang baca (✓✓).',
         image: '/img/foto/kumpulkuy.png',
         link: 'https://github.com/bie71/kumpulkuy',
@@ -102,6 +117,7 @@ const defaultSiteData = {
       {
         id: 'project-7',
         title: 'SmartSeller Lite',
+        category: 'go',
         description: 'Manajer pesanan ritel & dropship untuk melacak transaksi penjualan harian, mengoordinasikan pesanan supplier, dan menganalisis performa laba bersih.',
         image: '/img/foto/smartseller.png',
         link: 'https://github.com/bie71/smartseller-lite',
@@ -110,6 +126,7 @@ const defaultSiteData = {
       {
         id: 'project-8',
         title: 'OrderLite 📦',
+        category: 'mobile',
         description: 'Aplikasi pencatatan pesanan & produk offline-first dengan kompresi gambar native Rust milidetik, ekspor resi PNG instan, dan sinkronisasi cadangan Google Drive OAuth2.',
         image: '/img/foto/orderlite.png',
         link: 'https://github.com/bie71/order-lite',

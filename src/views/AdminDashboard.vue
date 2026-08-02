@@ -153,6 +153,15 @@
                 <label class="text-sm font-semibold text-slate-300">Deskripsi</label>
                 <textarea v-model="item.description" rows="3" class="admin-input"></textarea>
               </div>
+              <div>
+                <label class="text-sm font-semibold text-slate-300">Kategori</label>
+                <select v-model="item.category" class="admin-input">
+                  <option value="java">Java</option>
+                  <option value="go">Golang</option>
+                  <option value="mobile">Mobile (React Native)</option>
+                  <option value="web">Web & API</option>
+                </select>
+              </div>
               <div class="md:col-span-2">
                 <label class="text-sm font-semibold text-slate-300">Gambar</label>
                 <input v-model="item.image" type="text" class="admin-input" />
