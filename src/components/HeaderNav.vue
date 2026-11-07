@@ -1,143 +1,241 @@
 <template>
-  <header :class="['absolute top-0 left-0 z-50 w-full', { 'navbar-fixed': isSticky }]">
-    <div class="container">
-      <div class="navnav relative flex items-center justify-around">
-        <div class="px-4">
-          <a href="#home" @click.prevent="scrollTo('home')">
-            <img :src="brandLogoUrl" :alt="store.data.brand.name" class="w-36 drop-shadow-md" />
-          </a>
-        </div>
-        <div class="flex items-center px-4">
+  <div>
+    <!-- Reading Progress Bar -->
+    <div
+      id="scroll-progress"
+      class="scroll-progress-bar"
+      :style="{ width: `${scrollProgress}%` }"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Main Navigation Bar -->
+    <header id="navbar" class="site-header" :class="{ scrolled: isScrolled }">
+      <div class="container header-container">
+        <!-- Brand Logo -->
+        <a href="#hero" class="brand-logo" aria-label="Habibi Homepage">
+          <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
+          <span class="availability-badge" title="Tersedia untuk proyek">
+            <span class="pulse-dot"></span>
+            <span class="status-label">Open for Work</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Menu -->
+        <nav class="desktop-nav" aria-label="Navigasi Utama">
+          <ul class="nav-list">
+            <li v-for="item in navItems" :key="item.href">
+              <a
+                :href="item.href"
+                class="nav-link"
+                :class="{ active: activeSection === item.id }"
+              >
+                {{ item.label }}
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Header Action -->
+        <div class="header-action">
+          <!-- Theme Toggle Button -->
           <button
+            id="theme-toggle"
+            class="theme-toggle-btn"
             type="button"
-            name="hamburger"
-            class="absolute right-4 block lg:hidden"
-            @click="toggleMenu"
-            :aria-expanded="isMenuOpen"
-            aria-controls="nav-menu"
+            :aria-label="themeStore.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'"
+            title="Ganti Tema"
+            @click="themeStore.toggleTheme"
           >
-            <span class="hamburger-line origin-top-left transition duration-300 ease-in-out" :class="{ 'rotate-45 translate-y-[10px]': isMenuOpen }"></span>
-            <span class="hamburger-line transition duration-300 ease-in-out" :class="{ 'scale-0': isMenuOpen }"></span>
-            <span class="hamburger-line origin-bottom-left transition duration-300 ease-in-out" :class="{ '-rotate-45 -translate-y-[10px]': isMenuOpen }"></span>
+            <!-- Sun icon (shown in dark mode) -->
+            <svg
+              class="sun-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <!-- Moon icon (shown in light mode) -->
+            <svg
+              class="moon-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
           </button>
 
-          <nav
-            id="nav-menu"
-            :class="[
-              'absolute right-4 top-full w-full max-w-[250px] origin-top-right rounded-lg bg-white bg-opacity-70 py-5 font-medium shadow-lg transition duration-300 ease-in-out dark:bg-dark dark:shadow-slate-600 lg:static lg:block lg:max-w-full lg:scale-100 lg:bg-transparent lg:uppercase lg:shadow-none lg:dark:bg-transparent',
-              isMenuOpen ? 'scale-100' : 'scale-0 lg:scale-100'
-            ]"
-          >
-            <ul class="block lg:flex">
-              <li v-for="link in store.data.navLinks" :key="link.target" class="group">
-                <a
-                  :href="`#${link.target}`"
-                  @click.prevent="scrollTo(link.target)"
-                  class="mx-8 flex pt-2.5 pb-1.5 text-sm text-dark transition duration-300 group-hover:text-primary dark:text-white lg:mx-4"
-                  :class="{ active: activeSection === link.target }"
-                >
-                  {{ link.label }}
-                </a>
-              </li>
-              <li class="flex items-center">
-                <div class="mt-2 ml-6 flex items-center">
-                  <img :src="lightIconUrl" alt="light" class="mr-3 h-6 w-6" />
-                  <label class="inline-flex cursor-pointer items-center">
-                    <input type="checkbox" class="hidden" :checked="store.isDark" @change="store.toggleTheme" />
-                    <div class="flex h-5 w-9 items-center rounded-full border-2 border-primary bg-slate-500 p-[2px]">
-                      <div
-                        class="toggle-circle h-4 w-4 rounded-full bg-white transition duration-300 ease-in-out"
-                        :class="{ 'translate-x-3': store.isDark }"
-                      ></div>
-                    </div>
-                  </label>
-                  <img :src="darkIconUrl" alt="dark" class="ml-3 h-6 w-6" />
-                </div>
-              </li>
-            </ul>
-          </nav>
-        </div>
+          <!-- Contact CTA -->
+          <a href="#contact" class="btn btn-outline btn-sm">Mari Diskusi</a>
 
-        <div class="medsos hidden items-center justify-center lg:flex">
-          <a
-            v-for="social in store.data.socials"
-            :key="social.id"
-            :href="social.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mr-3 flex h-6 w-6 items-center justify-center rounded-lg transition duration-200 hover:bg-primary hover:text-white"
+          <!-- Mobile Hamburger Toggle -->
+          <button
+            id="menu-toggle"
+            class="menu-toggle-btn"
+            type="button"
+            :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
+            aria-controls="mobile-nav"
+            aria-label="Buka menu navigasi"
+            @click="toggleMobileMenu"
           >
-            <SocialIcon :icon="social.icon" :size="25" />
-          </a>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+          </button>
         </div>
       </div>
-    </div>
-  </header>
+
+      <!-- Mobile Drawer Navigation -->
+      <div
+        id="mobile-nav"
+        class="mobile-nav-drawer"
+        :class="{ open: isMobileMenuOpen }"
+        :aria-hidden="isMobileMenuOpen ? 'false' : 'true'"
+      >
+        <div class="mobile-nav-inner">
+          <ul class="mobile-nav-list">
+            <li v-for="item in navItems" :key="`mob-${item.href}`">
+              <a
+                :href="item.href"
+                class="mobile-nav-link"
+                :class="{ active: activeSection === item.id }"
+                @click="closeMobileMenu"
+              >
+                {{ item.label }}
+              </a>
+            </li>
+          </ul>
+          <div class="mobile-nav-footer">
+            <p class="text-muted text-sm">bie77.habibi@gmail.com</p>
+            <div class="mobile-social-row">
+              <a
+                href="https://github.com/bie71"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-icon-btn"
+                aria-label="GitHub"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
+                  />
+                </svg>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/77habibi/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-icon-btn"
+                aria-label="LinkedIn"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76c.94 0 1.7-.76 1.7-1.7 0-.93-.76-1.7-1.7-1.7-.93 0-1.7.77-1.7 1.7 0 .94.77 1.7 1.7 1.7m1.4 9.74v-8.37H5.06v8.37h2.8z"
+                  />
+                </svg>
+              </a>
+              <a
+                href="https://instagram.com/biie.7"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-icon-btn"
+                aria-label="Instagram"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useSiteStore } from '../stores/site';
-import SocialIcon from './SocialIcon.vue';
-import { resolveAssetUrl } from '../utils/assets';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { useThemeStore } from '../stores/theme';
 
-const store = useSiteStore();
+const themeStore = useThemeStore();
 
-const isMenuOpen = ref(false);
-const isSticky = ref(false);
-const activeSection = ref(store.data.navLinks?.[0]?.target ?? 'home');
-let observer;
+const navItems = [
+  { id: 'hero', label: 'Beranda', href: '#hero' },
+  { id: 'about', label: 'Tentang', href: '#about' },
+  { id: 'skills', label: 'Keahlian', href: '#skills' },
+  { id: 'portfolio', label: 'Proyek', href: '#portfolio' },
+  { id: 'blog', label: 'Blog', href: '#blog' },
+  { id: 'contact', label: 'Kontak', href: '#contact' },
+];
 
-const brandLogoUrl = computed(() => resolveAssetUrl(store.data.brand.logo) || resolveAssetUrl(store.defaultSiteData.brand.logo));
-const lightIconUrl = resolveAssetUrl('img/icon/light-mode.svg');
-const darkIconUrl = resolveAssetUrl('img/icon/dark-mode.svg');
+const isScrolled = ref(false);
+const scrollProgress = ref(0);
+const isMobileMenuOpen = ref(false);
+const activeSection = ref('hero');
 
-const toggleMenu = () => {
-  isMenuOpen.value = !isMenuOpen.value;
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
 };
 
-const scrollTo = (target) => {
-  const element = document.getElementById(target);
-  if (!element) return;
-  element.scrollIntoView({ behavior: 'smooth' });
-  activeSection.value = target;
-  isMenuOpen.value = false;
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false;
 };
 
 const handleScroll = () => {
-  isSticky.value = window.scrollY > 64;
-};
+  const scrollY = window.scrollY || window.pageYOffset;
+  isScrolled.value = scrollY > 20;
 
-const registerScrollSpy = () => {
-  const ids = store.data.navLinks.map((link) => link.target);
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          activeSection.value = entry.target.id;
-        }
-      });
-    },
-    { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.25, 0.5] }
-  );
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  if (docHeight > 0) {
+    scrollProgress.value = Math.min(100, Math.max(0, (scrollY / docHeight) * 100));
+  }
 
-  ids.forEach((id) => {
-    const section = document.getElementById(id);
-    if (section) {
-      observer.observe(section);
+  // Active section spy
+  const sectionIds = ['hero', 'about', 'skills', 'portfolio', 'blog', 'contact'];
+  for (const id of sectionIds) {
+    const el = document.getElementById(id);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= 140 && rect.bottom >= 140) {
+        activeSection.value = id;
+        break;
+      }
     }
-  });
+  }
 };
 
 onMounted(() => {
-  registerScrollSpy();
+  themeStore.initTheme();
+  handleScroll();
   window.addEventListener('scroll', handleScroll, { passive: true });
 });
 
-onBeforeUnmount(() => {
+onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
-  if (observer) {
-    observer.disconnect();
-  }
 });
 </script>

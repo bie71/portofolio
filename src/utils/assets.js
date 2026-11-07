@@ -23,3 +23,6 @@ export const resolveAssetUrl = (value) => {
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
   return `${normalizedBase}${sanitized}`;
 };
+
+export const getAssetUrl = resolveAssetUrl;
+export default resolveAssetUrl;

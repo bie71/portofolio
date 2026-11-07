@@ -1,120 +1,380 @@
 <template>
-  <section id="home" class="bg-transparent pt-36 backdrop-blur-sm dark:bg-dark dark:bg-opacity-80">
-    <div class="container">
-      <div ref="wrapperEl" class="div-RL flex flex-wrap">
-        <div class="w-full self-center px-4 lg:w-1/2 mb-10">
-          <h1 class="text-base font-semibold text-primary md:text-xl">
-            {{ store.data.hero.greeting }}
-            <span ref="nameEl" class="mt-1 block text-4xl font-bold text-dark dark:text-white lg:text-5xl">
-              {{ store.data.hero.name }}
-            </span>
-          </h1>
-          <h2 ref="subtitleEl" class="mb-5 text-lg font-medium text-secondary dark:text-third lg:text-2xl">
-            <span v-if="primaryRole">{{ primaryRole }}</span>
-            <template v-for="role in otherRoles" :key="role">
-              <span class="px-1">|</span>
-              <span class="text-dark dark:text-white">{{ role }}</span>
-            </template>
-          </h2>
-          <p class="mb-8 font-medium leading-relaxed text-secondary dark:text-third">
-            {{ store.data.hero.description }}
-          </p>
+  <section id="hero" ref="heroSectionRef" class="hero-section parallax-wrapper" aria-label="Bagian Pengenalan">
+    <!-- Parallax Background Layer 0 -->
+    <div
+      class="parallax-layer layer-back"
+      :style="{ transform: `translate3d(0, ${parallaxOffsets.bg}px, 0)` }"
+      aria-hidden="true"
+    >
+      <div class="geo-decor circle-large"></div>
+      <div class="geo-decor square-rotated"></div>
+    </div>
 
+    <div class="container hero-container relative z-10">
+      <!-- Left Column: Typography & CTAs -->
+      <div
+        class="hero-content"
+        :style="{ transform: `translate3d(0, ${parallaxOffsets.content}px, 0)` }"
+      >
+        <div class="hero-badge">
+          <span class="badge-icon">⚡</span>
+          <span>Software Engineer • Backend & Mobile Specialist</span>
+        </div>
+
+        <h1 class="hero-title">
+          Halo Semua 👋, Saya <span class="gradient-text">Habibi</span>
+        </h1>
+
+        <div class="hero-role-wrapper">
+          <span class="role-prefix">Fokus Rekayasa:</span>
+          <span class="typing-role">{{ currentTypingText }}<span class="typing-cursor">|</span></span>
+        </div>
+
+        <p class="hero-description">
+          Membangun aplikasi mobile offline-first, sistem pelacakan lokasi real-time, dan arsitektur backend tangguh berskala produksi yang siap mendukung pertumbuhan bisnis Anda.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="hero-cta-group">
           <a
-            :href="store.data.hero.cta.href"
-            class="inline-flex items-center rounded-xl bg-primary py-3 px-8 text-base font-semibold text-white shadow-sm transition duration-300 ease-in-out hover:opacity-80 hover:shadow-lg"
+            href="mailto:bie77.habibi@gmail.com?subject=Tawaran%20Kolaborasi"
+            class="btn btn-primary"
           >
-            <img :src="ctaIconUrl" alt="email" class="-ml-2 mr-3 w-6 h-6 object-contain" />
-            {{ store.data.hero.cta.text }}
+            <img
+              :src="resolveAssetUrl('img/icon/gmail.svg')"
+              alt="Gmail"
+              class="btn-icon-svg"
+              width="20"
+              height="20"
+            />
+            <span>Hubungi via Email</span>
+          </a>
+          <a href="#portfolio" class="btn btn-secondary">
+            <span>Lihat Proyek Pilihan</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
+            </svg>
+          </a>
+          <a
+            href="https://github.com/bie71"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost"
+            aria-label="Profil GitHub Habibi"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
+              />
+            </svg>
+            <span>GitHub</span>
           </a>
         </div>
 
-        <div class="mt-10 w-full self-end px-4 md:mt-0 lg:w-1/2">
-          <div class="relative mt-10 lg:right-0 lg:mt-9">
+        <!-- Quick Metrics Bar -->
+        <div class="hero-stats-row">
+          <div class="stat-item">
+            <div class="stat-number">10+</div>
+            <div class="stat-label">Proyek Produksi</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number">4+</div>
+            <div class="stat-label">Tech Stack Utama</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Clean Architecture</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive 3D Depth Card with Parallax Badges & Code Particles -->
+      <div class="hero-visual-col">
+        <!-- Floating Code Particles (Artistically positioned in right zone around avatar card) -->
+        <div
+          class="code-particles-zone"
+          :style="{ transform: `translate3d(0, ${parallaxOffsets.particles}px, 0)` }"
+          aria-hidden="true"
+        >
+          <span class="code-chip chip-1">&lt;CleanArchitecture /&gt;</span>
+          <span class="code-chip chip-2">sync.Mutex</span>
+          <span class="code-chip chip-3">WAL: PRAGMA</span>
+          <span class="code-chip chip-4">HTTP 200 OK</span>
+        </div>
+
+        <div
+          ref="tiltCardRef"
+          class="hero-tilt-card tilt-element"
+          :style="cardStyle"
+          @mouseenter="onMouseEnter"
+          @mousemove="onMouseMove"
+          @mouseleave="onMouseLeave"
+        >
+          <!-- Glow backdrop -->
+          <div class="tilt-glow" :style="glowStyle"></div>
+
+          <!-- Hero Image Wrapper -->
+          <div class="hero-avatar-frame">
             <img
-              ref="imageEl"
-              :src="heroImageUrl"
-              alt="hero"
-              class="imghabibi relative z-10 mx-auto mb-5 max-w-full rounded-3xl drop-shadow-lg hover:-translate-y-2 hover:drop-shadow-2xl dark:shadow-slate-400"
+              :src="resolveAssetUrl('img/boy.png')"
+              alt="Ilustrasi Developer Habibi"
+              class="hero-avatar-img"
+              width="420"
+              height="420"
+              fetchpriority="high"
             />
-            <span class="absolute bottom-20 left-1/2 -translate-x-1/2 md:scale-125">
-              <svg
-                class="drop-shadow-md"
-                width="400"
-                height="400"
-                viewBox="0 0 200 200"
-                fill-opacity="0.8"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  :fill="store.data.hero.backgroundShapeColor"
-                  d="M33.3,-50.9C47.6,-49.5,66.5,-49.4,75.6,-41.1C84.8,-32.9,84.3,-16.4,81.6,-1.6C78.9,13.3,74,26.6,65.8,36.5C57.5,46.4,45.9,52.9,34.4,60C22.9,67.1,11.4,74.9,0.2,74.5C-11,74.1,-22,65.7,-34.9,59.4C-47.8,53,-62.6,48.8,-71.2,39.3C-79.8,29.8,-82.2,14.9,-80.3,1.1C-78.5,-12.7,-72.3,-25.5,-66.1,-39.1C-59.9,-52.8,-53.6,-67.4,-42.6,-70.7C-31.6,-74,-15.8,-65.9,-3.1,-60.5C9.6,-55.1,19.1,-52.4,33.3,-50.9Z"
-                  transform="translate(100 100) scale(1.2)"
-                />
+          </div>
+
+          <!-- Floating Parallax Card 1 (Top Left): Backend Architect -->
+          <div
+            class="floating-badge badge-top-left"
+            :style="{ transform: `translate3d(0, ${parallaxOffsets.badge1}px, 0)` }"
+          >
+            <div class="badge-icon-box bg-blue-subtle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+                <rect x="2" y="2" width="20" height="8" rx="2" />
+                <rect x="2" y="14" width="20" height="8" rx="2" />
+                <line x1="6" y1="6" x2="6.01" y2="6" />
+                <line x1="6" y1="18" x2="6.01" y2="18" />
               </svg>
-            </span>
+            </div>
+            <div class="badge-meta">
+              <div class="badge-heading">Backend Architect</div>
+              <div class="badge-sub">Golang Fiber & Spring Boot</div>
+            </div>
+          </div>
+
+          <!-- Floating Parallax Card 2 (Bottom Right): Offline-First -->
+          <div
+            class="floating-badge badge-bottom-right"
+            :style="{ transform: `translate3d(0, ${parallaxOffsets.badge2}px, 0)` }"
+          >
+            <div class="badge-icon-box bg-emerald-subtle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                <rect x="5" y="2" width="14" height="20" rx="2" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+            </div>
+            <div class="badge-meta">
+              <div class="badge-heading">Offline-First Mobile</div>
+              <div class="badge-sub">React Native & SQLite WAL</div>
+            </div>
+          </div>
+
+          <!-- Floating Parallax Card 3 (Bottom Left): Clean Architecture -->
+          <div
+            class="floating-badge badge-bottom-left"
+            :style="{ transform: `translate3d(0, ${parallaxOffsets.badge3}px, 0)` }"
+          >
+            <div class="badge-icon-box bg-amber-subtle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+                <path d="M12 2l9 4.9V17L12 22 3 17V6.9L12 2z" />
+                <path d="M12 12l9-4.9M12 12v10M12 12L3 7.1" />
+              </svg>
+            </div>
+            <div class="badge-meta">
+              <div class="badge-heading">Clean Architecture</div>
+              <div class="badge-sub">Domain Driven & Modular</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- Scroll Indicator Down -->
+    <a href="#about" class="scroll-down-indicator" aria-label="Scroll ke bagian Tentang Saya">
+      <span class="mouse-icon">
+        <span class="wheel-icon"></span>
+      </span>
+      <span class="scroll-hint">Gulir ke bawah</span>
+    </a>
   </section>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
-import { gsap } from 'gsap';
-import TextPlugin from 'gsap/TextPlugin';
-import { useSiteStore } from '../stores/site';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { resolveAssetUrl } from '../utils/assets';
 
-const store = useSiteStore();
+// --- Typewriter Effect ---
+const words = [
+  'Golang • Fiber & Gorm',
+  'Java 17 • Spring Boot 3',
+  'React Native • SQLite WAL',
+  'Node.js • Clean Architecture',
+];
 
-const nameEl = ref(null);
-const subtitleEl = ref(null);
-const imageEl = ref(null);
-const wrapperEl = ref(null);
+const currentTypingText = ref(words[0]);
+let wordIndex = 0;
+let charIndex = words[0].length;
+let isDeleting = true;
+let typingTimeout = null;
 
-const roles = computed(() => store.data.hero.roles || []);
-const primaryRole = computed(() => roles.value[0] || '');
-const otherRoles = computed(() => roles.value.slice(1));
-const heroImageUrl = computed(() => resolveAssetUrl(store.data.hero.heroImage) || resolveAssetUrl(store.defaultSiteData.hero.heroImage));
-const ctaIconUrl = computed(() => resolveAssetUrl(store.data.hero.cta?.icon) || resolveAssetUrl(store.defaultSiteData.hero.cta.icon));
+const typeStep = () => {
+  const currentWord = words[wordIndex];
 
-onMounted(() => {
-  if (wrapperEl.value) {
-    wrapperEl.value.classList.add('div-show');
+  if (isDeleting) {
+    charIndex--;
+    currentTypingText.value = currentWord.substring(0, charIndex);
+  } else {
+    charIndex++;
+    currentTypingText.value = currentWord.substring(0, charIndex);
   }
 
+  let delay = isDeleting ? 40 : 90;
+
+  if (!isDeleting && charIndex === currentWord.length) {
+    delay = 2000;
+    isDeleting = true;
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false;
+    wordIndex = (wordIndex + 1) % words.length;
+    delay = 400;
+  }
+
+  typingTimeout = setTimeout(typeStep, delay);
+};
+
+// --- 3D Card Tilt Interaction ---
+const tiltCardRef = ref(null);
+const tiltX = ref(0);
+const tiltY = ref(0);
+const glowX = ref(50);
+const glowY = ref(50);
+const isHovering = ref(false);
+
+const cardStyle = computed(() => {
+  if (!isHovering.value) {
+    return {
+      transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
+      transition: 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)',
+    };
+  }
+  return {
+    transform: `perspective(1000px) rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg) scale3d(1.02, 1.02, 1.02)`,
+    transition: 'transform 0.1s ease-out',
+  };
+});
+
+const glowStyle = computed(() => ({
+  background: `radial-gradient(circle at ${glowX.value}% ${glowY.value}%, rgba(56, 189, 248, 0.25), transparent 70%)`,
+}));
+
+const onMouseEnter = () => {
+  isHovering.value = true;
+};
+
+const onMouseMove = (e) => {
+  if (!tiltCardRef.value) return;
+  const rect = tiltCardRef.value.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+
+  const maxTilt = 12;
+  tiltX.value = -((y - centerY) / centerY) * maxTilt;
+  tiltY.value = ((x - centerX) / centerX) * maxTilt;
+
+  glowX.value = (x / rect.width) * 100;
+  glowY.value = (y / rect.height) * 100;
+};
+
+const onMouseLeave = () => {
+  isHovering.value = false;
+  tiltX.value = 0;
+  tiltY.value = 0;
+};
+
+// --- Smooth Parallax Scroll Effect (Lerp with requestAnimationFrame) ---
+const heroSectionRef = ref(null);
+const currentScrollY = ref(0);
+let targetScrollY = 0;
+let rafId = null;
+let heroObserver = null;
+let isHeroVisible = true;
+
+const parallaxOffsets = computed(() => {
+  const y = currentScrollY.value;
+  return {
+    bg: -(y * 0.15).toFixed(2),
+    content: -(y * 0.06).toFixed(2),
+    particles: -(y * 0.22).toFixed(2),
+    badge1: -(y * 0.35).toFixed(2),
+    badge2: -(y * 0.48).toFixed(2),
+    badge3: -(y * 0.28).toFixed(2),
+  };
+});
+
+const updateParallax = () => {
+  targetScrollY = window.scrollY || 0;
+  currentScrollY.value += (targetScrollY - currentScrollY.value) * 0.12;
+
+  if (isHeroVisible && Math.abs(targetScrollY - currentScrollY.value) > 0.05) {
+    rafId = requestAnimationFrame(updateParallax);
+  } else if (isHeroVisible) {
+    rafId = requestAnimationFrame(updateParallax);
+  } else {
+    rafId = null;
+  }
+};
+
+const onWindowScroll = () => {
+  if (isHeroVisible && !rafId) {
+    rafId = requestAnimationFrame(updateParallax);
+  }
+};
+
+onMounted(() => {
+  typingTimeout = setTimeout(typeStep, 1800);
+
+  // Parallax setup
   if (typeof window !== 'undefined') {
-    gsap.registerPlugin(TextPlugin);
-
-    if (nameEl.value) {
-      gsap.to(nameEl.value, {
-        duration: 1.5,
-        delay: 1.2,
-        text: store.data.hero.name,
-      });
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    if ('IntersectionObserver' in window && heroSectionRef.value) {
+      heroObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isHeroVisible = entry.isIntersecting;
+            if (isHeroVisible && !rafId) {
+              rafId = requestAnimationFrame(updateParallax);
+            }
+          });
+        },
+        { threshold: 0 }
+      );
+      heroObserver.observe(heroSectionRef.value);
     }
+    rafId = requestAnimationFrame(updateParallax);
+  }
+});
 
-    if (subtitleEl.value) {
-      gsap.from(subtitleEl.value, {
-        duration: 1.5,
-        delay: 1.2,
-        x: -200,
-        opacity: 0,
-        ease: 'back',
-      });
-    }
-
-    if (imageEl.value) {
-      gsap.from(imageEl.value, {
-        duration: 1.5,
-        delay: 1,
-        opacity: 0,
-        y: -100,
-        ease: 'elastic',
-      });
-    }
+onUnmounted(() => {
+  if (typingTimeout) clearTimeout(typingTimeout);
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('scroll', onWindowScroll);
+  }
+  if (heroObserver) {
+    heroObserver.disconnect();
+  }
+  if (rafId) {
+    cancelAnimationFrame(rafId);
   }
 });
 </script>
+
+<style scoped>
+.typing-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  animation: blink 0.9s infinite;
+  color: var(--accent-cyan);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+</style>

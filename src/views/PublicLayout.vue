@@ -1,52 +1,54 @@
 <template>
-  <div class="relative min-h-screen overflow-hidden">
-    <Preloader v-if="showPreloader" />
-    <BackgroundWave />
+  <div class="site-wrapper relative min-h-screen selection:bg-cyan-500 selection:text-white">
+    <!-- Ambient Background Lighting & Grid -->
+    <AmbientBackground />
+
+    <!-- Navigation Header -->
     <HeaderNav />
-    <main>
+
+    <!-- Main Content -->
+    <main id="main-content">
       <HeroSection />
       <AboutSection />
+      <SkillsSection />
       <PortfolioSection />
       <BlogSection />
       <ContactSection />
     </main>
+
+    <!-- Footer -->
     <FooterSection />
-    <BackToTopButton />
+
+    <!-- Toast Notification -->
+    <ToastNotification />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from 'vue';
-import AOS from 'aos';
+import { onMounted } from 'vue';
+import AmbientBackground from '../components/AmbientBackground.vue';
 import HeaderNav from '../components/HeaderNav.vue';
-import BackgroundWave from '../components/BackgroundWave.vue';
 import HeroSection from '../components/HeroSection.vue';
 import AboutSection from '../components/AboutSection.vue';
+import SkillsSection from '../components/SkillsSection.vue';
 import PortfolioSection from '../components/PortfolioSection.vue';
 import BlogSection from '../components/BlogSection.vue';
 import ContactSection from '../components/ContactSection.vue';
 import FooterSection from '../components/FooterSection.vue';
-import BackToTopButton from '../components/BackToTopButton.vue';
-import Preloader from '../components/Preloader.vue';
-import { useSiteStore } from '../stores/site';
+import ToastNotification from '../components/ToastNotification.vue';
+import { useThemeStore } from '../stores/theme';
 
-const showPreloader = ref(true);
-const store = useSiteStore();
+const themeStore = useThemeStore();
 
 onMounted(() => {
-  showPreloader.value = true;
-  setTimeout(() => {
-    showPreloader.value = false;
-  }, 1500);
-
-  AOS.init({ once: true });
+  themeStore.initTheme();
 });
-
-watch(
-  () => store.data,
-  () => {
-    AOS.refreshHard();
-  },
-  { deep: true }
-);
 </script>
+
+<style scoped>
+.site-wrapper {
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+</style>
