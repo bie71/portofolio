@@ -6,6 +6,10 @@ on:
   push:
     branches: ["main"]
 
+  # Auto-update tech & cybersecurity news every 2 hours
+  schedule:
+    - cron: '0 */2 * * *'
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -37,6 +41,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm install
+      - name: Fetch latest tech news
+        run: npm run fetch:news
       - name: Build
         run: npm run build
       - name: Setup Pages

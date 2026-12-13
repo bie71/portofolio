@@ -48,7 +48,14 @@ onMounted(() => {
 <style scoped>
 .site-wrapper {
   background-color: var(--bg-base);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--text-main);
   transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+#main-content {
+  position: relative;
+  z-index: 1;
 }
 </style>

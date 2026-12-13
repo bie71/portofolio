@@ -3,9 +3,9 @@
     <div class="container footer-container">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="#hero" class="brand-logo" aria-label="Habibi Homepage">
+          <RouterLink to="/" class="brand-logo" aria-label="Habibi Homepage">
             <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
-          </a>
+          </RouterLink>
           <p class="footer-tagline">
             Rekayasa perangkat lunak modern dengan standar performa, keamanan, dan arsitektur bersih.
           </p>
@@ -13,12 +13,14 @@
 
         <nav class="footer-nav" aria-label="Navigasi Footer">
           <ul class="footer-links">
-            <li><a href="#hero">Beranda</a></li>
-            <li><a href="#about">Tentang</a></li>
-            <li><a href="#skills">Keahlian</a></li>
-            <li><a href="#portfolio">Proyek</a></li>
-            <li><a href="#blog">Blog</a></li>
-            <li><a href="#contact">Kontak</a></li>
+            <li><RouterLink to="/#hero">Beranda</RouterLink></li>
+            <li><RouterLink to="/#about">Tentang</RouterLink></li>
+            <li><RouterLink to="/#skills">Keahlian</RouterLink></li>
+            <li><RouterLink to="/#portfolio">Proyek</RouterLink></li>
+            <li><RouterLink to="/#blog">Blog</RouterLink></li>
+            <li><RouterLink to="/tools">Tools</RouterLink></li>
+            <li><RouterLink to="/news">News</RouterLink></li>
+            <li><RouterLink to="/#contact">Kontak</RouterLink></li>
           </ul>
         </nav>
       </div>

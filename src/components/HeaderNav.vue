@@ -12,22 +12,32 @@
     <header id="navbar" class="site-header" :class="{ scrolled: isScrolled }">
       <div class="container header-container">
         <!-- Brand Logo -->
-        <a href="#hero" class="brand-logo" aria-label="Habibi Homepage">
+        <RouterLink to="/" class="brand-logo" aria-label="Habibi Homepage">
           <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
           <span class="availability-badge" title="Tersedia untuk proyek">
             <span class="pulse-dot"></span>
             <span class="status-label">Open for Work</span>
           </span>
-        </a>
+        </RouterLink>
 
         <!-- Desktop Navigation Menu -->
         <nav class="desktop-nav" aria-label="Navigasi Utama">
           <ul class="nav-list">
-            <li v-for="item in navItems" :key="item.href">
+            <li v-for="item in navItems" :key="item.id">
+              <RouterLink
+                v-if="item.to"
+                :to="item.to"
+                class="nav-link"
+                :class="{ active: isNavActive(item) }"
+              >
+                {{ item.label }}
+              </RouterLink>
               <a
+                v-else
                 :href="item.href"
                 class="nav-link"
-                :class="{ active: activeSection === item.id }"
+                :class="{ active: isNavActive(item) }"
+                @click.prevent="navigateSection(item.id)"
               >
                 {{ item.label }}
               </a>
@@ -89,7 +99,7 @@
           </button>
 
           <!-- Contact CTA -->
-          <a href="#contact" class="btn btn-outline btn-sm">Mari Diskusi</a>
+          <a href="/#contact" class="btn btn-outline btn-sm" @click.prevent="navigateSection('contact')">Mari Diskusi</a>
 
           <!-- Mobile Hamburger Toggle -->
           <button
@@ -117,12 +127,22 @@
       >
         <div class="mobile-nav-inner">
           <ul class="mobile-nav-list">
-            <li v-for="item in navItems" :key="`mob-${item.href}`">
+            <li v-for="item in navItems" :key="`mob-${item.id}`">
+              <RouterLink
+                v-if="item.to"
+                :to="item.to"
+                class="mobile-nav-link"
+                :class="{ active: isNavActive(item) }"
+                @click="closeMobileMenu"
+              >
+                {{ item.label }}
+              </RouterLink>
               <a
+                v-else
                 :href="item.href"
                 class="mobile-nav-link"
-                :class="{ active: activeSection === item.id }"
-                @click="closeMobileMenu"
+                :class="{ active: isNavActive(item) }"
+                @click.prevent="navigateSection(item.id, true)"
               >
                 {{ item.label }}
               </a>
@@ -180,9 +200,12 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useThemeStore } from '../stores/theme';
 
 const themeStore = useThemeStore();
+const route = useRoute();
+const router = useRouter();
 
 const navItems = [
   { id: 'hero', label: 'Beranda', href: '#hero' },
@@ -190,6 +213,8 @@ const navItems = [
   { id: 'skills', label: 'Keahlian', href: '#skills' },
   { id: 'portfolio', label: 'Proyek', href: '#portfolio' },
   { id: 'blog', label: 'Blog', href: '#blog' },
+  { id: 'tools', label: 'Tools', to: '/tools' },
+  { id: 'news', label: 'News', to: '/news' },
   { id: 'contact', label: 'Kontak', href: '#contact' },
 ];
 
@@ -197,6 +222,23 @@ const isScrolled = ref(false);
 const scrollProgress = ref(0);
 const isMobileMenuOpen = ref(false);
 const activeSection = ref('hero');
+
+const isNavActive = (item) => {
+  if (item.to) return route.path === item.to;
+  return route.path === '/' && activeSection.value === item.id;
+};
+
+const navigateSection = async (sectionId, fromMobile = false) => {
+  if (fromMobile) closeMobileMenu();
+  if (route.path !== '/') {
+    await router.push({ path: '/', hash: `#${sectionId}` });
+    return;
+  }
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+};
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value;
