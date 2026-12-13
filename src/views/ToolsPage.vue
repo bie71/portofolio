@@ -56,7 +56,6 @@
               </button>
             </div>
             <div class="toolbar-group">
-              <button type="button" class="tool-btn" @click="loadJsonSample">Sample</button>
               <button type="button" class="tool-btn" @click="clearJson">Clear</button>
               <button
                 type="button"
@@ -85,7 +84,7 @@
                 v-model="jsonInput"
                 class="code-textarea"
                 spellcheck="false"
-                placeholder='Paste JSON di sini, contoh: {"name":"Bie77","stack":["Vue","Node"]}'
+                placeholder='Paste JSON di sini, contoh: {"service":"api-gateway","port":8080,"active":true}'
               ></textarea>
             </div>
 
@@ -124,7 +123,6 @@
               </button>
             </div>
             <div class="toolbar-group">
-              <button type="button" class="tool-btn" @click="loadYamlSample">Sample</button>
               <button type="button" class="tool-btn" @click="clearYaml">Clear</button>
               <button
                 type="button"
@@ -153,7 +151,7 @@
                 v-model="yamlInput"
                 class="code-textarea"
                 spellcheck="false"
-                placeholder="Paste YAML di sini..."
+                placeholder="Paste YAML di sini, contoh:&#10;service: api-gateway&#10;port: 8080&#10;active: true"
               ></textarea>
             </div>
 
@@ -211,7 +209,6 @@
               </div>
             </div>
             <div class="toolbar-group">
-              <button type="button" class="tool-btn" @click="loadHtmlSample">Sample</button>
               <button type="button" class="tool-btn" @click="clearHtml">Clear</button>
               <button
                 type="button"
@@ -252,7 +249,7 @@
                 v-model="htmlInput"
                 class="code-textarea"
                 spellcheck="false"
-                placeholder="Tulis atau paste kode HTML di sini..."
+                placeholder="Tulis atau paste kode HTML di sini, contoh:&#10;<div style='padding: 20px'>&#10;  <h1>Hello World</h1>&#10;</div>"
               ></textarea>
             </div>
 
@@ -821,18 +818,7 @@ const copyText = async (text, successMsg = 'Berhasil disalin ke clipboard!') => 
 };
 
 /* ---------------- 1. JSON Beautifier ---------------- */
-const jsonInput = ref(
-  JSON.stringify(
-    {
-      project: 'Bie77.dev Tools',
-      version: '1.0.0',
-      features: ['JSON Beautify', 'YAML Formatter', 'HTML Live Viewer', 'Base64 Image', 'Encode/Decode'],
-      author: { name: 'Habibi', location: 'Serang, Indonesia' },
-    },
-    null,
-    0
-  )
-);
+const jsonInput = ref('');
 const jsonOutput = ref('');
 const jsonOutputLabel = ref('Output JSON');
 const jsonIndent = ref(2);
@@ -872,11 +858,6 @@ const convertJsonToYaml = () => {
   }
 };
 
-const loadJsonSample = () => {
-  jsonInput.value = '{"service":"api-gateway","port":8080,"tls":true,"routes":["/tools","/news"],"limits":{"rpm":120}}';
-  formatJson();
-};
-
 const clearJson = () => {
   jsonInput.value = '';
   jsonOutput.value = '';
@@ -884,14 +865,7 @@ const clearJson = () => {
 };
 
 /* ---------------- 2. YAML Formatter ---------------- */
-const yamlInput = ref(`service: bie77-portfolio
-deploy:
-  platform: github-pages
-  cron: "0 */2 * * *"
-sources:
-  - The Hacker News
-  - Ars Technica
-  - TechCrunch`);
+const yamlInput = ref('');
 const yamlOutput = ref('');
 const yamlOutputLabel = ref('Output YAML');
 const yamlIndent = ref(2);
@@ -919,11 +893,6 @@ const convertYamlToJson = () => {
   }
 };
 
-const loadYamlSample = () => {
-  yamlInput.value = `name: Deploy Pages\non:\n  push:\n    branches: [main]\n  schedule:\n    - cron: "0 */2 * * *"\njobs:\n  build:\n    runs-on: ubuntu-latest`;
-  formatYaml();
-};
-
 const clearYaml = () => {
   yamlInput.value = '';
   yamlOutput.value = '';
@@ -931,25 +900,7 @@ const clearYaml = () => {
 };
 
 /* ---------------- 3. HTML Beautifier & Viewer ---------------- */
-const htmlInput = ref(`<!DOCTYPE html>
-<html lang="id">
-<head>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
-    .card { background: #1e293b; border: 1px solid #38bdf844; border-radius: 12px; padding: 20px; max-width: 420px; }
-    .badge { display: inline-block; background: #0284c7; color: #fff; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
-    h2 { margin: 12px 0 8px; }
-    p { color: #94a3b8; margin: 0; line-height: 1.5; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <span class="badge">Live Preview</span>
-    <h2>HTML Viewer &amp; Beautifier</h2>
-    <p>Edit kode HTML di sebelah kiri untuk melihat perubahan secara langsung.</p>
-  </div>
-</body>
-</html>`);
+const htmlInput = ref('');
 const htmlViewMode = ref('split');
 
 const formatHtml = () => {
@@ -969,10 +920,6 @@ const minifyHtml = () => {
     .replace(/\s{2,}/g, ' ')
     .trim();
   toastStore.showToast('HTML berhasil di-minify!');
-};
-
-const loadHtmlSample = () => {
-  htmlInput.value = `<div style="font-family:sans-serif;padding:20px;background:#090d16;color:#f8fafc"><h1>Halo dari HTML Viewer</h1><p>Klik tombol <strong>Beautify HTML</strong> untuk merapikan kode ini.</p></div>`;
 };
 
 const clearHtml = () => {
@@ -1270,7 +1217,7 @@ const downloadDecodedImage = () => {
 
 /* ---------------- 5. Encode / Decode (Base64, Hex, URL) ---------------- */
 const codecType = ref('base64');
-const codecInput = ref('Halo Bie77! https://bie77.dev/tools?q=hello world');
+const codecInput = ref('');
 const codecOutput = ref('');
 const codecError = ref('');
 const hexSpaces = ref(false);
@@ -1362,10 +1309,6 @@ const clearCodec = () => {
   codecOutput.value = '';
   codecError.value = '';
 };
-
-// Format initial JSON & YAML on load
-formatJson();
-formatYaml();
 </script>
 
 <style scoped>
