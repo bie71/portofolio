@@ -4,7 +4,7 @@
     <HeaderNav />
 
     <main id="main-content" class="tools-page">
-      <div class="container">
+      <div class="tools-container">
         <!-- Page Header -->
         <div class="page-hero">
           <span class="section-tag">Developer Utilities</span>
@@ -1323,15 +1323,22 @@ const clearCodec = () => {
 .tools-page {
   position: relative;
   z-index: 1;
-  padding-top: calc(var(--header-height) + 3.5rem);
-  padding-bottom: 5rem;
-  min-height: calc(100vh - 160px);
+  padding-top: calc(var(--header-height) + 2.25rem);
+  padding-bottom: 4.5rem;
+  min-height: calc(100vh - 140px);
+}
+
+.tools-container {
+  width: 100%;
+  max-width: 1700px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
 }
 
 .page-hero {
   text-align: center;
-  max-width: 720px;
-  margin: 0 auto 2.5rem;
+  max-width: 780px;
+  margin: 0 auto 1.75rem;
 }
 
 .page-title {
@@ -1359,14 +1366,14 @@ const clearCodec = () => {
 .tool-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.65rem 1.1rem;
+  gap: 0.6rem;
+  padding: 0.72rem 1.25rem;
   border-radius: var(--radius-md);
   background: var(--bg-surface-card);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   transition: all var(--transition-fast);
   backdrop-filter: blur(12px);
 }
@@ -1399,7 +1406,7 @@ const clearCodec = () => {
   background: var(--bg-surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.25rem;
+  padding: 1.5rem;
   box-shadow: var(--shadow-elevated);
   backdrop-filter: blur(16px);
 }
@@ -1409,9 +1416,9 @@ const clearCodec = () => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1rem;
+  gap: 0.85rem;
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.15rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -1419,14 +1426,14 @@ const clearCodec = () => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 .toolbar-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.85rem;
+  gap: 0.5rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
@@ -1435,20 +1442,20 @@ const clearCodec = () => {
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   border-radius: var(--radius-sm);
-  padding: 0.4rem 0.65rem;
-  font-size: 0.85rem;
+  padding: 0.48rem 0.75rem;
+  font-size: 0.88rem;
 }
 
 .tool-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.48rem 0.9rem;
+  gap: 0.45rem;
+  padding: 0.56rem 1.05rem;
   border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 600;
   transition: all var(--transition-fast);
 }
@@ -1534,7 +1541,7 @@ const clearCodec = () => {
 .split-editor {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .split-editor.single-pane {
@@ -1554,27 +1561,27 @@ const clearCodec = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 0.9rem;
+  padding: 0.75rem 1.05rem;
   background: var(--bg-surface-elevated);
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .pane-meta {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-dim);
 }
 
 .code-textarea {
   width: 100%;
-  min-height: 380px;
-  padding: 1rem;
+  min-height: clamp(480px, 60vh, 680px);
+  padding: 1.15rem;
   font-family: var(--font-mono);
-  font-size: 0.86rem;
-  line-height: 1.6;
+  font-size: 0.92rem;
+  line-height: 1.65;
   color: var(--text-main);
   background: transparent;
   resize: vertical;
@@ -1583,23 +1590,23 @@ const clearCodec = () => {
 
 .html-preview-frame {
   width: 100%;
-  min-height: 380px;
+  min-height: clamp(480px, 60vh, 680px);
   border: none;
   background: #ffffff;
 }
 
 /* Dropzone & Image Preview */
 .dropzone {
-  min-height: 380px;
+  min-height: clamp(480px, 60vh, 680px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  padding: 1.5rem;
+  padding: 1.75rem;
   cursor: pointer;
   border: 2px dashed var(--border-subtle);
-  margin: 0.75rem;
+  margin: 0.85rem;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
   text-align: center;
@@ -1630,16 +1637,16 @@ const clearCodec = () => {
 }
 
 .image-preview-box {
-  min-height: 380px;
+  min-height: clamp(480px, 60vh, 680px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
+  padding: 1.5rem;
 }
 
 .preview-image {
-  max-height: 300px;
+  max-height: 460px;
   max-width: 100%;
   object-fit: contain;
   border-radius: var(--radius-sm);
