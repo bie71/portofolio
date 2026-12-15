@@ -7,6 +7,7 @@ export const TOOL_CATEGORIES = [
   { id: 'gen', label: 'Generatif & Helper', icon: 'GEN' },
   { id: 'security', label: 'Keamanan (Lokal)', icon: 'SEC' },
   { id: 'calc', label: 'Kalkulator & Referensi', icon: 'REF' },
+  { id: 'cloud', label: 'Live API (Rust VPS)', icon: 'API' },
 ];
 
 export const TOOLS_CATALOG = [
@@ -112,4 +113,9 @@ export const TOOLS_CATALOG = [
   { id: 'css-shadow', category: 'calc', badge: 'SHD', name: 'CSS Box-Shadow Generator', desc: 'Atur offset, blur, spread, warna & opacity box-shadow dengan live preview', keywords: 'box shadow css generator' },
   { id: 'css-radius', category: 'calc', badge: 'RAD', name: 'CSS Border-Radius Generator', desc: 'Atur kelengkungan tiap sudut elemen secara presisi + copy CSS', keywords: 'border radius css generator' },
   { id: 'flex-grid', category: 'calc', badge: 'FLX', name: 'Flexbox & Grid Mini Playground', desc: 'Eksperimen cepat properti Flexbox & CSS Grid lengkap dengan CSS siap copy', keywords: 'flexbox grid css playground layout' },
+
+  // ---- 9. Live API (Rust VPS - api.idebox.my.id) ----
+  { id: 'live-net-inspect', category: 'cloud', badge: 'SSL', name: 'Live SSL / DNS / HTTP Inspector', desc: 'Cek sertifikat TLS, DNS A/AAAA, redirect chain & security headers real-time via Rust VPS API', keywords: 'ssl tls cert dns lookup http redirect header inspector live api rust vps' },
+  { id: 'live-webhook-bin', category: 'cloud', badge: 'BIN', name: 'Live Webhook Inspector (Request Bin)', desc: 'Buat URL webhook pribadi di api.idebox.my.id untuk menangkap & inspeksi request masuk secara real-time', keywords: 'webhook bin request inspector callback hook capture live api' },
+  { id: 'live-shortener', category: 'cloud', badge: 'URL', name: 'URL Shortener & Click Stats', desc: 'Buat shortlink https://api.idebox.my.id/s/<kode> dan pantau jumlah klik (Rust + SQLite)', keywords: 'url shortener shortlink redirect click stats api' },
 ];

@@ -39,7 +39,7 @@
                 v-model="searchQuery"
                 type="search"
                 class="tool-input launcher-search-input"
-                placeholder="Cari di 86 tools (JWT, AES-GCM, SQL CRUD, XLSX, UUID v7...)"
+                :placeholder="`Cari di ${TOOLS_CATALOG.length} tools (SSL Inspector, Webhook Bin, JWT, AES-GCM, SQL CRUD...)`"
                 @focus="isPickerExpanded = true"
               />
               <kbd class="kbd-hint">Ctrl K</kbd>
@@ -223,6 +223,7 @@ const CATEGORY_COMPONENTS = {
   gen: defineAsyncComponent(() => import('../components/tools/ToolGenerativeHelper.vue')),
   security: defineAsyncComponent(() => import('../components/tools/ToolSecurityLocal.vue')),
   calc: defineAsyncComponent(() => import('../components/tools/ToolCalcReference.vue')),
+  cloud: defineAsyncComponent(() => import('../components/tools/ToolLiveApi.vue')),
 };
 
 const searchInputRef = ref(null);
