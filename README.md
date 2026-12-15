@@ -4,7 +4,9 @@ Website portofolio profesional dan modern karya **Habibi (Bie77)** yang dirancan
 
 Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Composition API) + Vite**, dengan sistem token desain kustom dan integrasi **Tailwind CSS**. Dideploy secara otomatis ke **GitHub Pages** menggunakan GitHub Actions Workflow.
 
-🌐 **Live Demo:** [https://www.idebox.my.id/](https://www.idebox.my.id/)
+🌐 **Live Demo:** [https://www.idebox.my.id/](https://www.idebox.my.id/)  
+🔌 **Live Utility API (Rust VPS):** [https://api.idebox.my.id/](https://api.idebox.my.id/) ([repo](https://github.com/bie71/idebox-api))  
+📊 **Self-Hosted Status & Analytics:** [Uptime Kuma](https://status.idebox.my.id/) • [Umami](https://analytics.idebox.my.id/)
 
 ---
 
@@ -35,10 +37,10 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
    - Fitur **Salin Email** instan ke clipboard dengan notifikasi toast reaktif.
    - Formulir kontak interaktif dengan validasi input (Nama, Email, Telepon/WhatsApp, Pesan) yang langsung terhubung ke Google Apps Script endpoint.
 
-6. **Dev Tools Workspace (`/tools`) — 86 Utilities (100% Client-Side & Zero Storage):**
-   - **Privasi Terjamin (Zero Storage):** Seluruh proses berjalan 100% di memori browser tanpa `localStorage`, `sessionStorage`, `IndexedDB`, cookie, maupun upload ke server. Data sensitif otomatis hilang saat pindah tool, klik **Bersihkan Memori**, atau menutup tab.
-   - **Top Launcher + `Ctrl+K` Quick Search + Floating Tooltip:** Canvas penuh lebar (`1700px`), navigasi 8 kategori yang bisa di-collapse, pencarian instan lintas 86 tools, dan lazy-loading per kategori agar halaman tetap ringan.
-   - **8 Kategori Lengkap:**
+6. **Dev Tools Workspace (`/tools`) — 89 Utilities (86 Lokal Zero-Storage + 3 Live Rust VPS API):**
+   - **Privasi Terjamin (Zero Storage):** Seluruh 86 tool lokal berjalan 100% di memori browser tanpa `localStorage`, `sessionStorage`, `IndexedDB`, cookie, maupun upload ke server. Data sensitif otomatis hilang saat pindah tool, klik **Bersihkan Memori**, atau menutup tab.
+   - **Top Launcher + `Ctrl+K` Quick Search + Floating Tooltip:** Canvas penuh lebar (`1700px`), navigasi 9 kategori yang bisa di-collapse, pencarian instan lintas 89 tools, dan lazy-loading per kategori agar halaman tetap ringan.
+   - **9 Kategori Lengkap:**
      - **Format & Konversi (14 tools):** JSON Beautifier + Collapsible Tree, YAML Formatter, HTML Viewer & Beautifier (**Fullscreen**), Multi-Format (`JSON ↔ YAML / TOML / XML / CSV`), `.env ↔ JSON` (flat/nested), `CSV ↔ Markdown Table`, `INI ↔ JSON`, `Java .properties ↔ JSON`, `JSON → TS / Go / Rust Struct`, JSON Schema Generator & Validator, `Base64 ↔ File / Data URL`, `SQL INSERT / Tabel → JSON`, **SQL CRUD Generator** (SELECT/INSERT/UPDATE/DELETE/UPSERT dengan preset/custom clause), dan `cURL ↔ Fetch / Python / Go / Node / Java`.
      - **Developer Harian (17 tools):** Hex/Base64/URL Codec, JSONPath Tester, Regex Playground (match/group/replace), Diff Teks (line & word), Cron Parser (ID) & Builder, Case Converter, Text Line Utilities, Slug Generator, Lorem Ipsum (ID/EN), Hash Generator (MD5/SHA-1/256/512 single & batch), **UUID v4 / UUID v7 (RFC 9562) / ULID / NanoID**, Password Generator + Entropy, TOTP/2FA Authenticator (Web Crypto HMAC-SHA1), `.gitignore` Generator, `.editorconfig` & Prettier Generator, KLOC & Gzip Ratio, serta Escape/Unescape (HTML/JS/SQL/URL/Shell).
      - **Web & Network (9 tools):** **JWT Inspector, Signer & Verifier** (HS256/384/512 + live expiry countdown), **HTTP Client / Webhook Tester ala Postman** (auto-import **paste cURL**, Params/Headers/Body, badge status hijau/merah, Copy cURL), HTTP Header Parser, User-Agent Parser, URL Parser & Query Breakdown, Cookie Parser/Serializer, MIME Lookup, IPv4/CIDR Subnet Calculator, dan Common Port Reference.
@@ -47,10 +49,11 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
      - **Generatif & Helper (7 tools):** Date & Age Calculator, Loan & Interest Calculator (Anuitas & Flat), Currency Converter (estimasi + kurs live opsional), BMI Calculator, Random Data Generator (ID), Mock Data dari JSON Schema, dan Dummy JSON API Builder.
      - **Keamanan Lokal (6 tools):** **Crypto Suite** (AES-GCM Encrypt/Decrypt dengan Secret Key + IV + AAD, SHA-256 / HMAC-SHA256, dan Diffie-Hellman **ECDH P-256/P-384** output Base64/Hex), Password Strength Checker (`zxcvbn`), Hash Compare (constant-time), Basic Auth Header Generator/Decoder, Config Diff & Secret Leak Scanner (`AKIA`, `ghp_`, `sk-`, `AIza`, JWT, Private Key, DB URL), dan URL Sanitizer.
      - **Kalkulator & Referensi (12 tools):** HTTP Status Code (ID), Git Cheatsheet, Docker Cheatsheet, Regex Cheatsheet, Keyboard Shortcuts (Win/Linux/macOS), Chmod Calculator, WCAG Color Contrast Checker, HEX ↔ RGB ↔ HSL, CSS Gradient, Box-Shadow, Border-Radius, dan Flexbox/Grid Playground.
+     - **Live API — Rust VPS (3 tools via `api.idebox.my.id`):** **Live SSL / DNS / HTTP Inspector** (handshake TLS, A/AAAA lookup, redirect hops & security headers), **Live Webhook Inspector / Request Bin** (tangkap & inspeksi webhook real-time dengan auto-refresh), dan **URL Shortener & Click Stats** (`https://api.idebox.my.id/s/<kode>`).
 
-7. **Tech News Radar (`/news`) — Auto-Update Setiap 2 Jam:**
-   - Agregasi otomatis berita teknologi & keamanan siber dari **7 sumber kredibel**: **The Hacker News**, **BleepingComputer**, **Ars Technica**, **TechCrunch**, **MIT Technology Review**, **The Verge**, dan **Hacker News (YC)**.
-   - Diperbarui otomatis via **GitHub Actions Cron (`0 */2 * * *`)** ke file statis `public/data/news.json` sehingga bebas CORS, loading instan, dan 100% berjalan di GitHub Pages.
+7. **Tech News Radar (`/news`) — Live API Rust VPS (Cache 15 Menit):**
+   - Agregasi paralel berita teknologi & keamanan siber dari **7 sumber kredibel**: **The Hacker News**, **BleepingComputer**, **Ars Technica**, **TechCrunch**, **MIT Technology Review**, **The Verge**, dan **Hacker News (YC)**.
+   - Mengambil data secara live dari **`https://api.idebox.my.id/v1/news`** (Rust Axum + cache 15 menit) dengan fallback otomatis ke file statis `public/data/news.json`.
    - Dilengkapi pencarian real-time, filter kategori (`Cybersecurity`, `AI & Innovation`, `Tech & Industry`, `Developer`), filter sumber, dan tombol muat ulang.
 
 ---
@@ -66,8 +69,9 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
 | **Animations & Interactions**| **GSAP / Native Parallax Engine** | RequestAnimationFrame (rAF) lerp scroll, 3D tilt math, CSS Scroll-Driven Animations |
 | **Runtime & Tooling** | **Node.js versi 24 (LTS)** | Runtime JavaScript modern dengan performa V8 engine terkini |
 | **Tools & Media Engine** | **Web Crypto API, Canvas, SheetJS (`xlsx`), `exifr`, `qrcode`, `jsqr`, `zxcvbn`, `marked + DOMPurify`** | Pemrosesan kriptografi, media, dokumen, dan validasi 100% lokal di browser (lazy-loaded per kategori) |
-| **News Aggregator** | **Node.js Fetch + `fast-xml-parser`** | Script `scripts/fetch-news.mjs` untuk menarik RSS & Hacker News API saat build / cron |
-| **Deployment CI/CD** | **GitHub Actions (Push + Cron 2 jam)** | Auto-fetch berita, build + fallback `404.html`, dan deploy ke GitHub Pages |
+| **Live Backend API** | **Rust (Axum + SQLite + rustls)** | Layanan [`idebox-api`](https://github.com/bie71/idebox-api) di Podman Quadlet (`api.idebox.my.id`) untuk SSL/DNS/HTTP Inspector, Webhook Bin, Shortlink, & Live News |
+| **Analytics & Monitoring** | **Umami + Uptime Kuma v2** | Self-hosted di VPS via Podman Quadlet (`analytics.idebox.my.id` & `status.idebox.my.id`) |
+| **Deployment CI/CD** | **GitHub Actions (Push / Manual)** | Auto-fetch fallback `news.json`, build + `404.html`, dan deploy ke GitHub Pages (`www.idebox.my.id`) |
 
 ---
 
@@ -77,10 +81,10 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
 portofolio/
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml          # CI/CD GitHub Pages + Cron auto-update berita tiap 2 jam
+│       └── deploy.yml          # CI/CD GitHub Pages (build + deploy job terpisah)
 ├── public/
 │   ├── data/
-│   │   └── news.json           # Feed berita statis hasil agregasi scripts/fetch-news.mjs
+│   │   └── news.json           # Fallback statis feed berita hasil scripts/fetch-news.mjs
 │   └── img/                    # Aset statis lokal (boy.png, avatar.png, logo.png)
 │       ├── favicon/            # Favicon & Web Manifest icons
 │       ├── foto/               # Screenshot & preview gambar proyek (10+ berkas)
@@ -93,7 +97,7 @@ portofolio/
 │   │   ├── styles.css          # CSS Tokens, Ambient Gradient & Grid, Dark/Light Themes
 │   │   └── tools.css           # Shared stylesheet untuk seluruh modul /tools
 │   ├── components/
-│   │   ├── tools/              # 8 modul kategori lazy-loaded + ToolRegistry.js + JsonTreeNode.vue
+│   │   ├── tools/              # 9 modul kategori lazy-loaded (termasuk ToolLiveApi.vue) + ToolRegistry.js
 │   │   ├── AmbientBackground.vue   # Ambient glow (3 layer) & blueprint grid canvas
 │   │   ├── HeaderNav.vue           # Navbar, scroll progress, theme toggle, mobile drawer
 │   │   ├── HeroSection.vue         # Parallax hero, 3D tilt avatar, code particles, typing
@@ -115,15 +119,15 @@ portofolio/
 │   │   └── assets.js           # Helper resolver aset dengan base URL
 │   ├── views/
 │   │   ├── PublicLayout.vue    # Halaman utama portofolio (/)
-│   │   ├── ToolsPage.vue       # Dev Tools Workspace (/tools — 86 tools, zero storage)
-│   │   ├── NewsPage.vue        # Tech News Radar (/news — auto-updated feed)
+│   │   ├── ToolsPage.vue       # Dev Tools Workspace (/tools — 89 tools: 86 lokal + 3 Live API)
+│   │   ├── NewsPage.vue        # Tech News Radar (/news — live via api.idebox.my.id/v1/news)
 │   │   └── AdminDashboard.vue  # Dashboard konfigurasi konten lokal (/admin)
 │   ├── App.vue                 # Root Vue component
 │   └── main.js                 # Entrypoint aplikasi Vue & Pinia
-├── index.html                  # HTML template dengan Google Fonts & Open Graph meta
+├── index.html                  # HTML template dengan Google Fonts, Open Graph, & Umami Analytics
 ├── package.json                # Dependencies & script run commands
 ├── tailwind.config.js          # Konfigurasi Tailwind CSS
-└── vite.config.js              # Konfigurasi Vite (base: '/portofolio/')
+└── vite.config.js              # Konfigurasi Vite (base: '/')
 ```
 
 ---
@@ -185,13 +189,13 @@ npm -v
 
 Proyek ini telah dikonfigurasi dengan alur deployment otomatis melalui berkas [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
-Setiap kali branch `main` menerima perubahan (*push*), dijalankan manual (`workflow_dispatch`), atau sesuai jadwal cron **setiap 2 jam (`0 */2 * * *`)**, GitHub Actions akan menjalankan langkah-langkah berikut:
+Setiap kali branch `main` menerima perubahan (*push*) atau dijalankan manual (`workflow_dispatch`), GitHub Actions akan menjalankan 2 job (`build` → `deploy`):
 1. Melakukan **Checkout** repositori.
 2. Menyiapkan runtime **Node.js versi 24** dengan cache npm aktif.
 3. Menjalankan `npm install`.
-4. Menjalankan `npm run fetch:news` untuk memperbarui `public/data/news.json` dari 7 sumber berita kredibel.
+4. Menjalankan `npm run fetch:news` untuk memperbarui fallback statis `public/data/news.json`.
 5. Menjalankan `npm run build` (termasuk membuat `dist/404.html` untuk SPA routing `/tools` & `/news`).
-6. Mengunggah folder `./dist` sebagai *pages artifact* dan mempublikasikan otomatis ke **GitHub Pages**.
+6. Mengunggah folder `./dist` via `actions/upload-pages-artifact@v5` dan mempublikasikan otomatis ke **GitHub Pages** (`https://www.idebox.my.id/`) via `actions/deploy-pages@v5`.
 
 ---
 
