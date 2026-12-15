@@ -19,7 +19,7 @@
           <div class="status-bar">
             <span class="status-pill">
               <span class="status-dot"></span>
-              <span>Auto-update tiap 2 jam via GitHub Actions</span>
+              <span>Live API Rust VPS • Cache 15 menit</span>
             </span>
             <span v-if="updatedAtFormatted" class="status-meta">
               Terakhir diperbarui: <strong>{{ updatedAtFormatted }}</strong>
@@ -236,15 +236,33 @@ const markImageBroken = (id) => {
   brokenImages[id] = true;
 };
 
+const NEWS_API_URL = 'https://api.idebox.my.id/v1/news';
+
 const loadNews = async (isManual = false) => {
   isLoading.value = true;
   errorMsg.value = '';
   try {
-    const base = import.meta.env.BASE_URL || '/';
-    const url = `${base.replace(/\/$/, '')}/data/news.json?t=${Date.now()}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    let data = null;
+    try {
+      const apiRes = await fetch(NEWS_API_URL);
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        if (Array.isArray(apiData.items) && apiData.items.length > 0) {
+          data = apiData;
+        }
+      }
+    } catch (apiErr) {
+      console.warn('Live News API unavailable, falling back to static news.json:', apiErr);
+    }
+
+    if (!data) {
+      const base = import.meta.env.BASE_URL || '/';
+      const fallbackUrl = `${base.replace(/\/$/, '')}/data/news.json?t=${Date.now()}`;
+      const res = await fetch(fallbackUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
+    }
+
     items.value = Array.isArray(data.items) ? data.items : [];
     sources.value = Array.isArray(data.sources) ? data.sources : [];
     if (Array.isArray(data.categories) && data.categories.length) {
@@ -255,8 +273,8 @@ const loadNews = async (isManual = false) => {
       toastStore.showToast(`Berita dimuat ulang (${items.value.length} artikel).`);
     }
   } catch (err) {
-    errorMsg.value = 'Gagal memuat feed berita. Pastikan data berita tersedia.';
-    console.error('Failed to load news.json:', err);
+    errorMsg.value = 'Gagal memuat feed berita. Pastikan layanan berita tersedia.';
+    console.error('Failed to load news:', err);
   } finally {
     isLoading.value = false;
   }
