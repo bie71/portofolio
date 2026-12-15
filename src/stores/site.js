@@ -23,10 +23,10 @@ export const defaultSiteData = {
     { id: 'instagram', label: 'Instagram', url: 'https://instagram.com/biie.7', icon: 'instagram' },
   ],
   hero: {
-    badge: '⚡ Software Engineer • Backend & Mobile Specialist',
+    badge: '⚡ Software Engineer • Backend & Mobile',
     greeting: 'Halo Semua 👋, Saya',
     name: 'Habibi',
-    roles: ['Software Engineer', 'Backend Specialist', 'Mobile Developer'],
+    roles: ['Software Engineer', 'Backend Engineer', 'Mobile Developer'],
     typingRoles: [
       'Golang • Fiber & Gorm',
       'Java 17 • Spring Boot 3',

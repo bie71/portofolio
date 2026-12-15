@@ -1836,22 +1836,26 @@ ul {
   position: relative;
 }
 
-.form-input {
+.form-input,
+.form-textarea {
   width: 100%;
   padding: 0.8rem 1rem;
   background-color: var(--bg-input);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   color: var(--text-main);
+  font-family: inherit;
   font-size: 0.92rem;
   transition: all var(--transition-fast);
 }
 
-.form-input::placeholder {
+.form-input::placeholder,
+.form-textarea::placeholder {
   color: #475569;
 }
 
-.form-input:focus {
+.form-input:focus,
+.form-textarea:focus {
   border-color: var(--accent-cyan);
   background-color: rgba(15, 23, 42, 0.9);
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
@@ -1859,8 +1863,10 @@ ul {
 }
 
 .form-textarea {
+  display: block;
   resize: vertical;
-  min-height: 110px;
+  min-height: 120px;
+  line-height: 1.55;
 }
 
 .field-error-msg {

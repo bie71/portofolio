@@ -18,7 +18,7 @@
       >
         <div class="hero-badge">
           <span class="badge-icon">⚡</span>
-          <span>Software Engineer • Backend & Mobile Specialist</span>
+          <span>Software Engineer • Backend & Mobile</span>
         </div>
 
         <h1 class="hero-title">

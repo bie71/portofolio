@@ -207,7 +207,7 @@
                 v-model="form.pesan"
                 name="pesan"
                 rows="4"
-                class="form-textarea"
+                class="form-input form-textarea"
                 placeholder="Ceritakan tentang ide, kebutuhan arsitektur sistem, atau lingkup proyek Anda..."
                 required
               ></textarea>
