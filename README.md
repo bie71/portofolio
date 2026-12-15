@@ -4,7 +4,7 @@ Website portofolio profesional dan modern karya **Habibi (Bie77)** yang dirancan
 
 Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Composition API) + Vite**, dengan sistem token desain kustom dan integrasi **Tailwind CSS**. Dideploy secara otomatis ke **GitHub Pages** menggunakan GitHub Actions Workflow.
 
-🌐 **Live Demo:** [https://bie71.github.io/portofolio/](https://bie71.github.io/portofolio/)
+🌐 **Live Demo:** [https://www.idebox.my.id/](https://www.idebox.my.id/)
 
 ---
 
