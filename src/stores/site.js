@@ -246,7 +246,7 @@ export const defaultSiteData = {
       },
       {
         id: 'project-8',
-        title: 'OrderLite 📦',
+        title: 'OrderLite',
         category: 'mobile',
         categoryLabel: 'Mobile • Native Rust Bridge',
         image: 'img/foto/orderlite.png',
