@@ -71,7 +71,8 @@
       <button type="button" class="tool-btn tool-btn-emerald" :disabled="!rndOut" @click="copyText(rndOut, 'JSON data dummy disalin!')">Copy JSON</button>
     </div>
     <div class="editor-pane">
-      <textarea :value="rndOut" class="code-textarea" readonly placeholder="Klik Generate untuk membuat nama, email, no HP Indonesia, dan alamat palsu..."></textarea>
+      <div class="pane-header"><span>Generated Random JSON</span></div>
+      <JsonCodeView :value="rndOut" highlight="always" placeholder="Klik Generate untuk membuat nama, email, no HP Indonesia, dan alamat palsu..." />
     </div>
   </section>
 
@@ -86,8 +87,14 @@
     </div>
     <div v-if="smErr" class="tool-alert tool-alert-error">{{ smErr }}</div>
     <div class="split-editor">
-      <div class="editor-pane"><div class="pane-header"><span>JSON Schema Input</span></div><textarea v-model="smIn" class="code-textarea" spellcheck="false" placeholder='{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"active":{"type":"boolean"}}}'></textarea></div>
-      <div class="editor-pane"><div class="pane-header"><span>Generated Mock Array</span></div><textarea :value="smOut" class="code-textarea" readonly></textarea></div>
+      <div class="editor-pane">
+        <div class="pane-header"><span>JSON Schema Input</span></div>
+        <JsonCodeEditor v-model="smIn" highlight="always" placeholder='{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"active":{"type":"boolean"}}}' />
+      </div>
+      <div class="editor-pane">
+        <div class="pane-header"><span>Generated Mock Array</span></div>
+        <JsonCodeView :value="smOut" highlight="always" placeholder="Hasil mock JSON array akan muncul di sini..." />
+      </div>
     </div>
   </section>
 
@@ -111,7 +118,7 @@
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>Static API Payload (/api/{{ apiEndpoint || 'items' }}.json)</span></div>
-        <textarea :value="apiOut" class="code-textarea" readonly></textarea>
+        <JsonCodeView :value="apiOut" highlight="always" placeholder="Klik Generate Static JSON untuk melihat payload API..." />
       </div>
     </div>
   </section>
@@ -119,6 +126,8 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue';
+import JsonCodeView from './JsonCodeView.vue';
+import JsonCodeEditor from './JsonCodeEditor.vue';
 import { useToolCopy } from './useToolCopy';
 
 defineProps({ activeTool: { type: String, required: true } });

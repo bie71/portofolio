@@ -140,7 +140,7 @@
     </div>
     <div class="editor-pane">
       <div class="pane-header"><span>site.webmanifest</span></div>
-      <textarea :value="favManifestJson" class="code-textarea compact" readonly></textarea>
+      <JsonCodeView :value="favManifestJson" compact highlight="always" />
     </div>
   </section>
 
@@ -292,6 +292,7 @@ import { ref, reactive, computed, watch } from 'vue';
 import exifr from 'exifr';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
+import JsonCodeView from './JsonCodeView.vue';
 import { useToolCopy } from './useToolCopy';
 
 defineProps({ activeTool: { type: String, required: true } });

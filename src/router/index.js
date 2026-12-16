@@ -16,6 +16,11 @@ const router = createRouter({
       name: 'news',
       component: () => import('../views/NewsPage.vue'),
     },
+    {
+      path: '/docs',
+      name: 'docs',
+      component: () => import('../views/DocsPage.vue'),
+    },
     { path: '/_manage-data', name: 'manage-data', component: AdminDashboard },
     {
       path: '/secret/:id',

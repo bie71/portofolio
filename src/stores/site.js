@@ -194,12 +194,24 @@ export const defaultSiteData = {
       'Koleksi implementasi sistem backend berskala tinggi, aplikasi mobile offline-first, dan antarmuka web interaktif yang telah diuji di lingkungan sebenarnya.',
     categories: [
       { id: 'all', label: 'Semua Proyek' },
+      { id: 'rust', label: 'Rust & Infra' },
       { id: 'go', label: 'Golang' },
       { id: 'java', label: 'Java' },
       { id: 'mobile', label: 'Mobile & Offline' },
       { id: 'web', label: 'Web & Frontend' },
     ],
     items: [
+      {
+        id: 'project-11',
+        title: 'Idebox API (Rust Backend & Infra)',
+        category: 'rust',
+        categoryLabel: 'Rust • Axum & Podman',
+        image: 'img/foto/idebox-api.svg',
+        description:
+          'Backend API produksi ultra-ringan berbasis Rust (Axum 0.8 + Tokio + SQLx PostgreSQL 16 + rustls) yang menggerakkan api.idebox.my.id. Menyediakan Live SSL/DNS/HTTP Inspector (SSRF guard), Webhook Request Bin, URL Shortener, Burn-After-Reading Secret Share (Zero-Knowledge), News Aggregator, Contact + Telegram Bot, Argon2id Auth/RBAC, serta CMS Site & Docs dengan auto-deploy CI/CD ke Podman Quadlet.',
+        tags: ['Rust', 'Axum 0.8', 'PostgreSQL 16', 'Podman Quadlet', 'GitHub Actions', 'Caddy'],
+        link: 'https://github.com/bie71/idebox-api',
+      },
       {
         id: 'project-10',
         title: 'Spring Boot PostgreSQL CRUD',

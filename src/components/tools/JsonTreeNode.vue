@@ -93,11 +93,11 @@ const formattedPrimitive = computed(() => {
   border-left: 1px dashed var(--border-subtle);
   margin-left: 6px;
 }
-.tree-key { color: #38bdf8; }
-.tree-string { color: #10b981; word-break: break-word; }
-.tree-number { color: #f59e0b; }
-.tree-bool { color: #a78bfa; }
-.tree-null { color: #94a3b8; font-style: italic; }
-.tree-punct { color: var(--text-dim); }
+.tree-key { color: var(--json-key, #38bdf8); font-weight: 500; }
+.tree-string { color: var(--json-string, #10b981); word-break: break-word; }
+.tree-number { color: var(--json-number, #f59e0b); }
+.tree-bool { color: var(--json-bool, #a78bfa); font-weight: 600; }
+.tree-null { color: var(--json-null, #94a3b8); font-style: italic; }
+.tree-punct { color: var(--json-punct, var(--text-dim)); }
 .tree-collapsed { color: var(--text-muted); font-size: 0.78rem; }
 </style>

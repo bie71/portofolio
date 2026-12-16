@@ -39,8 +39,14 @@
     </div>
     <div v-if="jpError" class="tool-alert tool-alert-error">{{ jpError }}</div>
     <div class="split-editor">
-      <div class="editor-pane"><div class="pane-header"><span>JSON Input</span></div><textarea v-model="jpInput" class="code-textarea" spellcheck="false" placeholder='{"users":[{"name":"Adi","role":"dev"},{"name":"Rina","role":"ops"}]}'></textarea></div>
-      <div class="editor-pane"><div class="pane-header"><span>Hasil Query</span></div><textarea v-model="jpOutput" class="code-textarea" spellcheck="false" readonly></textarea></div>
+      <div class="editor-pane">
+        <div class="pane-header"><span>JSON Input</span></div>
+        <JsonCodeEditor v-model="jpInput" highlight="always" placeholder='{"users":[{"name":"Adi","role":"dev"},{"name":"Rina","role":"ops"}]}' />
+      </div>
+      <div class="editor-pane">
+        <div class="pane-header"><span>Hasil Query</span></div>
+        <JsonCodeView :value="jpOutput" highlight="auto" placeholder="Hasil query JSONPath akan muncul di sini..." />
+      </div>
     </div>
   </section>
 
@@ -397,6 +403,8 @@ import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
 import { diffLines, diffWords } from 'diff';
 import cronstrue from 'cronstrue/i18n';
 import SparkMD5 from 'spark-md5';
+import JsonCodeView from './JsonCodeView.vue';
+import JsonCodeEditor from './JsonCodeEditor.vue';
 import { useToolCopy } from './useToolCopy';
 
 defineProps({ activeTool: { type: String, required: true } });

@@ -215,6 +215,7 @@ const navItems = [
   { id: 'blog', label: 'Blog', href: '#blog' },
   { id: 'tools', label: 'Tools', to: '/tools' },
   { id: 'news', label: 'News', to: '/news' },
+  { id: 'docs', label: 'Docs', to: '/docs' },
   { id: 'contact', label: 'Kontak', href: '#contact' },
 ];
 

@@ -28,7 +28,11 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>Input JSON</span><span class="pane-meta">{{ jsonInput.length }} chars</span></div>
-        <textarea v-model="jsonInput" class="code-textarea" spellcheck="false" placeholder='Paste JSON di sini, contoh: {"service":"api","port":8080,"active":true}'></textarea>
+        <JsonCodeEditor
+          v-model="jsonInput"
+          highlight="always"
+          placeholder='Paste JSON di sini, contoh: {"service":"api","port":8080,"active":true}'
+        />
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>{{ jsonView === 'tree' ? 'Collapsible JSON Tree' : jsonOutputLabel }}</span><span class="pane-meta">{{ jsonOutput.length }} chars</span></div>
@@ -36,7 +40,13 @@
           <JsonTreeNode v-if="jsonTreeData !== null" :value="jsonTreeData" :depth="0" />
           <p v-else class="pane-meta" style="padding:1rem">Paste JSON valid di kiri lalu klik tab Tree.</p>
         </div>
-        <textarea v-else v-model="jsonOutput" class="code-textarea" spellcheck="false" readonly placeholder="Hasil beautify / minify / YAML akan muncul di sini..."></textarea>
+        <JsonCodeView
+          v-else
+          :value="jsonOutput"
+          :highlight="jsonOutputLabel.includes('YAML') ? 'off' : 'always'"
+          :allow-tree="false"
+          placeholder="Hasil beautify / minify / YAML akan muncul di sini..."
+        />
       </div>
     </div>
   </section>
@@ -64,7 +74,13 @@
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>{{ yamlOutputLabel }}</span><span class="pane-meta">{{ yamlOutput.length }} chars</span></div>
-        <textarea v-model="yamlOutput" class="code-textarea" spellcheck="false" readonly placeholder="Hasil beautify YAML atau JSON..."></textarea>
+        <JsonCodeView
+          v-if="yamlOutputLabel.includes('JSON')"
+          :value="yamlOutput"
+          highlight="always"
+          placeholder="Hasil konversi JSON..."
+        />
+        <textarea v-else v-model="yamlOutput" class="code-textarea" spellcheck="false" readonly placeholder="Hasil beautify YAML atau JSON..."></textarea>
       </div>
     </div>
   </section>
@@ -128,11 +144,23 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>Input ({{ mfFrom.toUpperCase() }})</span><span class="pane-meta">{{ mfInput.length }} chars</span></div>
-        <textarea v-model="mfInput" class="code-textarea" spellcheck="false" :placeholder="`Paste ${mfFrom.toUpperCase()} di sini...`"></textarea>
+        <JsonCodeEditor
+          v-if="mfFrom === 'json'"
+          v-model="mfInput"
+          highlight="always"
+          placeholder="Paste JSON di sini..."
+        />
+        <textarea v-else v-model="mfInput" class="code-textarea" spellcheck="false" :placeholder="`Paste ${mfFrom.toUpperCase()} di sini...`"></textarea>
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>Output ({{ mfTo.toUpperCase() }})</span><span class="pane-meta">{{ mfOutput.length }} chars</span></div>
-        <textarea v-model="mfOutput" class="code-textarea" spellcheck="false" readonly placeholder="Hasil konversi akan muncul di sini..."></textarea>
+        <JsonCodeView
+          v-if="mfTo === 'json'"
+          :value="mfOutput"
+          highlight="always"
+          placeholder="Hasil konversi JSON akan muncul di sini..."
+        />
+        <textarea v-else v-model="mfOutput" class="code-textarea" spellcheck="false" readonly placeholder="Hasil konversi akan muncul di sini..."></textarea>
       </div>
     </div>
   </section>
@@ -157,11 +185,11 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>Input (.env atau JSON)</span></div>
-        <textarea v-model="envInput" class="code-textarea" spellcheck="false" placeholder="APP_NAME=MyApp&#10;DB_HOST=localhost&#10;DB_PORT=5432"></textarea>
+        <JsonCodeEditor v-model="envInput" highlight="auto" placeholder="APP_NAME=MyApp&#10;DB_HOST=localhost&#10;DB_PORT=5432" />
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>Output</span></div>
-        <textarea v-model="envOutput" class="code-textarea" spellcheck="false" readonly placeholder="Hasil konversi..."></textarea>
+        <JsonCodeView :value="envOutput" highlight="auto" placeholder="Hasil konversi..." />
       </div>
     </div>
   </section>
@@ -207,11 +235,11 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>Input (INI atau JSON)</span></div>
-        <textarea v-model="iniInput" class="code-textarea" spellcheck="false" placeholder="[server]&#10;host = 127.0.0.1&#10;port = 8080"></textarea>
+        <JsonCodeEditor v-model="iniInput" highlight="auto" placeholder="[server]&#10;host = 127.0.0.1&#10;port = 8080" />
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>Output</span></div>
-        <textarea v-model="iniOutput" class="code-textarea" spellcheck="false" readonly></textarea>
+        <JsonCodeView :value="iniOutput" highlight="auto" placeholder="Hasil konversi..." />
       </div>
     </div>
   </section>
@@ -232,11 +260,11 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>Input (.properties atau JSON)</span></div>
-        <textarea v-model="propsInput" class="code-textarea" spellcheck="false" placeholder="server.port=8080&#10;spring.application.name=demo"></textarea>
+        <JsonCodeEditor v-model="propsInput" highlight="auto" placeholder="server.port=8080&#10;spring.application.name=demo" />
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>Output</span></div>
-        <textarea v-model="propsOutput" class="code-textarea" spellcheck="false" readonly></textarea>
+        <JsonCodeView :value="propsOutput" highlight="auto" placeholder="Hasil konversi..." />
       </div>
     </div>
   </section>
@@ -262,7 +290,7 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>Contoh JSON</span></div>
-        <textarea v-model="cgInput" class="code-textarea" spellcheck="false" placeholder='{"id":1,"username":"dev","tags":["go","vue"],"active":true}'></textarea>
+        <JsonCodeEditor v-model="cgInput" highlight="always" placeholder='{"id":1,"username":"dev","tags":["go","vue"],"active":true}' />
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>Generated {{ cgLang.toUpperCase() }}</span></div>
@@ -289,11 +317,11 @@
     <div class="split-editor">
       <div class="editor-pane">
         <div class="pane-header"><span>JSON Data</span></div>
-        <textarea v-model="jsData" class="code-textarea" spellcheck="false" placeholder='Paste JSON data di sini...'></textarea>
+        <JsonCodeEditor v-model="jsData" highlight="always" placeholder="Paste JSON data di sini..." />
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>JSON Schema (Draft 2020-12)</span></div>
-        <textarea v-model="jsSchema" class="code-textarea" spellcheck="false" placeholder="Schema akan ter-generate di sini atau paste schema untuk validasi..."></textarea>
+        <JsonCodeEditor v-model="jsSchema" highlight="always" placeholder="Schema akan ter-generate di sini atau paste schema untuk validasi..." />
       </div>
     </div>
   </section>
@@ -358,7 +386,7 @@
       </div>
       <div class="editor-pane">
         <div class="pane-header"><span>JSON Array Output</span></div>
-        <textarea v-model="sqlOutput" class="code-textarea" spellcheck="false" readonly></textarea>
+        <JsonCodeView :value="sqlOutput" highlight="always" placeholder="Hasil JSON array akan muncul di sini..." />
       </div>
     </div>
   </section>
@@ -506,6 +534,8 @@ import { html as beautifyHtml } from 'js-beautify';
 import * as TOML from 'smol-toml';
 import { XMLParser, XMLBuilder } from 'fast-xml-parser';
 import JsonTreeNode from './JsonTreeNode.vue';
+import JsonCodeView from './JsonCodeView.vue';
+import JsonCodeEditor from './JsonCodeEditor.vue';
 import { useToolCopy } from './useToolCopy';
 
 defineProps({ activeTool: { type: String, required: true } });

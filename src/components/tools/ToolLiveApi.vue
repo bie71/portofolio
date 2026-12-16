@@ -66,7 +66,7 @@
           <span>Detail Sertifikat TLS ({{ sslResult.host }}:{{ sslResult.port }})</span>
           <button type="button" class="mini-link-btn" @click="copyText(JSON.stringify(sslResult, null, 2), 'JSON SSL disalin!')">Copy JSON</button>
         </div>
-        <textarea :value="JSON.stringify(sslResult, null, 2)" class="code-textarea compact" readonly></textarea>
+        <JsonCodeView :value="JSON.stringify(sslResult, null, 2)" compact highlight="always" />
       </div>
     </template>
 
@@ -135,7 +135,7 @@
           <span>Final URL: {{ httpResult.final_url }}</span>
           <button type="button" class="mini-link-btn" @click="copyText(JSON.stringify(httpResult, null, 2), 'JSON HTTP disalin!')">Copy JSON</button>
         </div>
-        <textarea :value="JSON.stringify(httpResult, null, 2)" class="code-textarea" style="min-height:280px" readonly></textarea>
+        <JsonCodeView :value="JSON.stringify(httpResult, null, 2)" compact highlight="always" style="min-height:280px" />
       </div>
     </template>
   </section>
@@ -217,12 +217,13 @@
             @click="copyText(JSON.stringify(selectedRequest, null, 2), 'Detail request disalin!')"
           >Copy JSON</button>
         </div>
-        <textarea
+        <JsonCodeView
           :value="selectedRequest ? JSON.stringify(selectedRequest, null, 2) : ''"
-          class="code-textarea"
+          compact
+          highlight="always"
           style="min-height:340px"
-          readonly
-        ></textarea>
+          placeholder="Pilih salah satu request di kiri untuk melihat detail JSON..."
+        />
       </div>
     </div>
   </section>
@@ -362,6 +363,7 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
+import JsonCodeView from './JsonCodeView.vue';
 import { useToolCopy } from './useToolCopy';
 import { encryptSecret } from '../../utils/secretCrypto';
 

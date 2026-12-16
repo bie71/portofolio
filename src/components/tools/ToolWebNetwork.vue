@@ -36,11 +36,11 @@
         <div class="split-editor" style="margin-bottom:1rem">
           <div class="editor-pane">
             <div class="pane-header"><span>Header (JSON)</span><button type="button" class="mini-link-btn" @click="copyText(jwtDecoded.headerJson)">Copy</button></div>
-            <textarea :value="jwtDecoded.headerJson" class="code-textarea compact" readonly></textarea>
+            <JsonCodeView :value="jwtDecoded.headerJson" compact highlight="always" />
           </div>
           <div class="editor-pane">
             <div class="pane-header"><span>Payload (JSON)</span><button type="button" class="mini-link-btn" @click="copyText(jwtDecoded.payloadJson)">Copy</button></div>
-            <textarea :value="jwtDecoded.payloadJson" class="code-textarea compact" readonly></textarea>
+            <JsonCodeView :value="jwtDecoded.payloadJson" compact highlight="always" />
           </div>
         </div>
 
@@ -69,7 +69,7 @@
       <div class="split-editor">
         <div class="editor-pane">
           <div class="pane-header"><span>Payload JSON</span></div>
-          <textarea v-model="jwtSignPayload" class="code-textarea compact" spellcheck="false" placeholder='{"sub":"12345","role":"admin"}'></textarea>
+          <JsonCodeEditor v-model="jwtSignPayload" compact highlight="always" placeholder='{"sub":"12345","role":"admin"}' />
         </div>
         <div class="editor-pane">
           <div class="pane-header"><span>Signed JWT Output</span><button type="button" class="mini-link-btn" :disabled="!jwtSignedOut" @click="copyText(jwtSignedOut, 'JWT disalin!')">Copy</button></div>
@@ -364,14 +364,14 @@
         </div>
 
         <!-- Body Tab -->
-        <textarea
+        <JsonCodeEditor
           v-else
           v-model="whBody"
-          class="code-textarea compact"
-          style="min-height:340px"
-          spellcheck="false"
+          compact
+          highlight="auto"
+          style="height:340px"
           placeholder='{"key":"value"}'
-        ></textarea>
+        />
       </div>
 
       <!-- Response Pane -->
@@ -389,14 +389,14 @@
           <button type="button" class="mini-link-btn" :disabled="!whResponse" @click="copyText(whResponse, 'Response disalin!')">Copy</button>
         </div>
 
-        <textarea
+        <JsonCodeView
           v-if="whResTab === 'body'"
           :value="whResponse"
-          class="code-textarea compact"
+          compact
+          highlight="auto"
           style="min-height:340px"
-          readonly
           placeholder="Response body akan tampil di sini..."
-        ></textarea>
+        />
         <div v-else style="padding:0.85rem;overflow:auto;max-height:420px">
           <table v-if="whResHeaders.length" class="tool-table">
             <thead><tr><th>Header</th><th>Value</th></tr></thead>
@@ -416,6 +416,8 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import JsonCodeView from './JsonCodeView.vue';
+import JsonCodeEditor from './JsonCodeEditor.vue';
 import { useToolCopy } from './useToolCopy';
 
 defineProps({ activeTool: { type: String, required: true } });

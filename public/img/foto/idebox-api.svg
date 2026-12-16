@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070d19"/>
+      <stop offset="50%" stop-color="#0d172a"/>
+      <stop offset="100%" stop-color="#091122"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 170) rotate(35) scale(460 320)">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAmber" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(950 520) rotate(-25) scale(420 300)">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glowCyan)"/>
+  <rect width="1200" height="675" fill="url(#glowAmber)"/>
+
+  <!-- Subtle Grid -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200"/>
+    <path d="M120 0V675M240 0V675M360 0V675M480 0V675M600 0V675M720 0V675M840 0V675M960 0V675M1080 0V675"/>
+  </g>
+
+  <!-- Left Title Block -->
+  <rect x="76" y="88" width="214" height="36" rx="18" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <circle cx="100" cy="106" r="5" fill="#10b981"/>
+  <text x="116" y="112" fill="#7dd3fc" font-family="monospace" font-size="16" font-weight="700">api.idebox.my.id</text>
+
+  <text x="76" y="202" fill="#f8fafc" font-family="sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">idebox-api</text>
+  <rect x="76" y="224" width="180" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <text x="76" y="274" fill="#cbd5e1" font-family="sans-serif" font-size="24" font-weight="500">Ultra-Low-Memory Rust Utility &amp; CMS API</text>
+  <text x="76" y="310" fill="#94a3b8" font-family="sans-serif" font-size="19">Axum 0.8 • SQLx PostgreSQL 16 • Podman Quadlet • Caddy</text>
+
+  <!-- Feature Pills -->
+  <g font-family="monospace" font-size="15" font-weight="600">
+    <rect x="76" y="360" width="176" height="38" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="96" y="384" fill="#38bdf8">SSL / DNS / HTTP</text>
+
+    <rect x="266" y="360" width="178" height="38" rx="10" fill="#0f172a" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="286" y="384" fill="#34d399">Webhook Bin</text>
+
+    <rect x="458" y="360" width="166" height="38" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.4"/>
+    <text x="478" y="384" fill="#fbbf24">Burn Secret</text>
+
+    <rect x="76" y="412" width="190" height="38" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-opacity="0.4"/>
+    <text x="96" y="436" fill="#c084fc">Argon2id + RBAC</text>
+
+    <rect x="280" y="412" width="178" height="38" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="300" y="436" fill="#7dd3fc">Docs &amp; Site CMS</text>
+
+    <rect x="472" y="412" width="152" height="38" rx="10" fill="#0f172a" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="492" y="436" fill="#34d399">Shortener</text>
+  </g>
+
+  <!-- Terminal Window on Right -->
+  <rect x="688" y="96" width="444" height="480" rx="18" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="688" y="96" width="444" height="44" rx="18" fill="#162036"/>
+  <rect x="688" y="122" width="444" height="18" fill="#162036"/>
+  <circle cx="716" cy="118" r="6" fill="#ef4444"/>
+  <circle cx="736" cy="118" r="6" fill="#f59e0b"/>
+  <circle cx="756" cy="118" r="6" fill="#10b981"/>
+  <text x="782" y="123" fill="#94a3b8" font-family="monospace" font-size="14">GET /health — HTTP/2 200 OK</text>
+
+  <g font-family="monospace" font-size="15.5">
+    <text x="716" y="182" fill="#64748b">{</text>
+    <text x="738" y="214" fill="#38bdf8">"status"<tspan fill="#64748b">: </tspan><tspan fill="#34d399">"ok"</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="246" fill="#38bdf8">"service"<tspan fill="#64748b">: </tspan><tspan fill="#34d399">"idebox-api"</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="278" fill="#38bdf8">"runtime"<tspan fill="#64748b">: </tspan><tspan fill="#34d399">"Rust / Axum 0.8"</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="310" fill="#38bdf8">"database"<tspan fill="#64748b">: </tspan><tspan fill="#34d399">"postgres:ok"</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="342" fill="#38bdf8">"container"<tspan fill="#64748b">: </tspan><tspan fill="#34d399">"podman-quadlet"</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="374" fill="#38bdf8">"tls"<tspan fill="#64748b">: </tspan><tspan fill="#34d399">"rustls + caddy"</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="406" fill="#38bdf8">"zero_knowledge"<tspan fill="#64748b">: </tspan><tspan fill="#c084fc">true</tspan><tspan fill="#64748b">,</tspan></text>
+    <text x="738" y="438" fill="#38bdf8">"memory_mb"<tspan fill="#64748b">: </tspan><tspan fill="#fbbf24">18.4</tspan></text>
+    <text x="716" y="470" fill="#64748b">}</text>
+  </g>
+
+  <rect x="714" y="502" width="392" height="48" rx="10" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.35"/>
+  <text x="734" y="531" fill="#34d399" font-family="monospace" font-size="14.5">✓ CI/CD: GitHub Actions → GHCR → Podman</text>
+
+  <!-- Bottom Footer Badge -->
+  <text x="76" y="564" fill="#64748b" font-family="monospace" font-size="15">github.com/bie71/idebox-api</text>
+</svg>

@@ -362,3 +362,69 @@
     min-height: 260px;
   }
 }
+
+/* ==========================================================================
+   JSON Mode Syntax Highlighting Tokens (Dark & Light Theme)
+   ========================================================================== */
+:root {
+  --json-bg: #080e1c;
+  --json-gutter-bg: rgba(15, 23, 42, 0.65);
+  --json-gutter-text: #475569;
+  --json-line-hover: rgba(56, 189, 248, 0.06);
+  --json-key: #38bdf8;
+  --json-string: #34d399;
+  --json-number: #fbbf24;
+  --json-bool: #c084fc;
+  --json-null: #94a3b8;
+  --json-punct: #64748b;
+}
+
+[data-theme="light"] {
+  --json-bg: #f8fafc;
+  --json-gutter-bg: #f1f5f9;
+  --json-gutter-text: #94a3b8;
+  --json-line-hover: rgba(14, 165, 233, 0.07);
+  --json-key: #0369a1;
+  --json-string: #047857;
+  --json-number: #b45309;
+  --json-bool: #7c3aed;
+  --json-null: #64748b;
+  --json-punct: #64748b;
+}
+
+.jt-key { color: var(--json-key); font-weight: 500; }
+.jt-str { color: var(--json-string); }
+.jt-num { color: var(--json-number); }
+.jt-bool { color: var(--json-bool); font-weight: 600; }
+.jt-null { color: var(--json-null); font-style: italic; }
+.jt-punct { color: var(--json-punct); }
+
+.json-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.json-status-pill.valid {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--accent-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.json-status-pill.invalid {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+}
+
+.json-status-pill.neutral {
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}

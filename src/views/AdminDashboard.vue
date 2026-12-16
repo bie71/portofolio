@@ -767,6 +767,165 @@
             </section>
           </div>
 
+          <!-- TAB 6: Dokumentasi (PostgreSQL CRUD) -->
+          <div v-else-if="activeTab === 'docs'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Manajemen Dokumentasi (/docs)</h2>
+                  <p class="adm-section-sub">
+                    Kelola seluruh section dokumentasi langsung di PostgreSQL (<code>idebox-api</code>). Mendukung format Markdown, tabel, dan blok kode.
+                  </p>
+                </div>
+                <div class="adm-inline-row">
+                  <RouterLink to="/docs" class="adm-btn adm-btn-ghost adm-btn-xs">
+                    Lihat /docs ↗
+                  </RouterLink>
+                  <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" :disabled="docsLoading" @click="fetchDocsAdmin">
+                    {{ docsLoading ? 'Memuat...' : 'Muat Ulang' }}
+                  </button>
+                  <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" :disabled="docsSaving" @click="resetDefaultDocs">
+                    Reset Default
+                  </button>
+                  <button type="button" class="adm-btn adm-btn-primary adm-btn-xs" @click="openNewDocForm">
+                    + Tambah Section
+                  </button>
+                </div>
+              </div>
+
+              <div v-if="docsError" class="adm-alert-error" style="margin-bottom:1rem">
+                {{ docsError }}
+              </div>
+
+              <!-- Create / Edit Form -->
+              <div v-if="docFormOpen" class="adm-subcard" style="margin-bottom:1.25rem;border-color:var(--border-hover)">
+                <div class="adm-section-head" style="margin-bottom:0.85rem">
+                  <h3 class="adm-item-title">
+                    {{ docForm.id ? `Edit Section #${docForm.id}` : 'Tambah Section Dokumentasi Baru' }}
+                  </h3>
+                  <div class="adm-inline-row">
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-xs"
+                      :class="docPreviewMode ? 'adm-btn-ghost' : 'adm-btn-accent'"
+                      @click="docPreviewMode = false"
+                    >
+                      Editor Markdown
+                    </button>
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-xs"
+                      :class="docPreviewMode ? 'adm-btn-accent' : 'adm-btn-ghost'"
+                      @click="docPreviewMode = true"
+                    >
+                      Live Preview
+                    </button>
+                  </div>
+                </div>
+
+                <div class="adm-grid-3" style="margin-bottom:0.85rem">
+                  <div class="adm-span-2">
+                    <label class="form-label">Judul Section *</label>
+                    <input
+                      v-model="docForm.title"
+                      type="text"
+                      class="form-input"
+                      placeholder="Contoh: Command Penting Podman & Operasional VPS"
+                      @input="onDocTitleInput"
+                    />
+                  </div>
+                  <div>
+                    <label class="form-label">Slug URL (#anchor) *</label>
+                    <input v-model="docForm.slug" type="text" class="form-input" placeholder="command-podman-vps" />
+                  </div>
+                  <div>
+                    <label class="form-label">Kategori</label>
+                    <input v-model="docForm.category" type="text" class="form-input" placeholder="Arsitektur / Fitur / Tools / Operasional" />
+                  </div>
+                  <div>
+                    <label class="form-label">Badge Pendek</label>
+                    <input v-model="docForm.badge" type="text" maxlength="10" class="form-input" placeholder="PODMAN" />
+                  </div>
+                  <div>
+                    <label class="form-label">Urutan (Sort Order)</label>
+                    <input v-model.number="docForm.sort_order" type="number" class="form-input" placeholder="10" />
+                  </div>
+                  <div class="adm-span-2">
+                    <label class="form-label">Ringkasan Singkat</label>
+                    <input v-model="docForm.summary" type="text" class="form-input" placeholder="Deskripsi singkat yang muncul di bawah judul section..." />
+                  </div>
+                  <div class="flex items-end pb-2">
+                    <label class="adm-checkbox-label">
+                      <input v-model="docForm.published" type="checkbox" class="h-4 w-4" />
+                      <span>Publish ke halaman /docs</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div v-if="!docPreviewMode" style="margin-bottom:0.85rem">
+                  <label class="form-label">Konten Markdown *</label>
+                  <textarea
+                    v-model="docForm.content_md"
+                    rows="14"
+                    class="form-input"
+                    style="font-family:var(--font-mono);font-size:0.84rem;line-height:1.6"
+                    placeholder="### Judul Sub-bagian&#10;&#10;Tulis dokumentasi dalam format Markdown (mendukung tabel, list, blockquote, dan ```bash code block```)..."
+                  ></textarea>
+                </div>
+                <div v-else class="adm-doc-preview" style="margin-bottom:0.85rem" v-html="renderDocPreview(docForm.content_md)"></div>
+
+                <div class="adm-inline-row" style="justify-content:flex-end">
+                  <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" @click="closeDocForm">
+                    Batal
+                  </button>
+                  <button type="button" class="adm-btn adm-btn-primary adm-btn-xs" :disabled="docsSaving" @click="saveDocSection">
+                    {{ docsSaving ? 'Menyimpan...' : (docForm.id ? 'Update Section' : 'Simpan Section Baru') }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Docs List -->
+              <div v-if="docsLoading && !docsList.length" class="adm-muted text-sm">
+                Memuat daftar section dokumentasi...
+              </div>
+              <div v-else-if="!docsList.length" class="adm-muted text-sm">
+                Belum ada section dokumentasi. Klik "+ Tambah Section" atau "Reset Default".
+              </div>
+              <div v-else class="adm-stack">
+                <div v-for="doc in docsList" :key="doc.id" class="adm-subcard">
+                  <div class="adm-section-head" style="margin-bottom:0.4rem">
+                    <div style="min-width:0">
+                      <div class="adm-inline-row" style="gap:0.45rem;margin-bottom:0.35rem;flex-wrap:wrap">
+                        <span class="adm-pill adm-pill-cyan">#{{ doc.sort_order }}</span>
+                        <span class="adm-pill adm-pill-emerald">{{ doc.badge }}</span>
+                        <span class="adm-pill" style="background:var(--bg-input);color:var(--text-muted)">{{ doc.category }}</span>
+                        <span class="adm-pill" :class="doc.published ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                          {{ doc.published ? 'Published' : 'Draft' }}
+                        </span>
+                      </div>
+                      <h3 class="adm-item-title">{{ doc.title }}</h3>
+                      <p class="adm-muted text-xs" style="margin-top:0.2rem">
+                        Slug: <code>#{{ doc.slug }}</code> • Update: {{ formatDate(doc.updated_at) }} oleh @{{ doc.updated_by }}
+                      </p>
+                      <p v-if="doc.summary" class="adm-muted text-sm" style="margin-top:0.35rem">{{ doc.summary }}</p>
+                    </div>
+                    <div class="adm-inline-row" style="flex-shrink:0">
+                      <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="openEditDocForm(doc)">
+                        Edit
+                      </button>
+                      <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" @click="toggleDocPublished(doc)">
+                        {{ doc.published ? 'Jadikan Draft' : 'Publish' }}
+                      </button>
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="deleteDocSection(doc)">
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
           <!-- TAB 5: Kontak & Footer -->
           <div v-else-if="activeTab === 'settings'" class="adm-stack-lg">
             <section class="adm-card adm-section">
@@ -885,6 +1044,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import AmbientBackground from '../components/AmbientBackground.vue';
 import ToastNotification from '../components/ToastNotification.vue';
 import { useSiteStore } from '../stores/site';
@@ -945,10 +1106,30 @@ const newUser = reactive({
   },
 });
 
+const docsList = ref([]);
+const docsLoading = ref(false);
+const docsSaving = ref(false);
+const docsError = ref('');
+const docFormOpen = ref(false);
+const docPreviewMode = ref(false);
+const docSlugTouched = ref(false);
+const docForm = reactive({
+  id: null,
+  slug: '',
+  title: '',
+  category: 'Umum',
+  badge: 'DOC',
+  summary: '',
+  content_md: '',
+  sort_order: 100,
+  published: true,
+});
+
 const tabs = computed(() => [
   { id: 'inbox', label: 'Pesan Masuk', count: contactMessages.value.length },
   { id: 'logs', label: 'Activity Logs', count: activityLogs.value.length },
   { id: 'users', label: 'Users & Akses', count: usersList.value.length },
+  { id: 'docs', label: 'Dokumentasi', count: docsList.value.length },
   { id: 'profile', label: 'Hero & Profil', count: null },
   { id: 'portfolio', label: 'Proyek & Blog', count: null },
   { id: 'settings', label: 'Kontak & Footer', count: null },
@@ -1173,6 +1354,192 @@ const deleteUserItem = async (user) => {
   }
 };
 
+const slugifyDoc = (str) =>
+  String(str || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const renderDocPreview = (md) => DOMPurify.sanitize(marked.parse(md || '*Belum ada konten Markdown.*'));
+
+const fetchDocsAdmin = async () => {
+  const token = getToken();
+  if (!token) return;
+  docsLoading.value = true;
+  docsError.value = '';
+  try {
+    const res = await fetch(`${API_BASE}/v1/docs?all=true`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    docsList.value = Array.isArray(data.items) ? data.items : [];
+  } catch (err) {
+    docsError.value = err.message || 'Gagal memuat daftar dokumentasi.';
+  } finally {
+    docsLoading.value = false;
+  }
+};
+
+const openNewDocForm = () => {
+  const maxOrder = docsList.value.reduce((acc, d) => Math.max(acc, d.sort_order || 0), 0);
+  Object.assign(docForm, {
+    id: null,
+    slug: '',
+    title: '',
+    category: 'Umum',
+    badge: 'DOC',
+    summary: '',
+    content_md: '',
+    sort_order: maxOrder + 10,
+    published: true,
+  });
+  docSlugTouched.value = false;
+  docPreviewMode.value = false;
+  docFormOpen.value = true;
+  docsError.value = '';
+};
+
+const openEditDocForm = (doc) => {
+  Object.assign(docForm, {
+    id: doc.id,
+    slug: doc.slug,
+    title: doc.title,
+    category: doc.category || 'Umum',
+    badge: doc.badge || 'DOC',
+    summary: doc.summary || '',
+    content_md: doc.content_md || '',
+    sort_order: doc.sort_order ?? 0,
+    published: Boolean(doc.published),
+  });
+  docSlugTouched.value = true;
+  docPreviewMode.value = false;
+  docFormOpen.value = true;
+  docsError.value = '';
+};
+
+const closeDocForm = () => {
+  docFormOpen.value = false;
+};
+
+const onDocTitleInput = () => {
+  if (!docForm.id && !docSlugTouched.value) {
+    docForm.slug = slugifyDoc(docForm.title);
+  }
+};
+
+const saveDocSection = async () => {
+  const token = getToken();
+  if (!token) return;
+  if (!docForm.title.trim() || !docForm.slug.trim() || !docForm.content_md.trim()) {
+    docsError.value = 'Judul, slug, dan konten Markdown wajib diisi.';
+    return;
+  }
+  docsSaving.value = true;
+  docsError.value = '';
+  try {
+    const isEdit = Boolean(docForm.id);
+    const url = isEdit ? `${API_BASE}/v1/docs/${docForm.id}` : `${API_BASE}/v1/docs`;
+    const res = await fetch(url, {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        slug: docForm.slug.trim(),
+        title: docForm.title.trim(),
+        category: docForm.category.trim() || 'Umum',
+        badge: docForm.badge.trim() || 'DOC',
+        summary: docForm.summary.trim(),
+        content_md: docForm.content_md,
+        sort_order: Number(docForm.sort_order) || 0,
+        published: Boolean(docForm.published),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Gagal menyimpan (HTTP ${res.status})`);
+    toast.showToast(isEdit ? 'Section dokumentasi diperbarui!' : 'Section dokumentasi ditambahkan!');
+    docFormOpen.value = false;
+    await Promise.all([fetchDocsAdmin(), fetchActivityLogs()]);
+  } catch (err) {
+    docsError.value = err.message || 'Gagal menyimpan section dokumentasi.';
+  } finally {
+    docsSaving.value = false;
+  }
+};
+
+const toggleDocPublished = async (doc) => {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/docs/${doc.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        slug: doc.slug,
+        title: doc.title,
+        category: doc.category,
+        badge: doc.badge,
+        summary: doc.summary,
+        content_md: doc.content_md,
+        sort_order: doc.sort_order,
+        published: !doc.published,
+      }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    toast.showToast(!doc.published ? 'Section dipublikasikan!' : 'Section diubah menjadi Draft.');
+    await fetchDocsAdmin();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal mengubah status publish.');
+  }
+};
+
+const deleteDocSection = async (doc) => {
+  const token = getToken();
+  if (!token) return;
+  if (!window.confirm(`Hapus section dokumentasi "${doc.title}"?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/docs/${doc.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+    docsList.value = docsList.value.filter((d) => d.id !== doc.id);
+    toast.showToast('Section dokumentasi dihapus.');
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal menghapus section.');
+  }
+};
+
+const resetDefaultDocs = async () => {
+  const token = getToken();
+  if (!token) return;
+  if (!window.confirm('Reset seluruh dokumentasi di PostgreSQL ke konten default? Perubahan custom akan ditimpa.')) return;
+  docsSaving.value = true;
+  docsError.value = '';
+  try {
+    const res = await fetch(`${API_BASE}/v1/docs/reset-defaults`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    docsList.value = Array.isArray(data.items) ? data.items : [];
+    toast.showToast('Dokumentasi di-reset ke konten default!');
+    await fetchActivityLogs();
+  } catch (err) {
+    docsError.value = err.message || 'Gagal mereset dokumentasi.';
+  } finally {
+    docsSaving.value = false;
+  }
+};
+
 const checkSession = async () => {
   authChecking.value = true;
   const token = getToken();
@@ -1203,6 +1570,7 @@ const checkSession = async () => {
         fetchContactMessages(),
         fetchActivityLogs(),
         fetchUsers(),
+        fetchDocsAdmin(),
       ]);
     }
   } catch {
@@ -1240,6 +1608,7 @@ const handleLogin = async () => {
       fetchContactMessages(),
       fetchActivityLogs(),
       fetchUsers(),
+      fetchDocsAdmin(),
     ]);
   } catch (err) {
     loginError.value = err.message || 'Gagal login ke server.';
@@ -1948,5 +2317,64 @@ const resetSite = async () => {
   .adm-section {
     padding: 18px 14px;
   }
+}
+
+.adm-doc-preview {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  max-height: 460px;
+  overflow: auto;
+}
+
+.adm-doc-preview :deep(h3),
+.adm-doc-preview :deep(h4) {
+  color: var(--accent-cyan);
+  font-weight: 700;
+  margin: 1rem 0 0.45rem;
+}
+
+.adm-doc-preview :deep(p),
+.adm-doc-preview :deep(li) {
+  color: var(--text-muted);
+}
+
+.adm-doc-preview :deep(ul),
+.adm-doc-preview :deep(ol) {
+  margin: 0.4rem 0 0.85rem 1.25rem;
+}
+
+.adm-doc-preview :deep(pre) {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  margin: 0.75rem 0;
+}
+
+.adm-doc-preview :deep(code) {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+
+.adm-doc-preview :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.84rem;
+}
+
+.adm-doc-preview :deep(th),
+.adm-doc-preview :deep(td) {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  text-align: left;
 }
 </style>
