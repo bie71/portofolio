@@ -254,8 +254,32 @@
 
   <!-- 9. HTTP Client / Webhook Tester (Postman-style + Auto Import cURL) -->
   <section v-else-if="activeTool === 'webhook-test'" class="tool-panel">
-    <div class="tool-alert tool-alert-warn" style="margin-bottom:0.85rem">
-      Request dikirim langsung dari browser (tanpa proxy &amp; zero storage). Paste perintah <code>curl ...</code> langsung ke kolom URL atau klik <strong>Import cURL</strong>. Endpoint tujuan harus mengizinkan CORS.
+    <div class="tool-toolbar" style="padding-bottom:0.65rem;margin-bottom:0.65rem">
+      <div class="toolbar-group">
+        <div class="segmented-control">
+          <button type="button" class="seg-btn" :class="{ active: whMode === 'proxy' }" @click="whMode = 'proxy'">
+            Proxy (Bypass CORS)
+          </button>
+          <button type="button" class="seg-btn" :class="{ active: whMode === 'direct' }" @click="whMode = 'direct'">
+            Direct (Browser)
+          </button>
+        </div>
+        <label v-if="whMode === 'proxy'" class="checkbox-label" style="margin-left:0.35rem">
+          <input v-model="whFollowRedirects" type="checkbox" /> Follow Redirects
+        </label>
+      </div>
+      <span class="pane-meta">
+        {{ whMode === 'proxy' ? 'Via api.idebox.my.id/v1/proxy • Tanpa simpan data' : 'Langsung dari browser • Zero proxy' }}
+      </span>
+    </div>
+
+    <div class="tool-alert" :class="{ 'tool-alert-warn': whMode === 'direct' }" style="margin-bottom:0.85rem">
+      <template v-if="whMode === 'proxy'">
+        Mode <strong>Proxy</strong> mengirim request lewat <code>api.idebox.my.id/v1/proxy</code> untuk melewati batasan CORS (seperti Postman/cURL) tanpa menyimpan header/body. Hanya untuk endpoint publik (IP privat/localhost diblokir). Paste perintah <code>curl ...</code> langsung ke kolom URL atau klik <strong>Import cURL</strong>.
+      </template>
+      <template v-else>
+        Mode <strong>Direct</strong> mengirim request langsung dari browser (tanpa proxy &amp; zero storage). Cocok untuk <code>localhost</code> atau endpoint yang mengizinkan CORS. Paste perintah <code>curl ...</code> langsung ke kolom URL atau klik <strong>Import cURL</strong>.
+      </template>
     </div>
 
     <!-- URL & Method Bar -->
@@ -633,6 +657,9 @@ const filteredPorts = computed(() => {
 });
 
 /* ---- 9. HTTP Client / Webhook Tester (Postman-style + Auto Import cURL) ---- */
+const API_PROXY_URL = 'https://api.idebox.my.id/v1/proxy';
+const whMode = ref('proxy');
+const whFollowRedirects = ref(true);
 const whMethod = ref('GET');
 const whUrl = ref('');
 const whHeaderRows = ref([{ enabled: true, key: '', value: '' }]);
@@ -742,6 +769,8 @@ const importCurlCommand = (rawCmd) => {
       headers.push({ enabled: true, key: 'User-Agent', value: tokens[++i] || '' });
     } else if (['-d', '--data', '--data-raw', '--data-binary', '--data-urlencode'].includes(t)) {
       dataParts.push(tokens[++i] || '');
+    } else if (t === '-L' || t === '--location') {
+      whFollowRedirects.value = true;
     } else if (t === '--url') {
       url = tokens[++i] || '';
     } else if (/^https?:\/\//i.test(t)) {
@@ -795,33 +824,81 @@ const copyAsCurl = () => {
   copyText(parts.join(' \\\n  '), 'Perintah cURL disalin!');
 };
 
+const formatByteSize = (bytes) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
 const sendWebhook = async () => {
   whLoading.value = true;
   whResponse.value = '';
   whResHeaders.value = [];
   const start = performance.now();
   try {
+    const targetUrl = whUrl.value.trim();
     const hdrs = {};
     whHeaderRows.value.forEach((h) => {
       if (h.enabled && h.key.trim()) hdrs[h.key.trim()] = h.value;
     });
+
+    if (whMode.value === 'proxy') {
+      const proxyPayload = {
+        method: whMethod.value,
+        url: targetUrl,
+        headers: hdrs,
+        follow_redirects: whFollowRedirects.value,
+      };
+      if (!['GET', 'HEAD'].includes(whMethod.value) && whBody.value) {
+        proxyPayload.body = whBody.value;
+      }
+
+      const proxyRes = await fetch(API_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(proxyPayload),
+      });
+      const data = await proxyRes.json().catch(() => ({}));
+      if (!proxyRes.ok) {
+        whStatusCode.value = proxyRes.status;
+        whStatus.value = `Proxy Error (${proxyRes.status})`;
+        whDuration.value = Math.round(performance.now() - start);
+        whResSize.value = '0 B';
+        whResponse.value = data.error || `Gagal menghubungi proxy (HTTP ${proxyRes.status})`;
+        return;
+      }
+
+      whStatusCode.value = data.status || 0;
+      const redirectNote = data.redirects > 0 ? ` (${data.redirects} redirect)` : '';
+      whStatus.value = `${data.status}${data.status_text ? ` ${data.status_text}` : ''}${redirectNote}`;
+      whDuration.value = data.duration_ms ?? Math.round(performance.now() - start);
+      whResHeaders.value = Array.isArray(data.headers) ? data.headers : [];
+      const text = data.body || '';
+      whResSize.value = `${formatByteSize(data.size_bytes ?? text.length)}${data.truncated ? ' (truncated)' : ''}`;
+      try { whResponse.value = JSON.stringify(JSON.parse(text), null, 2); }
+      catch { whResponse.value = text; }
+      return;
+    }
+
     const opts = { method: whMethod.value, headers: hdrs };
     if (!['GET', 'HEAD'].includes(whMethod.value) && whBody.value) opts.body = whBody.value;
-    const res = await fetch(whUrl.value.trim(), opts);
+    const res = await fetch(targetUrl, opts);
     whStatusCode.value = res.status;
     whStatus.value = `${res.status} ${res.statusText}`;
     whDuration.value = Math.round(performance.now() - start);
     whResHeaders.value = [...res.headers.entries()];
     const text = await res.text();
-    whResSize.value = text.length < 1024 ? `${text.length} B` : `${(text.length / 1024).toFixed(1)} KB`;
+    whResSize.value = formatByteSize(text.length);
     try { whResponse.value = JSON.stringify(JSON.parse(text), null, 2); }
     catch { whResponse.value = text; }
   } catch (e) {
     whStatusCode.value = 0;
-    whStatus.value = 'Error / CORS';
+    whStatus.value = whMode.value === 'direct' ? 'Error / CORS' : 'Proxy Network Error';
     whDuration.value = Math.round(performance.now() - start);
     whResSize.value = '0 B';
-    whResponse.value = `Gagal mengirim request: ${e.message}`;
+    whResponse.value = whMode.value === 'direct'
+      ? `Gagal mengirim request: ${e.message}\n\nTips: Jika terblokir CORS, coba ubah mode ke "Proxy (Bypass CORS)" di atas.`
+      : `Gagal menghubungi proxy (${API_PROXY_URL}): ${e.message}`;
   } finally {
     whLoading.value = false;
   }
