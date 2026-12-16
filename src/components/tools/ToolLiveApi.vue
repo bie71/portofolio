@@ -230,7 +230,7 @@
   <!-- 3. Live URL Shortener & Stats -->
   <section v-else-if="activeTool === 'live-shortener'" class="tool-panel">
     <div class="tool-toolbar">
-      <span class="pane-meta">Shortlink disimpan di SQLite Rust VPS • https://api.idebox.my.id/s/&lt;code&gt;</span>
+      <span class="pane-meta">Shortlink disimpan di PostgreSQL Rust VPS • https://api.idebox.my.id/s/&lt;code&gt;</span>
     </div>
 
     <form class="tool-toolbar" style="border-bottom:none" @submit.prevent="createShortLink">
@@ -291,11 +291,79 @@
       </div>
     </div>
   </section>
+
+  <!-- 4. Burn-After-Reading Secret Share -->
+  <section v-else-if="activeTool === 'live-secret-share'" class="tool-panel">
+    <div class="tool-toolbar">
+      <span class="pane-meta">Zero-Knowledge AES-256-GCM di browser • Ciphertext disimpan di PostgreSQL VPS &amp; hancur setelah 1x dibuka</span>
+    </div>
+
+    <div class="editor-pane" style="margin-bottom:1rem">
+      <div class="pane-header">
+        <span>Isi Rahasia (.env, API Key, Password, Catatan Sensitif)</span>
+        <span class="pane-meta">{{ secretPlaintext.length }} karakter</span>
+      </div>
+      <textarea
+        v-model="secretPlaintext"
+        class="code-textarea compact"
+        placeholder="DATABASE_URL=postgres://user:pass@host:5432/db&#10;API_SECRET=sk_live_..."
+      ></textarea>
+    </div>
+
+    <div class="tool-toolbar" style="border-bottom:none;padding-top:0">
+      <div class="toolbar-group" style="flex-wrap:wrap">
+        <label class="pane-meta" for="secret-ttl-select">Masa Berlaku (TTL):</label>
+        <select id="secret-ttl-select" v-model.number="secretTtl" class="tool-input" style="width:auto;min-width:150px">
+          <option :value="900">15 Menit</option>
+          <option :value="3600">1 Jam</option>
+          <option :value="86400">24 Jam</option>
+          <option :value="604800">7 Hari</option>
+        </select>
+        <button
+          type="button"
+          class="tool-btn tool-btn-primary"
+          :disabled="secretLoading || !secretPlaintext.trim()"
+          @click="createBurnSecret"
+        >
+          {{ secretLoading ? 'Mengenkripsi & Menyimpan...' : '🔥 Buat Link Sekali Baca' }}
+        </button>
+      </div>
+    </div>
+
+    <div v-if="secretError" class="tool-alert tool-alert-error">{{ secretError }}</div>
+
+    <div v-if="createdSecretUrl" class="tool-alert tool-alert-success" style="display:flex;flex-direction:column;gap:0.65rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap">
+        <strong>Link sekali baca siap dibagikan!</strong>
+        <span class="pane-meta">Kadaluarsa: {{ createdSecretExpiry }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+        <input
+          :value="createdSecretUrl"
+          type="text"
+          readonly
+          class="tool-input mono"
+          style="flex:1;min-width:240px"
+        />
+        <button
+          type="button"
+          class="tool-btn tool-btn-emerald"
+          @click="copyText(createdSecretUrl, 'Link secret disalin!')"
+        >
+          Copy Link
+        </button>
+      </div>
+      <span class="pane-meta">
+        Kunci enkripsi ada di bagian <code>#...</code> dan tidak pernah dikirim ke server. Jangan buka link ini sendiri jika tidak ingin langsung menghancurkannya.
+      </span>
+    </div>
+  </section>
 </template>
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
 import { useToolCopy } from './useToolCopy';
+import { encryptSecret } from '../../utils/secretCrypto';
 
 defineProps({
   activeTool: { type: String, required: true },
@@ -486,6 +554,48 @@ async function checkShortStats() {
     statsError.value = err.message || 'Gagal mengambil statistik';
   } finally {
     statsLoading.value = false;
+  }
+}
+
+// ---- 4. Burn-After-Reading Secret Share ----
+const secretPlaintext = ref('');
+const secretTtl = ref(3600);
+const secretLoading = ref(false);
+const secretError = ref('');
+const createdSecretUrl = ref('');
+const createdSecretExpiry = ref('');
+
+async function createBurnSecret() {
+  const raw = secretPlaintext.value;
+  if (!raw.trim()) return;
+  secretLoading.value = true;
+  secretError.value = '';
+  createdSecretUrl.value = '';
+  try {
+    const { ciphertext, iv, key } = await encryptSecret(raw);
+    const res = await fetch(`${API_BASE}/v1/secret`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ciphertext,
+        iv,
+        ttl_seconds: secretTtl.value,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+    createdSecretUrl.value = `${window.location.origin}/secret/${data.id}#${key}`;
+    createdSecretExpiry.value = new Date(data.expires_at).toLocaleString('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+    secretPlaintext.value = '';
+    toastStore.show('Secret terenkripsi & link sekali baca berhasil dibuat!', 'success');
+  } catch (err) {
+    secretError.value = err.message || 'Gagal membuat secret';
+  } finally {
+    secretLoading.value = false;
   }
 }
 </script>

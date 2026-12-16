@@ -32,14 +32,15 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
    - Menampilkan 10 proyek produksi autentik dengan tag teknologi dan tautan langsung ke repositori GitHub.
    - Komponen dialog modal `<dialog>` untuk melihat rincian arsitektur, modul terpakai, dan dokumentasi setiap proyek.
 
-5. **Saluran Kontak Interaktif & Lokasi Domisili:**
+5. **Saluran Kontak Interaktif, Anti-Spam & Notifikasi Telegram:**
    - Lokasi domisili resmi: **Serang - Banten**.
    - Fitur **Salin Email** instan ke clipboard dengan notifikasi toast reaktif.
-   - Formulir kontak interaktif dengan validasi input (Nama, Email, Telepon/WhatsApp, Pesan) yang langsung terhubung ke Google Apps Script endpoint.
+   - Formulir kontak interaktif dengan validasi input (Nama, Email, Telepon/WhatsApp, Pesan) yang terhubung ke **`POST https://api.idebox.my.id/v1/contact`** (Rust + PostgreSQL), dilengkapi **anti-spam honeypot + IP rate limit (5 req / 15 menit)** dan **notifikasi real-time ke Telegram Bot**.
+   - **Gunanya:** Menggantikan Google Apps Script `no-cors` agar pesan benar-benar terverifikasi tersimpan di database VPS sendiri, terlindungi dari spam bot, dan langsung masuk ke Telegram saat ada tawaran/pesan baru.
 
-6. **Dev Tools Workspace (`/tools`) — 89 Utilities (86 Lokal Zero-Storage + 3 Live Rust VPS API):**
+6. **Dev Tools Workspace (`/tools`) — 90 Utilities (86 Lokal Zero-Storage + 4 Live Rust VPS API):**
    - **Privasi Terjamin (Zero Storage):** Seluruh 86 tool lokal berjalan 100% di memori browser tanpa `localStorage`, `sessionStorage`, `IndexedDB`, cookie, maupun upload ke server. Data sensitif otomatis hilang saat pindah tool, klik **Bersihkan Memori**, atau menutup tab.
-   - **Top Launcher + `Ctrl+K` Quick Search + Floating Tooltip:** Canvas penuh lebar (`1700px`), navigasi 9 kategori yang bisa di-collapse, pencarian instan lintas 89 tools, dan lazy-loading per kategori agar halaman tetap ringan.
+   - **Top Launcher + `Ctrl+K` Quick Search + Floating Tooltip:** Canvas penuh lebar (`1700px`), navigasi 9 kategori yang bisa di-collapse, pencarian instan lintas 90 tools, dan lazy-loading per kategori agar halaman tetap ringan.
    - **9 Kategori Lengkap:**
      - **Format & Konversi (14 tools):** JSON Beautifier + Collapsible Tree, YAML Formatter, HTML Viewer & Beautifier (**Fullscreen**), Multi-Format (`JSON ↔ YAML / TOML / XML / CSV`), `.env ↔ JSON` (flat/nested), `CSV ↔ Markdown Table`, `INI ↔ JSON`, `Java .properties ↔ JSON`, `JSON → TS / Go / Rust Struct`, JSON Schema Generator & Validator, `Base64 ↔ File / Data URL`, `SQL INSERT / Tabel → JSON`, **SQL CRUD Generator** (SELECT/INSERT/UPDATE/DELETE/UPSERT dengan preset/custom clause), dan `cURL ↔ Fetch / Python / Go / Node / Java`.
      - **Developer Harian (17 tools):** Hex/Base64/URL Codec, JSONPath Tester, Regex Playground (match/group/replace), Diff Teks (line & word), Cron Parser (ID) & Builder, Case Converter, Text Line Utilities, Slug Generator, Lorem Ipsum (ID/EN), Hash Generator (MD5/SHA-1/256/512 single & batch), **UUID v4 / UUID v7 (RFC 9562) / ULID / NanoID**, Password Generator + Entropy, TOTP/2FA Authenticator (Web Crypto HMAC-SHA1), `.gitignore` Generator, `.editorconfig` & Prettier Generator, KLOC & Gzip Ratio, serta Escape/Unescape (HTML/JS/SQL/URL/Shell).
@@ -49,12 +50,15 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
      - **Generatif & Helper (7 tools):** Date & Age Calculator, Loan & Interest Calculator (Anuitas & Flat), Currency Converter (estimasi + kurs live opsional), BMI Calculator, Random Data Generator (ID), Mock Data dari JSON Schema, dan Dummy JSON API Builder.
      - **Keamanan Lokal (6 tools):** **Crypto Suite** (AES-GCM Encrypt/Decrypt dengan Secret Key + IV + AAD, SHA-256 / HMAC-SHA256, dan Diffie-Hellman **ECDH P-256/P-384** output Base64/Hex), Password Strength Checker (`zxcvbn`), Hash Compare (constant-time), Basic Auth Header Generator/Decoder, Config Diff & Secret Leak Scanner (`AKIA`, `ghp_`, `sk-`, `AIza`, JWT, Private Key, DB URL), dan URL Sanitizer.
      - **Kalkulator & Referensi (12 tools):** HTTP Status Code (ID), Git Cheatsheet, Docker Cheatsheet, Regex Cheatsheet, Keyboard Shortcuts (Win/Linux/macOS), Chmod Calculator, WCAG Color Contrast Checker, HEX ↔ RGB ↔ HSL, CSS Gradient, Box-Shadow, Border-Radius, dan Flexbox/Grid Playground.
-     - **Live API — Rust VPS (3 tools via `api.idebox.my.id`):** **Live SSL / DNS / HTTP Inspector** (handshake TLS, A/AAAA lookup, redirect hops & security headers), **Live Webhook Inspector / Request Bin** (tangkap & inspeksi webhook real-time dengan auto-refresh), dan **URL Shortener & Click Stats** (`https://api.idebox.my.id/s/<kode>`).
+     - **Live API — Rust VPS (4 tools via `api.idebox.my.id`):** **Live SSL / DNS / HTTP Inspector** (handshake TLS, A/AAAA lookup, redirect hops & security headers), **Live Webhook Inspector / Request Bin** (tangkap & inspeksi webhook real-time dengan auto-refresh), **URL Shortener & Click Stats** (`https://api.idebox.my.id/s/<kode>`), dan **Burn-After-Reading Secret Share** (`/secret/:id` — enkripsi **AES-256-GCM** di browser, server PostgreSQL hanya simpan ciphertext yang otomatis terhapus permanen setelah 1x dibuka atau saat TTL habis; berguna untuk kirim `.env`, API key, atau password tanpa meninggalkan jejak di chat).
 
 7. **Tech News Radar (`/news`) — Live API Rust VPS (Cache 15 Menit):**
    - Agregasi paralel berita teknologi & keamanan siber dari **7 sumber kredibel**: **The Hacker News**, **BleepingComputer**, **Ars Technica**, **TechCrunch**, **MIT Technology Review**, **The Verge**, dan **Hacker News (YC)**.
    - Mengambil data secara live dari **`https://api.idebox.my.id/v1/news`** (Rust Axum + cache 15 menit) dengan fallback otomatis ke file statis `public/data/news.json`.
    - Dilengkapi pencarian real-time, filter kategori (`Cybersecurity`, `AI & Innovation`, `Tech & Industry`, `Developer`), filter sumber, dan tombol muat ulang.
+
+8. **Default 404 Page Not Found (`/:pathMatch(.*)*`):**
+   - Menampilkan halaman 404 yang serasi (dark/light mode) saat pengunjung membuka URL yang tidak tersedia, lengkap dengan info path yang diminta serta tombol kembali ke Beranda, Dev Tools, dan Tech News (kompatibel dengan GitHub Pages `404.html` & SPA fallback VPS).
 
 ---
 
@@ -69,7 +73,7 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
 | **Animations & Interactions**| **GSAP / Native Parallax Engine** | RequestAnimationFrame (rAF) lerp scroll, 3D tilt math, CSS Scroll-Driven Animations |
 | **Runtime & Tooling** | **Node.js versi 24 (LTS)** | Runtime JavaScript modern dengan performa V8 engine terkini |
 | **Tools & Media Engine** | **Web Crypto API, Canvas, SheetJS (`xlsx`), `exifr`, `qrcode`, `jsqr`, `zxcvbn`, `marked + DOMPurify`** | Pemrosesan kriptografi, media, dokumen, dan validasi 100% lokal di browser (lazy-loaded per kategori) |
-| **Live Backend API** | **Rust (Axum + SQLite + rustls)** | Layanan [`idebox-api`](https://github.com/bie71/idebox-api) di Podman Quadlet (`api.idebox.my.id`) untuk SSL/DNS/HTTP Inspector, Webhook Bin, Shortlink, & Live News |
+| **Live Backend API** | **Rust (Axum + PostgreSQL + rustls)** | Layanan [`idebox-api`](https://github.com/bie71/idebox-api) di Podman Quadlet (`api.idebox.my.id`) untuk SSL/DNS/HTTP Inspector, Webhook Bin, Shortlink, Contact + Telegram, Burn-After-Reading Secret, & Live News |
 | **Analytics & Monitoring** | **Umami + Uptime Kuma v2** | Self-hosted di VPS via Podman Quadlet (`analytics.idebox.my.id` & `status.idebox.my.id`) |
 | **Deployment CI/CD** | **GitHub Actions (Push / Manual)** | Auto-fetch fallback `news.json`, build + `404.html`, dan deploy ke GitHub Pages (`www.idebox.my.id`) |
 
@@ -110,18 +114,21 @@ portofolio/
 │   │   ├── FooterSection.vue       # Site footer, location badge, back to top button
 │   │   └── ToastNotification.vue   # Reactive toast notifications
 │   ├── router/
-│   │   └── index.js            # Vue Router (/, /tools, /news, /admin)
+│   │   └── index.js            # Vue Router (/, /tools, /news, /_manage-data, /secret/:id, 404 fallback)
 │   ├── stores/
 │   │   ├── site.js             # Store data proyek, keahlian, dan konten situs
 │   │   ├── theme.js            # Store tema (light/dark) & localStorage sync
 │   │   └── toast.js            # Store feedback notifikasi toast
 │   ├── utils/
-│   │   └── assets.js           # Helper resolver aset dengan base URL
+│   │   ├── assets.js           # Helper resolver aset dengan base URL
+│   │   └── secretCrypto.js     # Web Crypto AES-256-GCM helper untuk Burn-After-Reading Secret
 │   ├── views/
 │   │   ├── PublicLayout.vue    # Halaman utama portofolio (/)
-│   │   ├── ToolsPage.vue       # Dev Tools Workspace (/tools — 89 tools: 86 lokal + 3 Live API)
+│   │   ├── ToolsPage.vue       # Dev Tools Workspace (/tools — 90 tools: 86 lokal + 4 Live API)
 │   │   ├── NewsPage.vue        # Tech News Radar (/news — live via api.idebox.my.id/v1/news)
-│   │   └── AdminDashboard.vue  # Dashboard konfigurasi konten lokal (/admin)
+│   │   ├── SecretViewPage.vue  # Halaman penerima Burn-After-Reading Secret (/secret/:id)
+│   │   ├── NotFoundPage.vue    # Default halaman 404 untuk path yang tidak tersedia
+│   │   └── AdminDashboard.vue  # Dashboard manajemen (/_manage-data — login PostgreSQL, inbox pesan & activity logs)
 │   ├── App.vue                 # Root Vue component
 │   └── main.js                 # Entrypoint aplikasi Vue & Pinia
 ├── index.html                  # HTML template dengan Google Fonts, Open Graph, & Umami Analytics

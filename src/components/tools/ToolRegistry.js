@@ -117,5 +117,6 @@ export const TOOLS_CATALOG = [
   // ---- 9. Live API (Rust VPS - api.idebox.my.id) ----
   { id: 'live-net-inspect', category: 'cloud', badge: 'SSL', name: 'Live SSL / DNS / HTTP Inspector', desc: 'Cek sertifikat TLS, DNS A/AAAA, redirect chain & security headers real-time via Rust VPS API', keywords: 'ssl tls cert dns lookup http redirect header inspector live api rust vps' },
   { id: 'live-webhook-bin', category: 'cloud', badge: 'BIN', name: 'Live Webhook Inspector (Request Bin)', desc: 'Buat URL webhook pribadi di api.idebox.my.id untuk menangkap & inspeksi request masuk secara real-time', keywords: 'webhook bin request inspector callback hook capture live api' },
-  { id: 'live-shortener', category: 'cloud', badge: 'URL', name: 'URL Shortener & Click Stats', desc: 'Buat shortlink https://api.idebox.my.id/s/<kode> dan pantau jumlah klik (Rust + SQLite)', keywords: 'url shortener shortlink redirect click stats api' },
+  { id: 'live-shortener', category: 'cloud', badge: 'URL', name: 'URL Shortener & Click Stats', desc: 'Buat shortlink https://api.idebox.my.id/s/<kode> dan pantau jumlah klik (Rust + PostgreSQL)', keywords: 'url shortener shortlink redirect click stats api postgres' },
+  { id: 'live-secret-share', category: 'cloud', badge: 'BRN', name: 'Burn-After-Reading Secret Share', desc: 'Bagikan .env, password, atau API key via link sekali baca terenkripsi AES-256-GCM (Zero-Knowledge)', keywords: 'burn after reading secret share onetimesecret privatebin env password encrypt aes gcm' },
 ];

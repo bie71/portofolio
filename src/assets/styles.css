@@ -16,6 +16,7 @@
   --bg-surface-elevated: #162036;
   --bg-surface-card: rgba(15, 23, 42, 0.78);
   --bg-input: #0b1120;
+  --bg-input-focus: rgba(15, 23, 42, 0.9);
   
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(56, 189, 248, 0.35);
@@ -65,7 +66,8 @@
   --bg-surface: #ffffff;
   --bg-surface-elevated: #f1f5f9;
   --bg-surface-card: rgba(255, 255, 255, 0.92);
-  --bg-input: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-input-focus: #ffffff;
 
   --border-subtle: rgba(0, 0, 0, 0.08);
   --border-hover: rgba(14, 165, 233, 0.45);
@@ -1854,12 +1856,33 @@ ul {
   color: #475569;
 }
 
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-textarea {
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="light"] .form-input::placeholder,
+[data-theme="light"] .form-textarea::placeholder {
+  color: #94a3b8;
+}
+
 .form-input:focus,
 .form-textarea:focus {
   border-color: var(--accent-cyan);
-  background-color: rgba(15, 23, 42, 0.9);
+  background-color: var(--bg-input-focus);
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
   outline: none;
+}
+
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus,
+.form-textarea:-webkit-autofill,
+.form-textarea:-webkit-autofill:hover,
+.form-textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-main);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input-focus) inset;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 .form-textarea {

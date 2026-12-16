@@ -16,7 +16,17 @@ const router = createRouter({
       name: 'news',
       component: () => import('../views/NewsPage.vue'),
     },
-    { path: '/admin', name: 'admin', component: AdminDashboard },
+    { path: '/_manage-data', name: 'manage-data', component: AdminDashboard },
+    {
+      path: '/secret/:id',
+      name: 'secret-view',
+      component: () => import('../views/SecretViewPage.vue'),
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../views/NotFoundPage.vue'),
+    },
   ],
   scrollBehavior(to) {
     if (to.hash) {

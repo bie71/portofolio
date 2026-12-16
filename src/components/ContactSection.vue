@@ -141,6 +141,19 @@
             <h3 class="form-card-title">Kirim Pesan</h3>
             <p class="form-card-subtitle">Silakan isi formulir di bawah ini dengan detail kebutuhan Anda.</p>
 
+            <!-- Anti-spam Honeypot (tersembunyi dari pengguna nyata) -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="contact-website">Website</label>
+              <input
+                id="contact-website"
+                v-model="form.website"
+                type="text"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
+
             <div class="form-group-row">
               <!-- Name Input -->
               <div class="form-group" :class="{ 'has-error': errors.nama }">
@@ -257,6 +270,7 @@ const form = reactive({
   email: '',
   telepon: '',
   pesan: '',
+  website: '',
 });
 
 const errors = reactive({
@@ -309,37 +323,85 @@ const validate = () => {
   return valid;
 };
 
+const CONTACT_API_URL = 'https://api.idebox.my.id/v1/contact';
+
+const forwardToGoogleScriptAsync = (payload) => {
+  const scriptUrl = store.data.contact.scriptUrl;
+  if (!scriptUrl) return;
+
+  const formData = new URLSearchParams();
+  formData.append('nama', payload.nama);
+  formData.append('email', payload.email);
+  formData.append('telepon', payload.telepon);
+  formData.append('pesan', payload.pesan);
+
+  fetch(scriptUrl, {
+    method: 'POST',
+    body: formData,
+    mode: 'no-cors',
+    keepalive: true,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+  }).catch(() => {});
+};
+
 const submitForm = async () => {
   if (!validate()) return;
 
   isLoading.value = true;
-  const endpoint = store.data.contact.scriptUrl;
+  const payload = {
+    nama: form.nama.trim(),
+    email: form.email.trim(),
+    telepon: form.telepon.trim(),
+    pesan: form.pesan.trim(),
+    website: form.website,
+  };
 
   try {
-    const formData = new URLSearchParams();
-    formData.append('nama', form.nama.trim());
-    formData.append('email', form.email.trim());
-    formData.append('telepon', form.telepon.trim());
-    formData.append('pesan', form.pesan.trim());
-
-    await fetch(endpoint, {
+    const res = await fetch(CONTACT_API_URL, {
       method: 'POST',
-      body: formData,
-      mode: 'no-cors',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
+        'Content-Type': 'application/json',
       },
+      body: JSON.stringify(payload),
     });
 
-    toast.showToast('Pesan berhasil terkirim! Terima kasih telah menghubungi saya.');
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      throw new Error(data.error || `Gagal mengirim pesan (HTTP ${res.status}).`);
+    }
+
+    // Fire-and-forget async backup ke Google Apps Script
+    forwardToGoogleScriptAsync(payload);
+
+    toast.showToast(
+      data.message || 'Pesan berhasil terkirim! Terima kasih telah menghubungi saya.'
+    );
     form.nama = '';
     form.email = '';
     form.telepon = '';
     form.pesan = '';
+    form.website = '';
   } catch (err) {
-    toast.showToast('Gagal mengirim pesan. Silakan hubungi via email langsung.');
+    toast.showToast(
+      err.message || 'Gagal mengirim pesan. Silakan hubungi via email langsung.'
+    );
   } finally {
     isLoading.value = false;
   }
 };
 </script>
+
+<style scoped>
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
