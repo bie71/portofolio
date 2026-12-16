@@ -4,17 +4,42 @@
 
     <!-- Checking Session -->
     <div v-if="authChecking" class="relative z-10 flex min-h-screen items-center justify-center px-4">
-      <div class="text-center">
-        <p class="text-sm text-slate-400">Memeriksa sesi login...</p>
+      <div class="adm-card px-8 py-6 text-center">
+        <p class="adm-muted text-sm">Memeriksa sesi login...</p>
       </div>
     </div>
 
     <!-- Login Gate -->
     <div v-else-if="!isAuthenticated" class="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
-      <div class="login-card w-full max-w-md rounded-2xl p-8">
-        <div class="mb-6 text-center">
-          <h1 class="login-title text-2xl font-bold">Login</h1>
-          <p class="login-subtitle mt-1 text-sm">
+      <div class="adm-card w-full max-w-md p-8">
+        <div class="mb-6 flex items-center justify-between">
+          <RouterLink to="/" class="adm-brand">
+            Bie77<span class="adm-dot">.</span><span class="adm-brand-sub">dev</span>
+          </RouterLink>
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            style="margin-right:0"
+            :aria-label="themeStore.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'"
+            title="Ganti Tema"
+            @click="themeStore.toggleTheme"
+          >
+            <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" /><path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="mb-6">
+          <h1 class="adm-title text-2xl font-bold">Login</h1>
+          <p class="adm-muted mt-1 text-sm">
             Masukkan kredensial untuk melanjutkan.
           </p>
         </div>
@@ -46,10 +71,7 @@
             />
           </div>
 
-          <div
-            v-if="loginError"
-            class="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-400"
-          >
+          <div v-if="loginError" class="adm-alert-error">
             {{ loginError }}
           </div>
 
@@ -63,7 +85,7 @@
         </form>
 
         <div class="mt-6 text-center">
-          <RouterLink to="/" class="login-back-link text-sm transition">
+          <RouterLink to="/" class="adm-back-link text-sm">
             ← Kembali ke Beranda
           </RouterLink>
         </div>
@@ -72,525 +94,635 @@
 
     <!-- Authenticated Dashboard -->
     <template v-else>
-      <div class="relative z-10 min-h-screen text-white">
-      <header class="border-b border-slate-700 bg-slate-950/70 py-5 backdrop-blur">
-        <div class="container flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <h1 class="text-2xl font-bold">Dashboard Admin</h1>
-            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
-              @{{ adminUsername }}
-            </span>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <RouterLink
-              to="/"
-              class="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
-            >
-              Lihat Situs
-            </RouterLink>
-            <button
-              type="button"
-              class="rounded-lg border border-red-400 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-500/20"
-              @click="resetSite"
-            >
-              Reset Default
-            </button>
-            <button
-              type="button"
-              class="rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-400 hover:text-white"
-              @click="handleLogout"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main class="container space-y-12 py-10">
-        <!-- Inbox Pesan Kontak (PostgreSQL) -->
-        <section class="rounded-2xl border border-slate-700/80 bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-semibold">
-                Pesan Masuk
-                <span class="ml-2 rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
-                  {{ contactMessages.length }}
-                </span>
-              </h2>
-              <p class="mt-0.5 text-xs text-slate-400">
-                Data langsung dari PostgreSQL VPS (api.idebox.my.id/v1/contact/messages)
-              </p>
+      <div class="relative z-10 min-h-screen pb-16">
+        <!-- Sticky Top Bar -->
+        <header class="adm-header">
+          <div class="container adm-header-inner">
+            <div class="adm-header-left">
+              <RouterLink to="/" class="adm-brand">
+                Bie77<span class="adm-dot">.</span><span class="adm-brand-sub">dev</span>
+              </RouterLink>
+              <span class="adm-divider" aria-hidden="true">/</span>
+              <span class="adm-page-label">Dashboard</span>
+              <span class="adm-user-pill">
+                <span class="adm-online-dot" aria-hidden="true"></span>
+                @{{ adminUsername }}
+              </span>
             </div>
+
+            <div class="adm-header-actions">
+              <button
+                type="button"
+                class="theme-toggle-btn"
+                style="margin-right:0"
+                :aria-label="themeStore.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'"
+                title="Ganti Tema"
+                @click="themeStore.toggleTheme"
+              >
+                <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" /><path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" /><path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              </button>
+
+              <RouterLink to="/" class="adm-btn adm-btn-ghost">
+                Lihat Situs
+              </RouterLink>
+
+              <button type="button" class="adm-btn adm-btn-danger-outline" @click="resetSite">
+                Reset Default
+              </button>
+
+              <button type="button" class="adm-btn adm-btn-solid" @click="handleLogout">
+                Logout
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="container adm-main">
+          <!-- KPI Summary Strip -->
+          <div class="adm-stats-grid">
             <button
               type="button"
-              :disabled="messagesLoading"
-              class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20 disabled:opacity-50"
-              @click="fetchContactMessages"
+              class="adm-stat-card"
+              :class="{ active: activeTab === 'inbox' }"
+              @click="activeTab = 'inbox'"
             >
-              {{ messagesLoading ? 'Memuat...' : 'Muat Ulang Pesan' }}
+              <span class="adm-stat-label">Pesan Masuk</span>
+              <span class="adm-stat-value">{{ contactMessages.length }}</span>
+              <span class="adm-stat-hint">Inbox formulir kontak</span>
+            </button>
+
+            <button
+              type="button"
+              class="adm-stat-card"
+              :class="{ active: activeTab === 'logs' }"
+              @click="activeTab = 'logs'"
+            >
+              <span class="adm-stat-label">Activity Logs</span>
+              <span class="adm-stat-value">{{ activityLogs.length }}</span>
+              <span class="adm-stat-hint">Audit login &amp; keamanan</span>
+            </button>
+
+            <button
+              type="button"
+              class="adm-stat-card"
+              :class="{ active: activeTab === 'portfolio' }"
+              @click="activeTab = 'portfolio'"
+            >
+              <span class="adm-stat-label">Proyek &amp; Clients</span>
+              <span class="adm-stat-value">{{ store.data.portfolio.items.length }}</span>
+              <span class="adm-stat-hint">{{ store.data.clients?.items?.length || 0 }} client terdaftar</span>
+            </button>
+
+            <button
+              type="button"
+              class="adm-stat-card"
+              :class="{ active: activeTab === 'portfolio' }"
+              @click="activeTab = 'portfolio'"
+            >
+              <span class="adm-stat-label">Tulisan Blog</span>
+              <span class="adm-stat-value">{{ store.data.blog.items.length }}</span>
+              <span class="adm-stat-hint">{{ store.data.blog.categories?.length || 0 }} kategori</span>
             </button>
           </div>
 
-          <div
-            v-if="messagesError"
-            class="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
-          >
-            {{ messagesError }}
-          </div>
-
-          <div
-            v-if="!messagesLoading && contactMessages.length === 0"
-            class="rounded-xl border border-dashed border-slate-700 py-10 text-center text-sm text-slate-400"
-          >
-            Belum ada pesan kontak yang masuk.
-          </div>
-
-          <div v-else class="space-y-4">
-            <article
-              v-for="msg in contactMessages"
-              :key="msg.id"
-              class="rounded-xl border border-slate-700/80 bg-slate-900/60 p-4"
+          <!-- Clean Tab Navigation -->
+          <nav class="adm-tabs" role="tablist" aria-label="Menu Dashboard">
+            <button
+              v-for="tab in tabs"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              class="adm-tab-btn"
+              :class="{ active: activeTab === tab.id }"
+              :aria-selected="activeTab === tab.id"
+              @click="activeTab = tab.id"
             >
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="font-semibold text-white">{{ msg.nama }}</h3>
-                    <span
-                      class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                      :class="msg.telegram_sent ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'"
-                    >
-                      {{ msg.telegram_sent ? 'Telegram Terkirim' : 'Telegram Pending' }}
-                    </span>
+              <span>{{ tab.label }}</span>
+              <span v-if="tab.count !== null" class="adm-tab-badge">{{ tab.count }}</span>
+            </button>
+          </nav>
+
+          <!-- TAB 1: Pesan Masuk -->
+          <section v-if="activeTab === 'inbox'" class="adm-card adm-section">
+            <div class="adm-section-head">
+              <div>
+                <h2 class="adm-section-title">Pesan Masuk</h2>
+                <p class="adm-section-sub">
+                  Daftar pesan dari formulir kontak beserta status notifikasi Telegram.
+                </p>
+              </div>
+              <button
+                type="button"
+                :disabled="messagesLoading"
+                class="adm-btn adm-btn-accent"
+                @click="fetchContactMessages"
+              >
+                {{ messagesLoading ? 'Memuat...' : 'Muat Ulang' }}
+              </button>
+            </div>
+
+            <div v-if="messagesError" class="adm-alert-error mb-4">
+              {{ messagesError }}
+            </div>
+
+            <div v-if="!messagesLoading && contactMessages.length === 0" class="adm-empty">
+              Belum ada pesan kontak yang masuk.
+            </div>
+
+            <div v-else class="adm-stack">
+              <article v-for="msg in contactMessages" :key="msg.id" class="adm-subcard">
+                <div class="adm-msg-top">
+                  <div>
+                    <div class="adm-msg-title-row">
+                      <h3 class="adm-item-title">{{ msg.nama }}</h3>
+                      <span
+                        class="adm-pill"
+                        :class="msg.telegram_sent ? 'adm-pill-emerald' : 'adm-pill-amber'"
+                      >
+                        {{ msg.telegram_sent ? 'Telegram Terkirim' : 'Telegram Pending' }}
+                      </span>
+                    </div>
+                    <div class="adm-meta-row">
+                      <a :href="`mailto:${msg.email}`" class="adm-link">{{ msg.email }}</a>
+                      <span>•</span>
+                      <span>{{ msg.telepon }}</span>
+                      <span>•</span>
+                      <span class="adm-mono">IP: {{ msg.remote_ip }}</span>
+                      <span>•</span>
+                      <span>{{ formatDate(msg.created_at) }}</span>
+                    </div>
                   </div>
-                  <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-                    <a :href="`mailto:${msg.email}`" class="text-cyan-300 hover:underline">{{ msg.email }}</a>
-                    <span>{{ msg.telepon }}</span>
-                    <span class="font-mono">IP: {{ msg.remote_ip }}</span>
-                    <span>{{ formatDate(msg.created_at) }}</span>
-                  </div>
+                  <button
+                    type="button"
+                    class="adm-btn adm-btn-danger-outline adm-btn-xs"
+                    @click="deleteMessage(msg.id)"
+                  >
+                    Hapus
+                  </button>
                 </div>
+                <p class="adm-msg-body">{{ msg.pesan }}</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- TAB 2: Activity & Security Logs -->
+          <section v-else-if="activeTab === 'logs'" class="adm-card adm-section">
+            <div class="adm-section-head">
+              <div>
+                <h2 class="adm-section-title">Activity &amp; Security Logs</h2>
+                <p class="adm-section-sub">
+                  Riwayat login, pesan kontak, anti-spam, &amp; burn secret (maks 500 log terbaru).
+                </p>
+              </div>
+              <div class="adm-inline-actions">
+                <select
+                  v-model="logFilter"
+                  class="form-input adm-select-compact"
+                  @change="fetchActivityLogs"
+                >
+                  <option value="">Semua Event</option>
+                  <option value="auth.">Auth (Login/Logout)</option>
+                  <option value="contact.">Contact &amp; Anti-Spam</option>
+                  <option value="secret.">Burn Secret</option>
+                </select>
                 <button
                   type="button"
-                  class="rounded-md border border-red-500/40 px-2.5 py-1 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
-                  @click="deleteMessage(msg.id)"
+                  :disabled="logsLoading"
+                  class="adm-btn adm-btn-accent"
+                  @click="fetchActivityLogs"
                 >
-                  Hapus
+                  {{ logsLoading ? 'Memuat...' : 'Muat Ulang' }}
+                </button>
+                <button
+                  type="button"
+                  :disabled="logsLoading || activityLogs.length === 0"
+                  class="adm-btn adm-btn-danger-outline"
+                  @click="clearActivityLogs"
+                >
+                  Bersihkan Log
                 </button>
               </div>
-              <p class="mt-3 whitespace-pre-wrap rounded-lg bg-slate-950/60 p-3 text-sm text-slate-200">
-                {{ msg.pesan }}
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <!-- Activity & Security Logs (PostgreSQL) -->
-        <section class="rounded-2xl border border-slate-700/80 bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-semibold">
-                Activity &amp; Security Logs
-                <span class="ml-2 rounded-full bg-purple-500/15 px-2.5 py-0.5 text-xs font-semibold text-purple-300">
-                  {{ activityLogs.length }}
-                </span>
-              </h2>
-              <p class="mt-0.5 text-xs text-slate-400">
-                Audit log login, pesan kontak, anti-spam, &amp; burn secret (maks 500 log terbaru)
-              </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select
-                v-model="logFilter"
-                class="rounded-lg border border-slate-600 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 focus:border-cyan-400 focus:outline-none"
-                @change="fetchActivityLogs"
-              >
-                <option value="">Semua Event</option>
-                <option value="auth.">Auth (Login/Logout)</option>
-                <option value="contact.">Contact &amp; Anti-Spam</option>
-                <option value="secret.">Burn Secret</option>
-              </select>
-              <button
-                type="button"
-                :disabled="logsLoading"
-                class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20 disabled:opacity-50"
-                @click="fetchActivityLogs"
-              >
-                {{ logsLoading ? 'Memuat...' : 'Muat Ulang' }}
-              </button>
-              <button
-                type="button"
-                :disabled="logsLoading || activityLogs.length === 0"
-                class="rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 disabled:opacity-40"
-                @click="clearActivityLogs"
-              >
-                Bersihkan Log
-              </button>
+
+            <div v-if="logsError" class="adm-alert-error mb-4">
+              {{ logsError }}
             </div>
-          </div>
 
-          <div
-            v-if="logsError"
-            class="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
-          >
-            {{ logsError }}
-          </div>
+            <div v-if="!logsLoading && activityLogs.length === 0" class="adm-empty">
+              Belum ada activity log yang tercatat.
+            </div>
 
-          <div
-            v-if="!logsLoading && activityLogs.length === 0"
-            class="rounded-xl border border-dashed border-slate-700 py-8 text-center text-sm text-slate-400"
-          >
-            Belum ada activity log yang tercatat.
-          </div>
-
-          <div v-else class="max-h-96 space-y-2 overflow-y-auto pr-1">
-            <div
-              v-for="log in activityLogs"
-              :key="log.id"
-              class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3.5 py-2.5 text-xs"
-            >
-              <div class="flex flex-wrap items-center gap-2">
-                <span
-                  class="rounded px-2 py-0.5 font-mono text-[11px] font-semibold"
-                  :class="logBadgeClass(log.event_type)"
-                >
-                  {{ log.event_type }}
-                </span>
-                <span class="text-slate-200">{{ log.detail }}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-400">
-                <span>by {{ log.actor }}</span>
-                <span v-if="log.remote_ip && log.remote_ip !== '-'">IP: {{ log.remote_ip }}</span>
-                <span>{{ formatDate(log.created_at) }}</span>
+            <div v-else class="adm-log-list">
+              <div v-for="log in activityLogs" :key="log.id" class="adm-log-row">
+                <div class="adm-log-left">
+                  <span class="adm-pill adm-mono" :class="logBadgeClass(log.event_type)">
+                    {{ log.event_type }}
+                  </span>
+                  <span class="adm-log-detail">{{ log.detail }}</span>
+                </div>
+                <div class="adm-log-right adm-mono">
+                  <span>by {{ log.actor }}</span>
+                  <span v-if="log.remote_ip && log.remote_ip !== '-'">IP: {{ log.remote_ip }}</span>
+                  <span>{{ formatDate(log.created_at) }}</span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <h2 class="mb-4 text-xl font-semibold">Hero</h2>
-        <div class="grid gap-4 md:grid-cols-2">
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Sapaan</label>
-            <input v-model="store.data.hero.greeting" type="text" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Nama</label>
-            <input v-model="store.data.hero.name" type="text" class="admin-input" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="text-sm font-semibold text-slate-300">Deskripsi</label>
-            <textarea v-model="store.data.hero.description" rows="3" class="admin-input"></textarea>
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Link CTA</label>
-            <input v-model="store.data.hero.cta.href" type="url" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Teks CTA</label>
-            <input v-model="store.data.hero.cta.text" type="text" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Gambar Hero</label>
-            <input v-model="store.data.hero.heroImage" type="text" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Warna Blob</label>
-            <input v-model="store.data.hero.backgroundShapeColor" type="color" class="admin-input h-11" />
-          </div>
-        </div>
-        <div class="mt-6">
-          <h3 class="mb-3 text-lg font-semibold">Role</h3>
-          <div class="space-y-3">
-            <div v-for="(role, index) in store.data.hero.roles" :key="`role-${index}`" class="flex items-center gap-3">
-              <input v-model="store.data.hero.roles[index]" type="text" class="admin-input flex-1" />
-              <button type="button" class="rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removeRole(index)">
-                Hapus
-              </button>
-            </div>
-            <button type="button" class="rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addRole">
-              Tambah Role
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <h2 class="mb-4 text-xl font-semibold">Tentang Saya</h2>
-        <div class="grid gap-4 md:grid-cols-2">
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Judul</label>
-            <input v-model="store.data.about.title" type="text" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Sub Judul</label>
-            <input v-model="store.data.about.heading" type="text" class="admin-input" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="text-sm font-semibold text-slate-300">Deskripsi</label>
-            <textarea v-model="store.data.about.description" rows="4" class="admin-input"></textarea>
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Judul Ajakan</label>
-            <input v-model="store.data.about.friendTitle" type="text" class="admin-input" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="text-sm font-semibold text-slate-300">Deskripsi Ajakan</label>
-            <textarea v-model="store.data.about.friendDescription" rows="3" class="admin-input"></textarea>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold">Sosial Media</h2>
-          <button type="button" class="rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addSocial">
-            Tambah Sosial
-          </button>
-        </div>
-        <div class="mt-4 space-y-4">
-          <div v-for="(social, index) in store.data.socials" :key="social.id" class="rounded-xl bg-slate-900/40 p-4">
-            <div class="grid gap-4 md:grid-cols-3">
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Label</label>
-                <input v-model="social.label" type="text" class="admin-input" />
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">URL</label>
-                <input v-model="social.url" type="url" class="admin-input" />
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Ikon</label>
-                <select v-model="social.icon" class="admin-input">
-                  <option v-for="option in iconOptions" :key="option" :value="option">{{ option }}</option>
-                </select>
-              </div>
-            </div>
-            <button type="button" class="mt-3 rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removeSocial(index)">
-              Hapus Sosial
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-xl font-semibold">Portfolio</h2>
-            <p class="text-sm text-slate-400">Atur project yang tampil di halaman utama.</p>
-          </div>
-          <button type="button" class="rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addPortfolio">
-            Tambah Project
-          </button>
-        </div>
-        <div class="mt-4 space-y-4">
-          <div v-for="(item, index) in store.data.portfolio.items" :key="item.id || index" class="rounded-xl bg-slate-900/40 p-4">
-            <div class="grid gap-4 md:grid-cols-2">
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Judul</label>
-                <input v-model="item.title" type="text" class="admin-input" />
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">URL</label>
-                <input v-model="item.link" type="url" class="admin-input" />
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-semibold text-slate-300">Deskripsi</label>
-                <textarea v-model="item.description" rows="3" class="admin-input"></textarea>
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Kategori</label>
-                <select v-model="item.category" class="admin-input">
-                  <option value="java">Java</option>
-                  <option value="go">Golang</option>
-                  <option value="mobile">Mobile (React Native)</option>
-                  <option value="web">Web & API</option>
-                </select>
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-semibold text-slate-300">Gambar</label>
-                <input v-model="item.image" type="text" class="admin-input" />
-              </div>
-            </div>
-            <button type="button" class="mt-3 rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removePortfolio(index)">
-              Hapus Project
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold">Clients</h2>
-          <button type="button" class="rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addClient">
-            Tambah Client
-          </button>
-        </div>
-        <div class="mt-4 space-y-4">
-          <div v-for="(client, index) in store.data.clients.items" :key="client.id || index" class="rounded-xl bg-slate-900/40 p-4">
-            <div class="grid gap-4 md:grid-cols-3">
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Nama</label>
-                <input v-model="client.name" type="text" class="admin-input" />
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">URL</label>
-                <input v-model="client.url" type="url" class="admin-input" />
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Logo</label>
-                <input v-model="client.logo" type="text" class="admin-input" />
-              </div>
-            </div>
-            <button type="button" class="mt-3 rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removeClient(index)">
-              Hapus Client
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold">Blog</h2>
-          <button type="button" class="rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addBlog">
-            Tambah Tulisan
-          </button>
-        </div>
-        <div class="mt-4 space-y-4">
-          <div v-for="(post, index) in store.data.blog.items" :key="post.id || index" class="rounded-xl bg-slate-900/40 p-4">
-            <div class="grid gap-4 md:grid-cols-2">
-              <div>
-                <label class="text-sm font-semibold text-slate-300">Judul</label>
-                <input v-model="post.title" type="text" class="admin-input" />
-              </div>
-              <div>
-                <label class="text-sm font-semibold text-slate-300">URL</label>
-                <input v-model="post.link" type="url" class="admin-input" />
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-semibold text-slate-300">Ringkasan</label>
-                <textarea v-model="post.description" rows="3" class="admin-input"></textarea>
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-semibold text-slate-300">Gambar</label>
-                <input v-model="post.image" type="text" class="admin-input" />
-              </div>
-            </div>
-            <button type="button" class="mt-3 rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removeBlog(index)">
-              Hapus Tulisan
-            </button>
-          </div>
-        </div>
-        <div class="mt-6">
-          <h3 class="mb-3 text-lg font-semibold">Kategori</h3>
-          <div class="space-y-3">
-            <div v-for="(category, index) in store.data.blog.categories" :key="`category-${index}`" class="flex items-center gap-3">
-              <input v-model="store.data.blog.categories[index]" type="text" class="admin-input flex-1" />
-              <button type="button" class="rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removeCategory(index)">
-                Hapus
-              </button>
-            </div>
-            <button type="button" class="rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addCategory">
-              Tambah Kategori
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <h2 class="mb-4 text-xl font-semibold">Kontak</h2>
-        <div class="grid gap-4 md:grid-cols-2">
-          <div class="md:col-span-2">
-            <label class="text-sm font-semibold text-slate-300">Google Script URL</label>
-            <input v-model="store.data.contact.scriptUrl" type="url" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Judul</label>
-            <input v-model="store.data.contact.title" type="text" class="admin-input" />
-          </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Sub Judul</label>
-            <input v-model="store.data.contact.subtitle" type="text" class="admin-input" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="text-sm font-semibold text-slate-300">Deskripsi</label>
-            <textarea v-model="store.data.contact.description" rows="3" class="admin-input"></textarea>
-          </div>
-        </div>
-        <div class="mt-6">
-          <h3 class="mb-3 text-lg font-semibold">Field Formulir</h3>
-          <div class="space-y-4">
-            <div v-for="(field, index) in store.data.contact.fields" :key="field.id || index" class="rounded-xl bg-slate-900/40 p-4">
-              <div class="grid gap-4 md:grid-cols-3">
+          <!-- TAB 3: Hero, Tentang Saya & Sosial Media -->
+          <div v-else-if="activeTab === 'profile'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
                 <div>
-                  <label class="text-sm font-semibold text-slate-300">Label</label>
-                  <input v-model="field.label" type="text" class="admin-input" />
+                  <h2 class="adm-section-title">Hero Section</h2>
+                  <p class="adm-section-sub">Teks sapaan, deskripsi utama, CTA, dan daftar role.</p>
+                </div>
+              </div>
+
+              <div class="adm-grid-2">
+                <div>
+                  <label class="form-label">Sapaan</label>
+                  <input v-model="store.data.hero.greeting" type="text" class="form-input" />
                 </div>
                 <div>
-                  <label class="text-sm font-semibold text-slate-300">Nama Field</label>
-                  <input v-model="field.name" type="text" class="admin-input" />
+                  <label class="form-label">Nama</label>
+                  <input v-model="store.data.hero.name" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Deskripsi</label>
+                  <textarea v-model="store.data.hero.description" rows="3" class="form-input"></textarea>
                 </div>
                 <div>
-                  <label class="text-sm font-semibold text-slate-300">Tipe</label>
-                  <select v-model="field.type" class="admin-input">
-                    <option value="text">text</option>
-                    <option value="email">email</option>
-                    <option value="tel">tel</option>
-                    <option value="textarea">textarea</option>
-                  </select>
+                  <label class="form-label">Link CTA</label>
+                  <input v-model="store.data.hero.cta.href" type="url" class="form-input" />
                 </div>
                 <div>
-                  <label class="text-sm font-semibold text-slate-300">Placeholder</label>
-                  <input v-model="field.placeholder" type="text" class="admin-input" />
+                  <label class="form-label">Teks CTA</label>
+                  <input v-model="store.data.hero.cta.text" type="text" class="form-input" />
                 </div>
                 <div>
-                  <label class="text-sm font-semibold text-slate-300">ID</label>
-                  <input v-model="field.id" type="text" class="admin-input" />
+                  <label class="form-label">Gambar Hero</label>
+                  <input v-model="store.data.hero.heroImage" type="text" class="form-input" />
                 </div>
-                <div class="flex items-center gap-2">
-                  <input v-model="field.required" type="checkbox" class="h-4 w-4 rounded border-slate-600" />
-                  <span class="text-sm text-slate-300">Wajib</span>
+                <div>
+                  <label class="form-label">Warna Blob</label>
+                  <input v-model="store.data.hero.backgroundShapeColor" type="color" class="form-input h-11" />
                 </div>
               </div>
-              <button type="button" class="mt-3 rounded-md border border-red-400 px-3 py-2 text-xs uppercase tracking-wide text-red-300" @click="removeField(index)">
-                Hapus Field
-              </button>
-            </div>
-          </div>
-          <button type="button" class="mt-4 rounded-md border border-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary" @click="addField">
-            Tambah Field
-          </button>
-        </div>
-      </section>
 
-      <section class="rounded-2xl bg-slate-800/70 p-6 shadow-lg shadow-slate-900/40">
-        <h2 class="mb-4 text-xl font-semibold">Footer</h2>
-        <div class="grid gap-4 md:grid-cols-3">
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Nama Brand</label>
-            <input v-model="store.data.brand.name" type="text" class="admin-input" />
+              <div class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Daftar Role</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addRole">
+                    + Tambah Role
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(role, index) in store.data.hero.roles" :key="`role-${index}`" class="adm-inline-row">
+                    <input v-model="store.data.hero.roles[index]" type="text" class="form-input flex-1" />
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeRole(index)">
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Tentang Saya</h2>
+                  <p class="adm-section-sub">Narasi profil dan ajakan kolaborasi.</p>
+                </div>
+              </div>
+              <div class="adm-grid-2">
+                <div>
+                  <label class="form-label">Judul</label>
+                  <input v-model="store.data.about.title" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Sub Judul</label>
+                  <input v-model="store.data.about.heading" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Deskripsi</label>
+                  <textarea v-model="store.data.about.description" rows="4" class="form-input"></textarea>
+                </div>
+                <div>
+                  <label class="form-label">Judul Ajakan</label>
+                  <input v-model="store.data.about.friendTitle" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Deskripsi Ajakan</label>
+                  <textarea v-model="store.data.about.friendDescription" rows="3" class="form-input"></textarea>
+                </div>
+              </div>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Sosial Media</h2>
+                  <p class="adm-section-sub">Tautan profil yang tampil di header, kontak, dan footer.</p>
+                </div>
+                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addSocial">
+                  + Tambah Sosial
+                </button>
+              </div>
+              <div class="adm-stack">
+                <div v-for="(social, index) in store.data.socials" :key="social.id" class="adm-subcard">
+                  <div class="adm-grid-3">
+                    <div>
+                      <label class="form-label">Label</label>
+                      <input v-model="social.label" type="text" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">URL</label>
+                      <input v-model="social.url" type="url" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">Ikon</label>
+                      <select v-model="social.icon" class="form-input">
+                        <option v-for="option in iconOptions" :key="option" :value="option">{{ option }}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mt-3 flex justify-end">
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeSocial(index)">
+                      Hapus Sosial
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Email</label>
-            <input v-model="store.data.footer.email" type="email" class="admin-input" />
+
+          <!-- TAB 4: Proyek, Clients & Blog -->
+          <div v-else-if="activeTab === 'portfolio'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Portfolio Proyek</h2>
+                  <p class="adm-section-sub">Atur proyek yang tampil di halaman utama.</p>
+                </div>
+                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addPortfolio">
+                  + Tambah Project
+                </button>
+              </div>
+              <div class="adm-stack">
+                <div v-for="(item, index) in store.data.portfolio.items" :key="item.id || index" class="adm-subcard">
+                  <div class="adm-grid-2">
+                    <div>
+                      <label class="form-label">Judul</label>
+                      <input v-model="item.title" type="text" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">URL</label>
+                      <input v-model="item.link" type="url" class="form-input" />
+                    </div>
+                    <div class="adm-span-2">
+                      <label class="form-label">Deskripsi</label>
+                      <textarea v-model="item.description" rows="3" class="form-input"></textarea>
+                    </div>
+                    <div>
+                      <label class="form-label">Kategori</label>
+                      <select v-model="item.category" class="form-input">
+                        <option value="java">Java</option>
+                        <option value="go">Golang</option>
+                        <option value="mobile">Mobile (React Native)</option>
+                        <option value="web">Web &amp; API</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="form-label">Gambar</label>
+                      <input v-model="item.image" type="text" class="form-input" />
+                    </div>
+                  </div>
+                  <div class="mt-3 flex justify-end">
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removePortfolio(index)">
+                      Hapus Project
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section v-if="store.data.clients?.items" class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Clients</h2>
+                  <p class="adm-section-sub">Daftar logo dan tautan client.</p>
+                </div>
+                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addClient">
+                  + Tambah Client
+                </button>
+              </div>
+              <div class="adm-stack">
+                <div v-for="(client, index) in store.data.clients.items" :key="client.id || index" class="adm-subcard">
+                  <div class="adm-grid-3">
+                    <div>
+                      <label class="form-label">Nama</label>
+                      <input v-model="client.name" type="text" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">URL</label>
+                      <input v-model="client.url" type="url" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">Logo</label>
+                      <input v-model="client.logo" type="text" class="form-input" />
+                    </div>
+                  </div>
+                  <div class="mt-3 flex justify-end">
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeClient(index)">
+                      Hapus Client
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Blog &amp; Artikel</h2>
+                  <p class="adm-section-sub">Daftar tulisan pilihan dan kategori blog.</p>
+                </div>
+                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addBlog">
+                  + Tambah Tulisan
+                </button>
+              </div>
+              <div class="adm-stack">
+                <div v-for="(post, index) in store.data.blog.items" :key="post.id || index" class="adm-subcard">
+                  <div class="adm-grid-2">
+                    <div>
+                      <label class="form-label">Judul</label>
+                      <input v-model="post.title" type="text" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">URL</label>
+                      <input v-model="post.link" type="url" class="form-input" />
+                    </div>
+                    <div class="adm-span-2">
+                      <label class="form-label">Ringkasan</label>
+                      <textarea v-model="post.description" rows="3" class="form-input"></textarea>
+                    </div>
+                    <div class="adm-span-2">
+                      <label class="form-label">Gambar</label>
+                      <input v-model="post.image" type="text" class="form-input" />
+                    </div>
+                  </div>
+                  <div class="mt-3 flex justify-end">
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeBlog(index)">
+                      Hapus Tulisan
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="store.data.blog.categories" class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Kategori Blog</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addCategory">
+                    + Tambah Kategori
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(category, index) in store.data.blog.categories" :key="`category-${index}`" class="adm-inline-row">
+                    <input v-model="store.data.blog.categories[index]" type="text" class="form-input flex-1" />
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeCategory(index)">
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
-          <div>
-            <label class="text-sm font-semibold text-slate-300">Lokasi</label>
-            <input v-model="store.data.footer.location" type="text" class="admin-input" />
+
+          <!-- TAB 5: Kontak & Footer -->
+          <div v-else-if="activeTab === 'settings'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Pengaturan Kontak</h2>
+                  <p class="adm-section-sub">Teks section kontak, backup Google Script URL, dan field formulir.</p>
+                </div>
+              </div>
+              <div class="adm-grid-2">
+                <div class="adm-span-2">
+                  <label class="form-label">Google Script URL (Async Backup)</label>
+                  <input v-model="store.data.contact.scriptUrl" type="url" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Judul</label>
+                  <input v-model="store.data.contact.title" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Sub Judul</label>
+                  <input v-model="store.data.contact.subtitle" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Deskripsi</label>
+                  <textarea v-model="store.data.contact.description" rows="3" class="form-input"></textarea>
+                </div>
+              </div>
+
+              <div class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Field Formulir</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addField">
+                    + Tambah Field
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(field, index) in store.data.contact.fields" :key="field.id || index" class="adm-subcard">
+                    <div class="adm-grid-3">
+                      <div>
+                        <label class="form-label">Label</label>
+                        <input v-model="field.label" type="text" class="form-input" />
+                      </div>
+                      <div>
+                        <label class="form-label">Nama Field</label>
+                        <input v-model="field.name" type="text" class="form-input" />
+                      </div>
+                      <div>
+                        <label class="form-label">Tipe</label>
+                        <select v-model="field.type" class="form-input">
+                          <option value="text">text</option>
+                          <option value="email">email</option>
+                          <option value="tel">tel</option>
+                          <option value="textarea">textarea</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="form-label">Placeholder</label>
+                        <input v-model="field.placeholder" type="text" class="form-input" />
+                      </div>
+                      <div>
+                        <label class="form-label">ID</label>
+                        <input v-model="field.id" type="text" class="form-input" />
+                      </div>
+                      <div class="flex items-end pb-2">
+                        <label class="adm-checkbox-label">
+                          <input v-model="field.required" type="checkbox" class="h-4 w-4" />
+                          <span>Wajib diisi</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="mt-3 flex justify-end">
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeField(index)">
+                        Hapus Field
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Footer &amp; Brand</h2>
+                  <p class="adm-section-sub">Identitas brand, email, dan lokasi domisili di bagian bawah situs.</p>
+                </div>
+              </div>
+              <div class="adm-grid-3">
+                <div>
+                  <label class="form-label">Nama Brand</label>
+                  <input v-model="store.data.brand.name" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Email</label>
+                  <input v-model="store.data.footer.email" type="email" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Lokasi</label>
+                  <input v-model="store.data.footer.location" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-3">
+                  <label class="form-label">Link Map</label>
+                  <input v-model="store.data.footer.mapUrl" type="text" class="form-input" />
+                </div>
+              </div>
+            </section>
           </div>
-          <div class="md:col-span-3">
-            <label class="text-sm font-semibold text-slate-300">Link Map</label>
-            <input v-model="store.data.footer.mapUrl" type="text" class="admin-input" />
-          </div>
-        </div>
-      </section>
-    </main>
+        </main>
       </div>
     </template>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import AmbientBackground from '../components/AmbientBackground.vue';
 import { useSiteStore } from '../stores/site';
@@ -601,6 +733,8 @@ const TOKEN_STORAGE_KEY = 'idebox_admin_token';
 
 const store = useSiteStore();
 const themeStore = useThemeStore();
+
+const activeTab = ref('inbox');
 
 const authChecking = ref(true);
 const isAuthenticated = ref(false);
@@ -621,58 +755,25 @@ const logsLoading = ref(false);
 const logsError = ref('');
 const logFilter = ref('');
 
+const tabs = computed(() => [
+  { id: 'inbox', label: 'Pesan Masuk', count: contactMessages.value.length },
+  { id: 'logs', label: 'Activity Logs', count: activityLogs.value.length },
+  { id: 'profile', label: 'Hero & Profil', count: null },
+  { id: 'portfolio', label: 'Proyek & Blog', count: null },
+  { id: 'settings', label: 'Kontak & Footer', count: null },
+]);
+
 const logBadgeClass = (eventType) => {
   if (eventType.includes('failed') || eventType.includes('honeypot') || eventType.includes('rate_limited')) {
-    return 'bg-red-500/15 text-red-300';
+    return 'adm-pill-red';
   }
   if (eventType.includes('success') || eventType.includes('received') || eventType.includes('created')) {
-    return 'bg-emerald-500/15 text-emerald-300';
+    return 'adm-pill-emerald';
   }
   if (eventType.includes('burned') || eventType.includes('deleted') || eventType.includes('cleared')) {
-    return 'bg-amber-500/15 text-amber-300';
+    return 'adm-pill-amber';
   }
-  return 'bg-cyan-500/15 text-cyan-300';
-};
-
-const fetchActivityLogs = async () => {
-  const token = getToken();
-  if (!token) return;
-  logsLoading.value = true;
-  logsError.value = '';
-  try {
-    const qs = logFilter.value ? `?prefix=${encodeURIComponent(logFilter.value)}&limit=100` : '?limit=100';
-    const res = await fetch(`${API_BASE}/v1/logs${qs}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.status === 401) {
-      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-      isAuthenticated.value = false;
-      return;
-    }
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    activityLogs.value = data.logs || [];
-  } catch (err) {
-    logsError.value = err.message || 'Gagal memuat activity logs.';
-  } finally {
-    logsLoading.value = false;
-  }
-};
-
-const clearActivityLogs = async () => {
-  const token = getToken();
-  if (!token) return;
-  try {
-    const res = await fetch(`${API_BASE}/v1/logs`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok || res.status === 204) {
-      await fetchActivityLogs();
-    }
-  } catch {
-    logsError.value = 'Gagal membersihkan log.';
-  }
+  return 'adm-pill-cyan';
 };
 
 const getToken = () => sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
@@ -725,6 +826,47 @@ const deleteMessage = async (id) => {
     }
   } catch {
     messagesError.value = 'Gagal menghapus pesan.';
+  }
+};
+
+const fetchActivityLogs = async () => {
+  const token = getToken();
+  if (!token) return;
+  logsLoading.value = true;
+  logsError.value = '';
+  try {
+    const qs = logFilter.value ? `?prefix=${encodeURIComponent(logFilter.value)}&limit=100` : '?limit=100';
+    const res = await fetch(`${API_BASE}/v1/logs${qs}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status === 401) {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      isAuthenticated.value = false;
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    activityLogs.value = data.logs || [];
+  } catch (err) {
+    logsError.value = err.message || 'Gagal memuat activity logs.';
+  } finally {
+    logsLoading.value = false;
+  }
+};
+
+const clearActivityLogs = async () => {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/logs`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok || res.status === 204) {
+      await fetchActivityLogs();
+    }
+  } catch {
+    logsError.value = 'Gagal membersihkan log.';
   }
 };
 
@@ -808,21 +950,13 @@ const iconOptions = ['github', 'instagram', 'facebook', 'discord', 'linkedin', '
 
 const uniqueId = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 
-const addRole = () => {
-  store.data.hero.roles.push('');
-};
-
-const removeRole = (index) => {
-  store.data.hero.roles.splice(index, 1);
-};
+const addRole = () => store.data.hero.roles.push('');
+const removeRole = (index) => store.data.hero.roles.splice(index, 1);
 
 const addSocial = () => {
   store.data.socials.push({ id: uniqueId('social'), label: '', url: '', icon: 'external' });
 };
-
-const removeSocial = (index) => {
-  store.data.socials.splice(index, 1);
-};
+const removeSocial = (index) => store.data.socials.splice(index, 1);
 
 const addPortfolio = () => {
   store.data.portfolio.items.push({
@@ -831,20 +965,15 @@ const addPortfolio = () => {
     description: '',
     image: '/img/foto/102.jpg',
     link: '#',
+    category: 'web',
   });
 };
-
-const removePortfolio = (index) => {
-  store.data.portfolio.items.splice(index, 1);
-};
+const removePortfolio = (index) => store.data.portfolio.items.splice(index, 1);
 
 const addClient = () => {
   store.data.clients.items.push({ id: uniqueId('client'), name: 'Client Baru', url: '#', logo: '/img/clients/google.svg' });
 };
-
-const removeClient = (index) => {
-  store.data.clients.items.splice(index, 1);
-};
+const removeClient = (index) => store.data.clients.items.splice(index, 1);
 
 const addBlog = () => {
   store.data.blog.items.push({
@@ -855,18 +984,10 @@ const addBlog = () => {
     link: '#',
   });
 };
+const removeBlog = (index) => store.data.blog.items.splice(index, 1);
 
-const removeBlog = (index) => {
-  store.data.blog.items.splice(index, 1);
-};
-
-const addCategory = () => {
-  store.data.blog.categories.push('Kategori Baru');
-};
-
-const removeCategory = (index) => {
-  store.data.blog.categories.splice(index, 1);
-};
+const addCategory = () => store.data.blog.categories.push('Kategori Baru');
+const removeCategory = (index) => store.data.blog.categories.splice(index, 1);
 
 const addField = () => {
   store.data.contact.fields.push({
@@ -878,14 +999,9 @@ const addField = () => {
     required: false,
   });
 };
+const removeField = (index) => store.data.contact.fields.splice(index, 1);
 
-const removeField = (index) => {
-  store.data.contact.fields.splice(index, 1);
-};
-
-const resetSite = () => {
-  store.resetData();
-};
+const resetSite = () => store.resetData();
 </script>
 
 <style scoped>
@@ -897,31 +1013,564 @@ const resetSite = () => {
   transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
-.login-card {
+/* Header */
+.adm-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-surface-card);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.adm-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.adm-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-brand {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.adm-dot {
+  color: var(--accent-cyan);
+}
+
+.adm-brand-sub {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.adm-divider {
+  color: var(--text-dim);
+}
+
+.adm-page-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.adm-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--accent-emerald);
+}
+
+.adm-online-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-emerald);
+}
+
+.adm-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main */
+.adm-main {
+  padding-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* KPI Strip */
+.adm-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
   background: var(--bg-surface-card);
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.adm-stat-card:hover,
+.adm-stat-card.active {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+
+.adm-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adm-stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 4px 0 2px;
+  line-height: 1.1;
+}
+
+.adm-stat-hint {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+/* Tabs */
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+.adm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.adm-tab-btn:hover {
+  color: var(--text-main);
+  background: var(--bg-surface-elevated);
+}
+
+.adm-tab-btn.active {
+  color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.adm-tab-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: var(--bg-surface-elevated);
+  color: var(--text-main);
+}
+
+/* Cards & Sections */
+.adm-card {
+  background: var(--bg-surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-elevated);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-.login-title {
+.adm-section {
+  padding: 24px;
+}
+
+.adm-subcard {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.adm-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adm-section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
   color: var(--text-main);
 }
 
-.login-subtitle {
+.adm-section-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.adm-subsection {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.adm-title {
+  color: var(--text-main);
+}
+
+.adm-muted {
   color: var(--text-muted);
 }
 
-.login-back-link {
+.adm-item-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.adm-back-link {
   color: var(--text-muted);
 }
 
-.login-back-link:hover {
+.adm-back-link:hover {
   color: var(--accent-cyan);
 }
 
-.admin-input {
-  @apply mt-2 w-full rounded-lg border border-slate-600 bg-slate-900/60 p-3 text-sm text-white placeholder-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary;
+.adm-link {
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+
+.adm-link:hover {
+  text-decoration: underline;
+}
+
+.adm-mono {
+  font-family: var(--font-mono);
+}
+
+/* Layouts */
+.adm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.adm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-span-2 {
+  grid-column: span 2 / span 2;
+}
+
+.adm-span-3 {
+  grid-column: span 3 / span 3;
+}
+
+.adm-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-select-compact {
+  width: auto;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Messages */
+.adm-msg-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-msg-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.adm-msg-body {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* Logs */
+.adm-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.adm-log-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.adm-log-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-log-detail {
+  color: var(--text-main);
+}
+
+.adm-log-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Pills & Alerts */
+.adm-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.adm-pill-emerald {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.adm-pill-amber {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+
+.adm-pill-red {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.adm-pill-cyan {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284c7;
+}
+
+.adm-alert-error {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+  font-size: 0.86rem;
+}
+
+.adm-empty {
+  padding: 36px 16px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-subtle);
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.adm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.adm-btn-xs {
+  padding: 5px 11px;
+  font-size: 0.76rem;
+}
+
+.adm-btn-ghost {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+.adm-btn-ghost:hover {
+  border-color: var(--border-hover);
+  color: var(--accent-cyan);
+}
+
+.adm-btn-accent {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(14, 165, 233, 0.35);
+  color: var(--accent-cyan-dark);
+}
+
+:root .adm-btn-accent {
+  color: var(--accent-cyan);
+}
+
+[data-theme="light"] .adm-btn-accent {
+  color: #0284c7;
+}
+
+.adm-btn-accent:hover {
+  background: rgba(14, 165, 233, 0.22);
+}
+
+.adm-btn-danger-outline {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+}
+
+.adm-btn-danger-outline:hover {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.adm-btn-solid {
+  background: var(--text-main);
+  color: var(--bg-base);
+}
+
+.adm-btn-solid:hover {
+  opacity: 0.9;
+}
+
+.adm-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .adm-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-span-3 {
+    grid-column: span 1 / span 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .adm-stats-grid,
+  .adm-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-span-2 {
+    grid-column: span 1 / span 1;
+  }
+
+  .adm-section {
+    padding: 18px 14px;
+  }
 }
 </style>
