@@ -10,7 +10,7 @@
       </div>
 
       <!-- Category Filter Tabs -->
-      <div class="filter-container">
+      <div class="filter-wrapper">
         <button
           v-for="cat in store.data.portfolio.categories"
           :key="cat.id"

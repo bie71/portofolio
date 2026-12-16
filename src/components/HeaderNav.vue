@@ -202,22 +202,13 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useThemeStore } from '../stores/theme';
+import { NAV_ITEMS } from '../constants/navigation';
 
 const themeStore = useThemeStore();
 const route = useRoute();
 const router = useRouter();
 
-const navItems = [
-  { id: 'hero', label: 'Beranda', href: '#hero' },
-  { id: 'about', label: 'Tentang', href: '#about' },
-  { id: 'skills', label: 'Keahlian', href: '#skills' },
-  { id: 'portfolio', label: 'Proyek', href: '#portfolio' },
-  { id: 'blog', label: 'Blog', href: '#blog' },
-  { id: 'tools', label: 'Tools', to: '/tools' },
-  { id: 'news', label: 'News', to: '/news' },
-  { id: 'docs', label: 'Docs', to: '/docs' },
-  { id: 'contact', label: 'Kontak', href: '#contact' },
-];
+const navItems = NAV_ITEMS;
 
 const isScrolled = ref(false);
 const scrollProgress = ref(0);

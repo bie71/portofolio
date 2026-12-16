@@ -1637,7 +1637,13 @@ ul {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
   gap: 3rem;
-  align-items: start;
+  align-items: stretch;
+}
+
+.contact-info-col,
+.contact-form-col {
+  display: flex;
+  flex-direction: column;
 }
 
 .contact-info-card {
@@ -1647,6 +1653,9 @@ ul {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 2.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .info-card-title {
@@ -1727,6 +1736,7 @@ ul {
 }
 
 .social-links-block {
+  margin-top: auto;
   padding-top: 1.75rem;
   border-top: 1px solid var(--border-subtle);
 }
@@ -1775,6 +1785,13 @@ ul {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 2.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-form-card .form-actions {
+  margin-top: auto;
 }
 
 .form-card-title {

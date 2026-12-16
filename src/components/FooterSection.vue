@@ -13,14 +13,18 @@
 
         <nav class="footer-nav" aria-label="Navigasi Footer">
           <ul class="footer-links">
-            <li><RouterLink to="/#hero">Beranda</RouterLink></li>
-            <li><RouterLink to="/#about">Tentang</RouterLink></li>
-            <li><RouterLink to="/#skills">Keahlian</RouterLink></li>
-            <li><RouterLink to="/#portfolio">Proyek</RouterLink></li>
-            <li><RouterLink to="/#blog">Blog</RouterLink></li>
-            <li><RouterLink to="/tools">Tools</RouterLink></li>
-            <li><RouterLink to="/news">News</RouterLink></li>
-            <li><RouterLink to="/#contact">Kontak</RouterLink></li>
+            <li v-for="item in navItems" :key="item.id">
+              <RouterLink v-if="item.to" :to="item.to">
+                {{ item.label }}
+              </RouterLink>
+              <a
+                v-else
+                :href="`/${item.href}`"
+                @click.prevent="navigateSection(item.id)"
+              >
+                {{ item.label }}
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
@@ -53,6 +57,24 @@
 </template>
 
 <script setup>
+import { useRoute, useRouter } from 'vue-router';
+import { NAV_ITEMS } from '../constants/navigation';
+
+const route = useRoute();
+const router = useRouter();
+const navItems = NAV_ITEMS;
+
+const navigateSection = async (sectionId) => {
+  if (route.path !== '/') {
+    await router.push({ path: '/', hash: `#${sectionId}` });
+    return;
+  }
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+};
+
 const scrollToTop = () => {
   window.scrollTo({
     top: 0,

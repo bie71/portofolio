@@ -208,6 +208,14 @@ const searchQuery = ref('');
 const selectedCategory = ref('Semua');
 const activeSlug = ref('');
 const mobileTocOpen = ref(false);
+let scrollLockTimer = null;
+let isProgrammaticScroll = false;
+
+const getHeaderHeight = () => {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--header-height');
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : 76;
+};
 
 marked.setOptions({
   breaks: true,
@@ -279,8 +287,15 @@ const scrollToSection = (slug, closeMobile = false) => {
   activeSlug.value = slug;
   const el = document.getElementById(slug);
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    isProgrammaticScroll = true;
+    if (scrollLockTimer) clearTimeout(scrollLockTimer);
+    const headerOffset = getHeaderHeight() + 24;
+    const targetTop = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
     history.replaceState(null, '', `/docs#${slug}`);
+    scrollLockTimer = setTimeout(() => {
+      isProgrammaticScroll = false;
+    }, 750);
   }
 };
 
@@ -296,14 +311,24 @@ const formatDate = (iso) => {
 };
 
 const handleScrollSpy = () => {
+  if (isProgrammaticScroll) return;
   const list = filteredDocs.value;
   if (!list.length) return;
+
+  const atBottom =
+    window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
+  if (atBottom) {
+    activeSlug.value = list[list.length - 1].slug;
+    return;
+  }
+
+  const threshold = getHeaderHeight() + 64;
   let current = list[0].slug;
   for (const item of list) {
     const el = document.getElementById(item.slug);
     if (el) {
       const rect = el.getBoundingClientRect();
-      if (rect.top <= 160) {
+      if (rect.top <= threshold) {
         current = item.slug;
       }
     }
@@ -343,6 +368,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScrollSpy);
+  if (scrollLockTimer) clearTimeout(scrollLockTimer);
 });
 </script>
 
@@ -475,6 +501,12 @@ onUnmounted(() => {
   box-shadow: var(--shadow-subtle);
   max-height: calc(100vh - var(--header-height) - 2.5rem);
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.docs-sidebar-card::-webkit-scrollbar {
+  display: none;
 }
 
 .toc-header {
@@ -632,7 +664,7 @@ onUnmounted(() => {
 }
 
 .docs-section-card {
-  scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  scroll-margin-top: 0.75rem;
   background: var(--bg-surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
