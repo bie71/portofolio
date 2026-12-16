@@ -11,12 +11,9 @@
     <div v-else-if="!isAuthenticated" class="flex min-h-screen items-center justify-center px-4 py-12">
       <div class="w-full max-w-md rounded-2xl border border-slate-700/80 bg-slate-800/80 p-8 shadow-2xl backdrop-blur">
         <div class="mb-6 text-center">
-          <span class="inline-block rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-            idebox-api • PostgreSQL Auth
-          </span>
-          <h1 class="mt-3 text-2xl font-bold text-white">Login Admin</h1>
+          <h1 class="text-2xl font-bold text-white">Login</h1>
           <p class="mt-1 text-sm text-slate-400">
-            Masuk untuk melihat pesan kontak masuk dan mengelola konfigurasi situs.
+            Masukkan kredensial untuk melanjutkan.
           </p>
         </div>
 
@@ -29,7 +26,7 @@
               type="text"
               autocomplete="username"
               required
-              placeholder="habibi"
+              placeholder="Username"
               class="admin-input"
             />
           </div>
