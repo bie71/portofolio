@@ -91,6 +91,7 @@ watch(isComplexRoot, (ok) => {
   max-height: 680px;
   background: var(--json-bg);
   font-family: var(--font-mono);
+  overflow: hidden;
 }
 
 .json-view-wrap.compact {
@@ -155,12 +156,14 @@ watch(isComplexRoot, (ok) => {
 
 .json-tree-body {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 0.85rem 1rem;
 }
 
 .json-code-scroll {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 0.65rem 0;
   font-size: 0.86rem;

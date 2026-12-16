@@ -188,7 +188,7 @@
     <div v-if="binRequests.length" class="split-editor" style="margin-top:0.5rem">
       <div class="editor-pane">
         <div class="pane-header"><span>Daftar Request Masuk ({{ binRequests.length }})</span></div>
-        <div style="max-height:360px;overflow-y:auto;padding:0.5rem;display:flex;flex-direction:column;gap:0.4rem">
+        <div style="min-height:460px;max-height:640px;overflow-y:auto;padding:0.5rem;display:flex;flex-direction:column;gap:0.4rem">
           <button
             v-for="req in binRequests"
             :key="req.id"
@@ -219,9 +219,8 @@
         </div>
         <JsonCodeView
           :value="selectedRequest ? JSON.stringify(selectedRequest, null, 2) : ''"
-          compact
           highlight="always"
-          style="min-height:340px"
+          style="min-height:clamp(460px, 58vh, 640px);max-height:700px"
           placeholder="Pilih salah satu request di kiri untuk melihat detail JSON..."
         />
       </div>

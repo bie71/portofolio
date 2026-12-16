@@ -339,7 +339,7 @@
         </div>
 
         <!-- Params Tab -->
-        <div v-if="whReqTab === 'params'" style="padding:0.85rem;overflow:auto;max-height:420px">
+        <div v-if="whReqTab === 'params'" style="padding:0.85rem;overflow:auto;min-height:480px;max-height:660px">
           <div v-if="!whParams.length" class="pane-meta">Tidak ada query parameter pada URL.</div>
           <table v-else class="tool-table">
             <thead><tr><th>Key</th><th>Value</th></tr></thead>
@@ -353,7 +353,7 @@
         </div>
 
         <!-- Headers Tab -->
-        <div v-else-if="whReqTab === 'headers'" style="padding:0.85rem;display:flex;flex-direction:column;gap:0.5rem;max-height:420px;overflow:auto">
+        <div v-else-if="whReqTab === 'headers'" style="padding:0.85rem;display:flex;flex-direction:column;gap:0.5rem;min-height:480px;max-height:660px;overflow:auto">
           <div v-for="(h, idx) in whHeaderRows" :key="idx" style="display:flex;gap:0.45rem;align-items:center">
             <input v-model="h.enabled" type="checkbox" />
             <input v-model="h.key" class="tool-input mono" style="flex:1;padding:0.36rem 0.6rem" placeholder="Header Key (e.g. Authorization)" />
@@ -367,9 +367,8 @@
         <JsonCodeEditor
           v-else
           v-model="whBody"
-          compact
           highlight="auto"
-          style="height:340px"
+          style="height:clamp(480px, 60vh, 660px)"
           placeholder='{"key":"value"}'
         />
       </div>
@@ -392,12 +391,11 @@
         <JsonCodeView
           v-if="whResTab === 'body'"
           :value="whResponse"
-          compact
           highlight="auto"
-          style="min-height:340px"
+          style="min-height:clamp(480px, 60vh, 660px);max-height:700px"
           placeholder="Response body akan tampil di sini..."
         />
-        <div v-else style="padding:0.85rem;overflow:auto;max-height:420px">
+        <div v-else style="padding:0.85rem;overflow:auto;min-height:480px;max-height:660px">
           <table v-if="whResHeaders.length" class="tool-table">
             <thead><tr><th>Header</th><th>Value</th></tr></thead>
             <tbody>
