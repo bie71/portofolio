@@ -139,7 +139,9 @@
             @submit.prevent="submitForm"
           >
             <h3 class="form-card-title">Kirim Pesan</h3>
-            <p class="form-card-subtitle">Silakan isi formulir di bawah ini dengan detail kebutuhan Anda.</p>
+            <p class="form-card-subtitle">
+              {{ store.data.contact.description || 'Silakan isi formulir di bawah ini dengan detail kebutuhan Anda.' }}
+            </p>
 
             <!-- Anti-spam Honeypot (tersembunyi dari pengguna nyata) -->
             <div class="hp-field" aria-hidden="true">
@@ -158,7 +160,8 @@
               <!-- Name Input -->
               <div class="form-group" :class="{ 'has-error': errors.nama }">
                 <label for="contact-name" class="form-label">
-                  Nama Lengkap <span class="required-star">*</span>
+                  {{ fieldMeta.nama.label }}
+                  <span v-if="fieldMeta.nama.required" class="required-star">*</span>
                 </label>
                 <input
                   id="contact-name"
@@ -166,9 +169,9 @@
                   type="text"
                   name="nama"
                   class="form-input"
-                  placeholder="cth. Budi Pratama"
+                  :placeholder="fieldMeta.nama.placeholder"
                   autocomplete="name"
-                  required
+                  :required="fieldMeta.nama.required"
                 />
                 <span v-if="errors.nama" class="form-error">{{ errors.nama }}</span>
               </div>
@@ -176,7 +179,8 @@
               <!-- Email Input -->
               <div class="form-group" :class="{ 'has-error': errors.email }">
                 <label for="contact-email" class="form-label">
-                  Alamat Email <span class="required-star">*</span>
+                  {{ fieldMeta.email.label }}
+                  <span v-if="fieldMeta.email.required" class="required-star">*</span>
                 </label>
                 <input
                   id="contact-email"
@@ -184,9 +188,9 @@
                   type="email"
                   name="email"
                   class="form-input"
-                  placeholder="budi@example.com"
+                  :placeholder="fieldMeta.email.placeholder"
                   autocomplete="email"
-                  required
+                  :required="fieldMeta.email.required"
                 />
                 <span v-if="errors.email" class="form-error">{{ errors.email }}</span>
               </div>
@@ -195,7 +199,9 @@
             <!-- Phone Input -->
             <div class="form-group" :class="{ 'has-error': errors.telepon }">
               <label for="contact-phone" class="form-label">
-                Nomor Telepon / WhatsApp <span class="required-star">*</span>
+                {{ fieldMeta.telepon.label }}
+                <span v-if="fieldMeta.telepon.required" class="required-star">*</span>
+                <span v-else class="text-xs opacity-60 ml-1">(Opsional)</span>
               </label>
               <input
                 id="contact-phone"
@@ -203,9 +209,9 @@
                 type="tel"
                 name="telepon"
                 class="form-input"
-                placeholder="081234567890"
+                :placeholder="fieldMeta.telepon.placeholder"
                 autocomplete="tel"
-                required
+                :required="fieldMeta.telepon.required"
               />
               <span v-if="errors.telepon" class="form-error">{{ errors.telepon }}</span>
             </div>
@@ -213,7 +219,8 @@
             <!-- Message Textarea -->
             <div class="form-group" :class="{ 'has-error': errors.pesan }">
               <label for="contact-message" class="form-label">
-                Pesan atau Detail Proyek <span class="required-star">*</span>
+                {{ fieldMeta.pesan.label }}
+                <span v-if="fieldMeta.pesan.required" class="required-star">*</span>
               </label>
               <textarea
                 id="contact-message"
@@ -221,8 +228,8 @@
                 name="pesan"
                 rows="4"
                 class="form-input form-textarea"
-                placeholder="Ceritakan tentang ide, kebutuhan arsitektur sistem, atau lingkup proyek Anda..."
-                required
+                :placeholder="fieldMeta.pesan.placeholder"
+                :required="fieldMeta.pesan.required"
               ></textarea>
               <span v-if="errors.pesan" class="form-error">{{ errors.pesan }}</span>
             </div>
@@ -258,12 +265,45 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useSiteStore } from '../stores/site';
 import { useToastStore } from '../stores/toast';
 
 const store = useSiteStore();
 const toast = useToastStore();
+
+const getFieldConfig = (name, fallback) => {
+  const found = (store.data.contact.fields || []).find((f) => f.name === name);
+  if (!found) return fallback;
+  return {
+    label: found.label || fallback.label,
+    placeholder: found.placeholder || fallback.placeholder,
+    required: typeof found.required === 'boolean' ? found.required : fallback.required,
+  };
+};
+
+const fieldMeta = computed(() => ({
+  nama: getFieldConfig('nama', {
+    label: 'Nama Lengkap',
+    placeholder: 'cth. Budi Pratama',
+    required: true,
+  }),
+  email: getFieldConfig('email', {
+    label: 'Alamat Email',
+    placeholder: 'budi@example.com',
+    required: true,
+  }),
+  telepon: getFieldConfig('telepon', {
+    label: 'Nomor Telepon / WhatsApp',
+    placeholder: '081234567890',
+    required: true,
+  }),
+  pesan: getFieldConfig('pesan', {
+    label: 'Pesan atau Detail Proyek',
+    placeholder: 'Ceritakan tentang ide, kebutuhan arsitektur sistem, atau lingkup proyek Anda...',
+    required: true,
+  }),
+}));
 
 const form = reactive({
   nama: '',
@@ -298,24 +338,30 @@ const validate = () => {
   errors.telepon = '';
   errors.pesan = '';
 
-  if (!form.nama || form.nama.trim().length < 2) {
+  const meta = fieldMeta.value;
+
+  if (meta.nama.required && (!form.nama || form.nama.trim().length < 2)) {
     errors.nama = 'Nama lengkap wajib diisi minimal 2 karakter.';
     valid = false;
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!form.email || !emailRegex.test(form.email.trim())) {
+  if (
+    (meta.email.required && !form.email.trim()) ||
+    (form.email.trim() && !emailRegex.test(form.email.trim()))
+  ) {
     errors.email = 'Format alamat email tidak valid.';
     valid = false;
   }
 
-  const digitsOnly = (form.telepon || '').replace(/\D/g, '');
-  if (digitsOnly.length < 9) {
+  const rawPhone = (form.telepon || '').trim();
+  const digitsOnly = rawPhone.replace(/\D/g, '');
+  if ((meta.telepon.required && digitsOnly.length < 9) || (rawPhone && digitsOnly.length < 9)) {
     errors.telepon = 'Nomor telepon minimal 9 digit angka.';
     valid = false;
   }
 
-  if (!form.pesan || form.pesan.trim().length < 5) {
+  if (meta.pesan.required && (!form.pesan || form.pesan.trim().length < 5)) {
     errors.pesan = 'Pesan wajib diisi minimal 5 karakter.';
     valid = false;
   }
