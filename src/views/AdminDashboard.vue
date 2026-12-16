@@ -188,12 +188,12 @@
             <button
               type="button"
               class="adm-stat-card"
-              :class="{ active: activeTab === 'portfolio' }"
-              @click="activeTab = 'portfolio'"
+              :class="{ active: activeTab === 'users' }"
+              @click="activeTab = 'users'"
             >
-              <span class="adm-stat-label">Proyek &amp; Clients</span>
-              <span class="adm-stat-value">{{ store.data.portfolio.items.length }}</span>
-              <span class="adm-stat-hint">{{ store.data.clients?.items?.length || 0 }} client terdaftar</span>
+              <span class="adm-stat-label">Users &amp; Akses</span>
+              <span class="adm-stat-value">{{ usersList.length }}</span>
+              <span class="adm-stat-hint">Kelola akun &amp; izin mock</span>
             </button>
 
             <button
@@ -202,9 +202,9 @@
               :class="{ active: activeTab === 'portfolio' }"
               @click="activeTab = 'portfolio'"
             >
-              <span class="adm-stat-label">Tulisan Blog</span>
-              <span class="adm-stat-value">{{ store.data.blog.items.length }}</span>
-              <span class="adm-stat-hint">{{ store.data.blog.categories?.length || 0 }} kategori</span>
+              <span class="adm-stat-label">Proyek &amp; Blog</span>
+              <span class="adm-stat-value">{{ store.data.portfolio.items.length }}</span>
+              <span class="adm-stat-hint">{{ store.data.blog.items.length }} tulisan blog</span>
             </button>
           </div>
 
@@ -352,7 +352,152 @@
             </div>
           </section>
 
-          <!-- TAB 3: Hero, Tentang Saya & Sosial Media -->
+          <!-- TAB 3: Users & Permissions -->
+          <div v-else-if="activeTab === 'users'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Buat User Baru</h2>
+                  <p class="adm-section-sub">
+                    Buat akun non-admin (misal untuk tim Mockoon UI) dengan kontrol izin granular seperti izin hapus API mock.
+                  </p>
+                </div>
+              </div>
+
+              <form class="adm-stack" @submit.prevent="createNewUser">
+                <div class="adm-grid-3">
+                  <div>
+                    <label class="form-label">Username</label>
+                    <input
+                      v-model="newUser.username"
+                      type="text"
+                      required
+                      minlength="3"
+                      maxlength="32"
+                      placeholder="cth. qa-mock"
+                      class="form-input"
+                    />
+                  </div>
+                  <div>
+                    <label class="form-label">Password</label>
+                    <input
+                      v-model="newUser.password"
+                      type="password"
+                      required
+                      minlength="6"
+                      placeholder="Minimal 6 karakter"
+                      class="form-input"
+                    />
+                  </div>
+                  <div>
+                    <label class="form-label">Role</label>
+                    <select v-model="newUser.role" class="form-input">
+                      <option value="mock_user">Mock User (Non-Admin)</option>
+                      <option value="admin">Admin (Akses Penuh)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div v-if="newUser.role === 'mock_user'" class="adm-subcard">
+                  <p class="form-label" style="margin-bottom:0.65rem">Izin Akses Mockoon UI</p>
+                  <div class="adm-perm-grid">
+                    <label v-for="perm in MOCK_PERMISSIONS" :key="perm.key" class="adm-checkbox-label">
+                      <input v-model="newUser.permissions[perm.key]" type="checkbox" class="h-4 w-4" />
+                      <span>
+                        <strong>{{ perm.label }}</strong>
+                        <small class="adm-perm-desc">{{ perm.desc }}</small>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div v-if="userFormError" class="adm-alert-error">
+                  {{ userFormError }}
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="submit" :disabled="userCreating" class="adm-btn adm-btn-primary">
+                    {{ userCreating ? 'Membuat User...' : '+ Buat User' }}
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Daftar User</h2>
+                  <p class="adm-section-sub">Kelola role, izin Mockoon, reset password, atau hapus akun.</p>
+                </div>
+                <button
+                  type="button"
+                  :disabled="usersLoading"
+                  class="adm-btn adm-btn-accent"
+                  @click="fetchUsers"
+                >
+                  {{ usersLoading ? 'Memuat...' : 'Muat Ulang' }}
+                </button>
+              </div>
+
+              <div v-if="!usersLoading && usersList.length === 0" class="adm-empty">
+                Belum ada user terdaftar.
+              </div>
+
+              <div v-else class="adm-stack">
+                <article v-for="u in usersList" :key="u.id" class="adm-subcard">
+                  <div class="adm-msg-top">
+                    <div>
+                      <div class="adm-msg-title-row">
+                        <h3 class="adm-item-title">@{{ u.username }}</h3>
+                        <span
+                          class="adm-pill"
+                          :class="u.role === 'admin' ? 'adm-pill-emerald' : 'adm-pill-cyan'"
+                        >
+                          {{ u.role === 'admin' ? 'Admin' : 'Mock User' }}
+                        </span>
+                        <span v-if="u.username === adminUsername" class="adm-pill adm-pill-amber">
+                          Akun Anda
+                        </span>
+                      </div>
+                      <div class="adm-meta-row">
+                        <span>Dibuat: {{ formatDate(u.created_at) }}</span>
+                      </div>
+                    </div>
+
+                    <div class="adm-inline-actions">
+                      <button
+                        v-if="u.role !== 'admin'"
+                        type="button"
+                        class="adm-btn adm-btn-accent adm-btn-xs"
+                        @click="saveUserPermissions(u)"
+                      >
+                        Simpan Izin
+                      </button>
+                      <button
+                        v-if="u.username !== adminUsername"
+                        type="button"
+                        class="adm-btn adm-btn-danger-outline adm-btn-xs"
+                        @click="deleteUserItem(u)"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+
+                  <div v-if="u.role === 'mock_user'" class="mt-3 pt-3" style="border-top:1px solid var(--border-subtle)">
+                    <div class="adm-perm-grid">
+                      <label v-for="perm in MOCK_PERMISSIONS" :key="`${u.id}-${perm.key}`" class="adm-checkbox-label">
+                        <input v-model="u.permissions[perm.key]" type="checkbox" class="h-4 w-4" />
+                        <span>{{ perm.label }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 4: Hero, Tentang Saya & Sosial Media -->
           <div v-else-if="activeTab === 'profile'" class="adm-stack-lg">
             <section class="adm-card adm-section">
               <div class="adm-section-head">
@@ -775,9 +920,35 @@ const logsLoading = ref(false);
 const logsError = ref('');
 const logFilter = ref('');
 
+const MOCK_PERMISSIONS = [
+  { key: 'mock_read', label: 'Lihat Mock', desc: 'Membaca daftar route & config Mockoon' },
+  { key: 'mock_edit', label: 'Edit / Tambah Mock', desc: 'Menambah & mengubah route API mock' },
+  { key: 'mock_delete', label: 'Hapus API Mock', desc: 'Menghapus route API mock yang ada' },
+  { key: 'mock_restart', label: 'Restart Mockoon', desc: 'Restart manual container Mockoon' },
+  { key: 'mock_logs', label: 'Lihat Log Mockoon', desc: 'Melihat & membersihkan log container' },
+];
+
+const usersList = ref([]);
+const usersLoading = ref(false);
+const userCreating = ref(false);
+const userFormError = ref('');
+const newUser = reactive({
+  username: '',
+  password: '',
+  role: 'mock_user',
+  permissions: {
+    mock_read: true,
+    mock_edit: true,
+    mock_delete: false,
+    mock_restart: false,
+    mock_logs: true,
+  },
+});
+
 const tabs = computed(() => [
   { id: 'inbox', label: 'Pesan Masuk', count: contactMessages.value.length },
   { id: 'logs', label: 'Activity Logs', count: activityLogs.value.length },
+  { id: 'users', label: 'Users & Akses', count: usersList.value.length },
   { id: 'profile', label: 'Hero & Profil', count: null },
   { id: 'portfolio', label: 'Proyek & Blog', count: null },
   { id: 'settings', label: 'Kontak & Footer', count: null },
@@ -890,6 +1061,118 @@ const clearActivityLogs = async () => {
   }
 };
 
+const fetchUsers = async () => {
+  const token = getToken();
+  if (!token) return;
+  usersLoading.value = true;
+  try {
+    const res = await fetch(`${API_BASE}/v1/users`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    usersList.value = (data.users || []).map((u) => ({
+      ...u,
+      permissions: {
+        mock_read: Boolean(u.permissions?.mock_read),
+        mock_edit: Boolean(u.permissions?.mock_edit),
+        mock_delete: Boolean(u.permissions?.mock_delete),
+        mock_restart: Boolean(u.permissions?.mock_restart),
+        mock_logs: Boolean(u.permissions?.mock_logs),
+      },
+    }));
+  } finally {
+    usersLoading.value = false;
+  }
+};
+
+const createNewUser = async () => {
+  const token = getToken();
+  if (!token || userCreating.value) return;
+  userCreating.value = true;
+  userFormError.value = '';
+  try {
+    const res = await fetch(`${API_BASE}/v1/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        username: newUser.username.trim(),
+        password: newUser.password,
+        role: newUser.role,
+        permissions: { ...newUser.permissions },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `Gagal membuat user (HTTP ${res.status})`);
+    }
+    toast.showToast(`User @${data.username} berhasil dibuat!`);
+    newUser.username = '';
+    newUser.password = '';
+    newUser.role = 'mock_user';
+    newUser.permissions = {
+      mock_read: true,
+      mock_edit: true,
+      mock_delete: false,
+      mock_restart: false,
+      mock_logs: true,
+    };
+    await Promise.all([fetchUsers(), fetchActivityLogs()]);
+  } catch (err) {
+    userFormError.value = err.message || 'Gagal membuat user.';
+  } finally {
+    userCreating.value = false;
+  }
+};
+
+const saveUserPermissions = async (user) => {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/users/${user.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        role: user.role,
+        permissions: { ...user.permissions },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Gagal menyimpan izin.');
+    toast.showToast(`Izin akses @${user.username} berhasil diperbarui!`);
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal memperbarui izin user.');
+  }
+};
+
+const deleteUserItem = async (user) => {
+  const token = getToken();
+  if (!token) return;
+  if (!window.confirm(`Hapus user @${user.username}?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/users/${user.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok && res.status !== 204) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Gagal menghapus user.');
+    }
+    usersList.value = usersList.value.filter((u) => u.id !== user.id);
+    toast.showToast(`User @${user.username} berhasil dihapus.`);
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal menghapus user.');
+  }
+};
+
 const checkSession = async () => {
   authChecking.value = true;
   const token = getToken();
@@ -907,12 +1190,19 @@ const checkSession = async () => {
       isAuthenticated.value = false;
     } else {
       const data = await res.json();
+      if (data.role && data.role !== 'admin') {
+        sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        isAuthenticated.value = false;
+        loginError.value = 'Akun ini tidak memiliki akses ke dashboard admin.';
+        return;
+      }
       adminUsername.value = data.username || 'admin';
       isAuthenticated.value = true;
       await Promise.all([
         store.loadRemoteConfig(true),
         fetchContactMessages(),
         fetchActivityLogs(),
+        fetchUsers(),
       ]);
     }
   } catch {
@@ -938,6 +1228,9 @@ const handleLogin = async () => {
     if (!res.ok) {
       throw new Error(data.error || 'Username atau password salah.');
     }
+    if (data.role && data.role !== 'admin') {
+      throw new Error('Akun ini tidak memiliki akses ke dashboard admin.');
+    }
     sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
     adminUsername.value = data.username || loginForm.username.trim();
     loginForm.password = '';
@@ -946,6 +1239,7 @@ const handleLogin = async () => {
       store.loadRemoteConfig(true),
       fetchContactMessages(),
       fetchActivityLogs(),
+      fetchUsers(),
     ]);
   } catch (err) {
     loginError.value = err.message || 'Gagal login ke server.';
@@ -967,6 +1261,7 @@ const handleLogout = async () => {
   adminUsername.value = '';
   contactMessages.value = [];
   activityLogs.value = [];
+  usersList.value = [];
 };
 
 onMounted(() => {
@@ -1606,11 +1901,24 @@ const resetSite = async () => {
 
 .adm-checkbox-label {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: var(--text-main);
   cursor: pointer;
+}
+
+.adm-perm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px 16px;
+}
+
+.adm-perm-desc {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 @media (max-width: 900px) {
