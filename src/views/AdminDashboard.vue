@@ -1,25 +1,27 @@
 <template>
-  <div class="min-h-screen bg-slate-900 text-white">
+  <div class="admin-wrapper relative min-h-screen selection:bg-cyan-500 selection:text-white">
+    <AmbientBackground />
+
     <!-- Checking Session -->
-    <div v-if="authChecking" class="flex min-h-screen items-center justify-center px-4">
+    <div v-if="authChecking" class="relative z-10 flex min-h-screen items-center justify-center px-4">
       <div class="text-center">
-        <p class="text-sm text-slate-400">Memeriksa sesi login admin...</p>
+        <p class="text-sm text-slate-400">Memeriksa sesi login...</p>
       </div>
     </div>
 
     <!-- Login Gate -->
-    <div v-else-if="!isAuthenticated" class="flex min-h-screen items-center justify-center px-4 py-12">
-      <div class="w-full max-w-md rounded-2xl border border-slate-700/80 bg-slate-800/80 p-8 shadow-2xl backdrop-blur">
+    <div v-else-if="!isAuthenticated" class="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
+      <div class="login-card w-full max-w-md rounded-2xl p-8">
         <div class="mb-6 text-center">
-          <h1 class="text-2xl font-bold text-white">Login</h1>
-          <p class="mt-1 text-sm text-slate-400">
+          <h1 class="login-title text-2xl font-bold">Login</h1>
+          <p class="login-subtitle mt-1 text-sm">
             Masukkan kredensial untuk melanjutkan.
           </p>
         </div>
 
         <form class="space-y-4" @submit.prevent="handleLogin">
           <div>
-            <label for="admin-username" class="text-sm font-semibold text-slate-300">Username</label>
+            <label for="admin-username" class="form-label">Username</label>
             <input
               id="admin-username"
               v-model="loginForm.username"
@@ -27,12 +29,12 @@
               autocomplete="username"
               required
               placeholder="Username"
-              class="admin-input"
+              class="form-input"
             />
           </div>
 
           <div>
-            <label for="admin-password" class="text-sm font-semibold text-slate-300">Password</label>
+            <label for="admin-password" class="form-label">Password</label>
             <input
               id="admin-password"
               v-model="loginForm.password"
@@ -40,13 +42,13 @@
               autocomplete="current-password"
               required
               placeholder="••••••••••••"
-              class="admin-input"
+              class="form-input"
             />
           </div>
 
           <div
             v-if="loginError"
-            class="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+            class="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-400"
           >
             {{ loginError }}
           </div>
@@ -54,14 +56,14 @@
           <button
             type="submit"
             :disabled="loginLoading"
-            class="w-full rounded-lg bg-cyan-500 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+            class="btn btn-primary btn-block justify-center"
           >
-            {{ loginLoading ? 'Memverifikasi...' : 'Masuk ke Dashboard' }}
+            {{ loginLoading ? 'Memverifikasi...' : 'Masuk' }}
           </button>
         </form>
 
         <div class="mt-6 text-center">
-          <RouterLink to="/" class="text-sm text-slate-400 transition hover:text-cyan-300">
+          <RouterLink to="/" class="login-back-link text-sm transition">
             ← Kembali ke Beranda
           </RouterLink>
         </div>
@@ -70,6 +72,7 @@
 
     <!-- Authenticated Dashboard -->
     <template v-else>
+      <div class="relative z-10 min-h-screen text-white">
       <header class="border-b border-slate-700 bg-slate-950/70 py-5 backdrop-blur">
         <div class="container flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -581,6 +584,7 @@
         </div>
       </section>
     </main>
+      </div>
     </template>
   </div>
 </template>
@@ -588,12 +592,15 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import AmbientBackground from '../components/AmbientBackground.vue';
 import { useSiteStore } from '../stores/site';
+import { useThemeStore } from '../stores/theme';
 
 const API_BASE = 'https://api.idebox.my.id';
 const TOKEN_STORAGE_KEY = 'idebox_admin_token';
 
 const store = useSiteStore();
+const themeStore = useThemeStore();
 
 const authChecking = ref(true);
 const isAuthenticated = ref(false);
@@ -793,6 +800,7 @@ const handleLogout = async () => {
 };
 
 onMounted(() => {
+  themeStore.initTheme();
   checkSession();
 });
 
@@ -881,6 +889,38 @@ const resetSite = () => {
 </script>
 
 <style scoped>
+.admin-wrapper {
+  background-color: var(--bg-base);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+.login-card {
+  background: var(--bg-surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-elevated);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.login-title {
+  color: var(--text-main);
+}
+
+.login-subtitle {
+  color: var(--text-muted);
+}
+
+.login-back-link {
+  color: var(--text-muted);
+}
+
+.login-back-link:hover {
+  color: var(--accent-cyan);
+}
+
 .admin-input {
   @apply mt-2 w-full rounded-lg border border-slate-600 bg-slate-900/60 p-3 text-sm text-white placeholder-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary;
 }
