@@ -135,7 +135,21 @@
                 Lihat Situs
               </RouterLink>
 
-              <button type="button" class="adm-btn adm-btn-danger-outline" @click="resetSite">
+              <button
+                type="button"
+                :disabled="savingConfig"
+                class="adm-btn adm-btn-primary"
+                @click="saveSiteConfig"
+              >
+                {{ savingConfig ? 'Menyimpan...' : 'Simpan Perubahan' }}
+              </button>
+
+              <button
+                type="button"
+                :disabled="savingConfig"
+                class="adm-btn adm-btn-danger-outline"
+                @click="resetSite"
+              >
                 Reset Default
               </button>
 
@@ -718,6 +732,8 @@
         </main>
       </div>
     </template>
+
+    <ToastNotification />
   </div>
 </template>
 
@@ -725,16 +741,20 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import AmbientBackground from '../components/AmbientBackground.vue';
+import ToastNotification from '../components/ToastNotification.vue';
 import { useSiteStore } from '../stores/site';
 import { useThemeStore } from '../stores/theme';
+import { useToastStore } from '../stores/toast';
 
 const API_BASE = 'https://api.idebox.my.id';
 const TOKEN_STORAGE_KEY = 'idebox_admin_token';
 
 const store = useSiteStore();
 const themeStore = useThemeStore();
+const toast = useToastStore();
 
 const activeTab = ref('inbox');
+const savingConfig = ref(false);
 
 const authChecking = ref(true);
 const isAuthenticated = ref(false);
@@ -889,7 +909,11 @@ const checkSession = async () => {
       const data = await res.json();
       adminUsername.value = data.username || 'admin';
       isAuthenticated.value = true;
-      await Promise.all([fetchContactMessages(), fetchActivityLogs()]);
+      await Promise.all([
+        store.loadRemoteConfig(true),
+        fetchContactMessages(),
+        fetchActivityLogs(),
+      ]);
     }
   } catch {
     isAuthenticated.value = false;
@@ -918,7 +942,11 @@ const handleLogin = async () => {
     adminUsername.value = data.username || loginForm.username.trim();
     loginForm.password = '';
     isAuthenticated.value = true;
-    await Promise.all([fetchContactMessages(), fetchActivityLogs()]);
+    await Promise.all([
+      store.loadRemoteConfig(true),
+      fetchContactMessages(),
+      fetchActivityLogs(),
+    ]);
   } catch (err) {
     loginError.value = err.message || 'Gagal login ke server.';
   } finally {
@@ -1001,7 +1029,36 @@ const addField = () => {
 };
 const removeField = (index) => store.data.contact.fields.splice(index, 1);
 
-const resetSite = () => store.resetData();
+const saveSiteConfig = async () => {
+  const token = getToken();
+  if (!token || savingConfig.value) return;
+  savingConfig.value = true;
+  try {
+    await store.saveRemoteConfig(token);
+    toast.showToast('Perubahan berhasil disimpan ke server dan langsung live!');
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal menyimpan perubahan.');
+  } finally {
+    savingConfig.value = false;
+  }
+};
+
+const resetSite = async () => {
+  const token = getToken();
+  if (!token || savingConfig.value) return;
+  if (!window.confirm('Reset seluruh konten situs ke default bawaan?')) return;
+  savingConfig.value = true;
+  try {
+    await store.resetRemoteConfig(token);
+    toast.showToast('Konten situs berhasil di-reset ke default.');
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal mereset konfigurasi.');
+  } finally {
+    savingConfig.value = false;
+  }
+};
 </script>
 
 <style scoped>
@@ -1525,6 +1582,17 @@ const resetSite = () => store.resetData();
 
 .adm-btn-danger-outline:hover {
   background: rgba(239, 68, 68, 0.16);
+}
+
+.adm-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px -2px rgba(14, 165, 233, 0.4);
+}
+
+.adm-btn-primary:hover {
+  filter: brightness(1.08);
 }
 
 .adm-btn-solid {

@@ -394,13 +394,103 @@ export const defaultSiteData = {
   },
 };
 
+const SITE_CONFIG_API = 'https://api.idebox.my.id/v1/site/config';
+
+function cloneDefaultData() {
+  return JSON.parse(JSON.stringify(defaultSiteData));
+}
+
+function deepMerge(target, source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) {
+    return target;
+  }
+  const output = { ...target };
+  for (const key of Object.keys(source)) {
+    const srcVal = source[key];
+    const tgtVal = target[key];
+    if (
+      srcVal &&
+      typeof srcVal === 'object' &&
+      !Array.isArray(srcVal) &&
+      tgtVal &&
+      typeof tgtVal === 'object' &&
+      !Array.isArray(tgtVal)
+    ) {
+      output[key] = deepMerge(tgtVal, srcVal);
+    } else if (srcVal !== undefined) {
+      output[key] = srcVal;
+    }
+  }
+  return output;
+}
+
 export const useSiteStore = defineStore('site', () => {
-  const data = ref(defaultSiteData);
+  const data = ref(cloneDefaultData());
+  const remoteLoaded = ref(false);
+  const lastUpdatedAt = ref(null);
 
   const resolveImage = (path) => resolveAssetUrl(path);
 
+  const loadRemoteConfig = async (force = false) => {
+    if (remoteLoaded.value && !force) return;
+    try {
+      const res = await fetch(SITE_CONFIG_API);
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (payload?.configured && payload?.data) {
+        data.value = deepMerge(cloneDefaultData(), payload.data);
+        lastUpdatedAt.value = payload.updated_at || null;
+      }
+      remoteLoaded.value = true;
+    } catch {
+      // Fallback silently to defaultSiteData when offline/unreachable
+    }
+  };
+
+  const saveRemoteConfig = async (token) => {
+    const res = await fetch(SITE_CONFIG_API, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(data.value),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(payload.error || `Gagal menyimpan (HTTP ${res.status})`);
+    }
+    lastUpdatedAt.value = payload.updated_at || new Date().toISOString();
+    remoteLoaded.value = true;
+    return payload;
+  };
+
+  const resetRemoteConfig = async (token) => {
+    const res = await fetch(SITE_CONFIG_API, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!res.ok && res.status !== 204) {
+      throw new Error(`Gagal reset konfigurasi (HTTP ${res.status})`);
+    }
+    data.value = cloneDefaultData();
+    lastUpdatedAt.value = null;
+  };
+
+  const resetData = () => {
+    data.value = cloneDefaultData();
+  };
+
   return {
     data,
+    remoteLoaded,
+    lastUpdatedAt,
     resolveImage,
+    loadRemoteConfig,
+    saveRemoteConfig,
+    resetRemoteConfig,
+    resetData,
   };
 });

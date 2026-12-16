@@ -36,12 +36,15 @@ import BlogSection from '../components/BlogSection.vue';
 import ContactSection from '../components/ContactSection.vue';
 import FooterSection from '../components/FooterSection.vue';
 import ToastNotification from '../components/ToastNotification.vue';
+import { useSiteStore } from '../stores/site';
 import { useThemeStore } from '../stores/theme';
 
+const siteStore = useSiteStore();
 const themeStore = useThemeStore();
 
 onMounted(() => {
   themeStore.initTheme();
+  siteStore.loadRemoteConfig();
 });
 </script>
 
