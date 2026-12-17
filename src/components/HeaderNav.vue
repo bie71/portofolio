@@ -192,16 +192,6 @@
             </svg>
           </button>
 
-          <!-- Contact CTA -->
-          <a
-            v-if="showHeaderCta"
-            :href="`/#${headerCtaTarget}`"
-            class="btn btn-outline btn-sm"
-            @click.prevent="navigateSection(headerCtaTarget)"
-          >
-            {{ store.data.brand.headerCtaText }}
-          </a>
-
           <!-- Mobile Hamburger Toggle -->
           <button
             v-if="hasMobileDrawerContent"
@@ -393,15 +383,6 @@ const hasBrand = computed(
     hasText(store.data.brand?.sub) ||
     hasText(store.data.brand?.status)
 );
-const headerCtaTarget = computed(() => (store.data.brand?.headerCtaTarget || 'contact').replace(/^#/, ''));
-const showHeaderCta = computed(() => {
-  if (!hasText(store.data.brand?.headerCtaText)) return false;
-  const target = headerCtaTarget.value;
-  if (target in store.sectionVisibility) {
-    return store.sectionVisibility[target];
-  }
-  return true;
-});
 const mobileEmail = computed(() => store.data.contact?.email || store.data.footer?.email || '');
 const hasMobileDrawerContent = computed(
   () => navItems.value.length > 0 || hasText(mobileEmail.value) || store.validSocials.length > 0
@@ -481,6 +462,7 @@ const handleOutsideClick = (event) => {
 const handleKeyDown = (event) => {
   if (event.key === 'Escape') {
     closeDropdownNow();
+    closeMobileMenu();
   }
 };
 

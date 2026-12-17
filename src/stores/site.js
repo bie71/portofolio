@@ -9,7 +9,7 @@ export const defaultSiteData = {
     name: 'Bie77',
     sub: 'dev',
     status: 'Open for Work',
-    headerCtaText: 'Mari Diskusi',
+    headerCtaText: '',
     headerCtaTarget: 'contact',
     logo: 'img/logo.png',
     favicon: '',

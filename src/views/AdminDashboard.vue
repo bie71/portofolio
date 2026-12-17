@@ -2121,14 +2121,6 @@
                   <input v-model="store.data.brand.status" type="text" class="form-input" placeholder="Open for Work" />
                 </div>
                 <div>
-                  <label class="form-label">Teks Tombol CTA Header</label>
-                  <input v-model="store.data.brand.headerCtaText" type="text" class="form-input" placeholder="Mari Diskusi" />
-                </div>
-                <div>
-                  <label class="form-label">Target CTA Header (ID section)</label>
-                  <input v-model="store.data.brand.headerCtaTarget" type="text" class="form-input" placeholder="contact" />
-                </div>
-                <div>
                   <label class="form-label">Favicon URL (Opsional)</label>
                   <div class="adm-inline-row">
                     <input v-model="store.data.brand.favicon" type="text" class="form-input flex-1" placeholder="Kosongkan untuk favicon bawaan" />
