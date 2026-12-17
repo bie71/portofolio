@@ -15,15 +15,24 @@ export const defaultSiteData = {
     favicon: '',
   },
   navLinks: [
-    { id: 'hero', label: 'Beranda', href: '#hero', to: '' },
-    { id: 'about', label: 'Tentang', href: '#about', to: '' },
-    { id: 'skills', label: 'Keahlian', href: '#skills', to: '' },
-    { id: 'portfolio', label: 'Proyek', href: '#portfolio', to: '' },
-    { id: 'blog', label: 'Blog', href: '#blog', to: '' },
-    { id: 'tools', label: 'Tools', href: '', to: '/tools' },
-    { id: 'news', label: 'News', href: '', to: '/news' },
-    { id: 'docs', label: 'Docs', href: '', to: '/docs' },
-    { id: 'contact', label: 'Kontak', href: '#contact', to: '' },
+    { id: 'hero', label: 'Beranda', href: '#hero', to: '', children: [] },
+    { id: 'about', label: 'Tentang', href: '#about', to: '', children: [] },
+    { id: 'skills', label: 'Keahlian', href: '#skills', to: '', children: [] },
+    { id: 'portfolio', label: 'Proyek', href: '#portfolio', to: '', children: [] },
+    { id: 'blog', label: 'Blog', href: '#blog', to: '', children: [] },
+    {
+      id: 'idebox',
+      label: 'Idebox',
+      href: '',
+      to: '',
+      children: [
+        { id: 'tools', label: 'Tools', href: '', to: '/tools' },
+        { id: 'news', label: 'News', href: '', to: '/news' },
+        { id: 'docs', label: 'Docs', href: '', to: '/docs' },
+        { id: 'playground', label: 'Playground', href: '/playground', to: '' },
+      ],
+    },
+    { id: 'contact', label: 'Kontak', href: '#contact', to: '', children: [] },
   ],
   socials: [
     { id: 'github', label: 'GitHub', url: 'https://github.com/bie71', icon: 'github' },
@@ -478,11 +487,31 @@ function normalizeLoadedData(merged, rawSource = {}) {
         const derivedId =
           item?.id ||
           (href.startsWith('#') ? href.slice(1) : to ? to.replace(/^\//, '') : `nav-${idx}`);
+        const children = Array.isArray(item?.children)
+          ? item.children.map((child, cIdx) => {
+              const cHref = child?.href || '';
+              const cTo = child?.to || '';
+              const cId =
+                child?.id ||
+                (cHref.startsWith('#')
+                  ? cHref.slice(1)
+                  : cTo
+                    ? cTo.replace(/^\//, '')
+                    : `${derivedId}-sub-${cIdx}`);
+              return {
+                id: cId,
+                label: child?.label ?? '',
+                href: cHref,
+                to: cTo,
+              };
+            })
+          : [];
         return {
           id: derivedId,
           label: item?.label ?? '',
           href,
           to,
+          children,
         };
       });
     }
@@ -563,19 +592,38 @@ export const useSiteStore = defineStore('site', () => {
     };
   });
 
+  const isSingleNavVisible = (item, vis) => {
+    if (!hasText(item?.label)) return false;
+    if (hasText(item?.to)) return true;
+    const href = (item?.href || '').trim();
+    const targetId = href.startsWith('#') ? href.slice(1) : item?.id || '';
+    if (SECTION_IDS.has(targetId)) {
+      return Boolean(vis[targetId]);
+    }
+    return hasText(href);
+  };
+
   const visibleNavItems = computed(() => {
     const links = data.value.navLinks || [];
     const vis = sectionVisibility.value;
-    return links.filter((item) => {
-      if (!hasText(item?.label)) return false;
-      if (hasText(item?.to)) return true;
-      const href = (item?.href || '').trim();
-      const targetId = href.startsWith('#') ? href.slice(1) : item?.id || '';
-      if (SECTION_IDS.has(targetId)) {
-        return Boolean(vis[targetId]);
+    return links.reduce((acc, item) => {
+      if (!hasText(item?.label)) return acc;
+      const rawChildren = Array.isArray(item?.children) ? item.children : [];
+      if (rawChildren.length > 0) {
+        const visibleChildren = rawChildren.filter((child) => isSingleNavVisible(child, vis));
+        if (visibleChildren.length > 0 || isSingleNavVisible(item, vis)) {
+          acc.push({
+            ...item,
+            children: visibleChildren,
+          });
+        }
+        return acc;
       }
-      return hasText(href);
-    });
+      if (isSingleNavVisible(item, vis)) {
+        acc.push({ ...item, children: [] });
+      }
+      return acc;
+    }, []);
   });
 
   const hasFooterContent = computed(() => {

@@ -13,9 +13,9 @@
           </p>
         </div>
 
-        <nav v-if="navItems.length > 0" class="footer-nav" aria-label="Navigasi Footer">
+        <nav v-if="flatNavItems.length > 0" class="footer-nav" aria-label="Navigasi Footer">
           <ul class="footer-links">
-            <li v-for="item in navItems" :key="item.id">
+            <li v-for="item in flatNavItems" :key="item.id">
               <RouterLink v-if="item.to" :to="item.to">
                 {{ item.label }}
               </RouterLink>
@@ -23,6 +23,12 @@
                 v-else-if="item.href && item.href.startsWith('#')"
                 :href="`/${item.href}`"
                 @click.prevent="navigateSection(item.href.slice(1))"
+              >
+                {{ item.label }}
+              </a>
+              <a
+                v-else-if="item.href && item.href.startsWith('/')"
+                :href="item.href"
               >
                 {{ item.label }}
               </a>
@@ -85,6 +91,14 @@ const router = useRouter();
 const store = useSiteStore();
 
 const navItems = computed(() => store.visibleNavItems);
+const flatNavItems = computed(() =>
+  navItems.value.flatMap((item) => {
+    if (Array.isArray(item.children) && item.children.length > 0) {
+      return item.children;
+    }
+    return [item];
+  })
+);
 
 const footerBrandParts = computed(() => {
   const raw = (store.data.footer?.brand || '').trim();

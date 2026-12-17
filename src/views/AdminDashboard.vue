@@ -1423,6 +1423,257 @@
             </section>
           </div>
 
+          <!-- TAB: Playground Monitoring (Users, Posts, Likes, Comments) -->
+          <div v-else-if="activeTab === 'playground'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">User Playground (Google Sign-In)</h2>
+                  <p class="adm-section-sub">
+                    Pantau akun Google yang terdaftar, foto profil, statistik post/like/komentar, dan moderasi status akun.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  :disabled="playgroundLoading"
+                  class="adm-btn adm-btn-accent"
+                  @click="fetchPlaygroundAdmin"
+                >
+                  {{ playgroundLoading ? 'Memuat...' : 'Muat Ulang' }}
+                </button>
+              </div>
+
+              <div v-if="playgroundError" class="adm-alert-error mb-4">
+                {{ playgroundError }}
+              </div>
+
+              <div v-if="!playgroundLoading && playgroundUsers.length === 0" class="adm-empty">
+                Belum ada user Google yang login ke Playground.
+              </div>
+
+              <div v-else class="adm-stack">
+                <article v-for="pu in playgroundUsers" :key="pu.id" class="adm-subcard">
+                  <div class="adm-msg-top">
+                    <div class="adm-pg-user-row">
+                      <img
+                        v-if="pu.avatar_url"
+                        :src="pu.avatar_url"
+                        :alt="pu.name"
+                        class="adm-pg-avatar"
+                        referrerpolicy="no-referrer"
+                      />
+                      <div v-else class="adm-pg-avatar adm-pg-avatar-fallback">
+                        {{ (pu.name || pu.email || '?').charAt(0).toUpperCase() }}
+                      </div>
+                      <div>
+                        <div class="adm-msg-title-row">
+                          <h3 class="adm-item-title">{{ pu.name }}</h3>
+                          <span
+                            class="adm-pill"
+                            :class="pu.status === 'active' ? 'adm-pill-emerald' : 'adm-pill-amber'"
+                          >
+                            {{ pu.status === 'active' ? 'Aktif' : 'Diblokir' }}
+                          </span>
+                        </div>
+                        <p class="adm-muted text-xs">{{ pu.email }}</p>
+                        <div class="adm-meta-row">
+                          <span>{{ pu.posts_count }} Post</span>
+                          <span>• {{ pu.reactions_received_count }} Like Diterima</span>
+                          <span>• {{ pu.reactions_given_count }} Like Diberikan</span>
+                          <span>• {{ pu.comments_count }} Komentar</span>
+                          <span>• Login terakhir: {{ formatDate(pu.last_login_at) }}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="adm-inline-actions">
+                      <button
+                        type="button"
+                        class="adm-btn adm-btn-ghost adm-btn-xs"
+                        @click="filterPlaygroundByUser(pu)"
+                      >
+                        Lihat Post User
+                      </button>
+                      <button
+                        type="button"
+                        class="adm-btn adm-btn-xs"
+                        :class="pu.status === 'active' ? 'adm-btn-danger-outline' : 'adm-btn-accent'"
+                        @click="togglePlaygroundUserStatus(pu)"
+                      >
+                        {{ pu.status === 'active' ? 'Blokir' : 'Aktifkan' }}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <h2 class="adm-section-title">Postingan, Likes &amp; Komentar Playground</h2>
+                  <p class="adm-section-sub">
+                    Lihat isi post user, siapa saja yang memberi reaction/like, dan seluruh komentar yang masuk.
+                  </p>
+                </div>
+                <div class="adm-inline-actions">
+                  <select v-model="playgroundFilterUserId" class="form-input" style="max-width:220px" @change="fetchPlaygroundPostsAdmin">
+                    <option :value="null">Semua User</option>
+                    <option v-for="pu in playgroundUsers" :key="`flt-${pu.id}`" :value="pu.id">
+                      {{ pu.name }} ({{ pu.email }})
+                    </option>
+                  </select>
+                  <input
+                    v-model="playgroundSearch"
+                    type="search"
+                    class="form-input"
+                    style="max-width:210px"
+                    placeholder="Cari teks/user..."
+                    @keyup.enter="fetchPlaygroundPostsAdmin"
+                  />
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="fetchPlaygroundPostsAdmin">
+                    Filter
+                  </button>
+                </div>
+              </div>
+
+              <div v-if="!playgroundLoading && playgroundPosts.length === 0" class="adm-empty">
+                Tidak ada postingan Playground yang cocok.
+              </div>
+
+              <div v-else class="adm-stack">
+                <article v-for="post in playgroundPosts" :key="post.id" class="adm-subcard">
+                  <div class="adm-msg-top">
+                    <div class="adm-pg-user-row">
+                      <img
+                        v-if="post.author?.avatar_url"
+                        :src="post.author.avatar_url"
+                        :alt="post.author.name"
+                        class="adm-pg-avatar"
+                        referrerpolicy="no-referrer"
+                      />
+                      <div v-else class="adm-pg-avatar adm-pg-avatar-fallback">
+                        {{ (post.author?.name || '?').charAt(0).toUpperCase() }}
+                      </div>
+                      <div>
+                        <div class="adm-msg-title-row">
+                          <h3 class="adm-item-title">{{ post.author?.name }}</h3>
+                          <span class="adm-pill adm-pill-cyan">{{ post.post_type }}</span>
+                          <span v-if="post.style_preset" class="adm-pill adm-pill-emerald">
+                            style: {{ post.style_preset }}
+                          </span>
+                        </div>
+                        <p class="adm-muted text-xs">
+                          {{ post.author?.email }} • {{ formatDate(post.created_at) }} • #{{ post.id }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-danger-outline adm-btn-xs"
+                      @click="deletePlaygroundPostAdmin(post)"
+                    >
+                      Hapus Post
+                    </button>
+                  </div>
+
+                  <p v-if="post.content_text" class="adm-msg-body" style="margin-top:0.75rem">
+                    {{ post.content_text }}
+                  </p>
+
+                  <div v-if="post.media_url" class="mt-3">
+                    <img
+                      :src="post.media_url"
+                      alt="Media Playground"
+                      style="max-height:240px;border-radius:10px;border:1px solid var(--border-subtle)"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  <div class="adm-pg-stats-bar">
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-ghost adm-btn-xs"
+                      @click="toggleExpandReactions(post.id)"
+                    >
+                      👍 {{ post.reactions_count }} Like / Reaction
+                      <span v-if="post.reactions_count > 0">
+                        ({{ formatReactionSummary(post.reactions_breakdown) }})
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-ghost adm-btn-xs"
+                      @click="toggleExpandComments(post.id)"
+                    >
+                      💬 {{ post.comments_count }} Komentar
+                    </button>
+                  </div>
+
+                  <!-- Who reacted -->
+                  <div v-if="expandedReactions[post.id]" class="adm-pg-drawer">
+                    <p class="form-label" style="margin-bottom:0.45rem">Siapa saja yang Like / React:</p>
+                    <p v-if="post.reactions_users.length === 0" class="adm-muted text-xs">
+                      Belum ada reaction.
+                    </p>
+                    <div v-else class="adm-pg-chip-list">
+                      <div v-for="ru in post.reactions_users" :key="`${post.id}-r-${ru.user_id}`" class="adm-pg-chip">
+                        <img
+                          v-if="ru.avatar_url"
+                          :src="ru.avatar_url"
+                          :alt="ru.name"
+                          class="adm-pg-avatar-xs"
+                          referrerpolicy="no-referrer"
+                        />
+                        <span>{{ reactionEmoji(ru.reaction_type) }} {{ ru.name }}</span>
+                        <span class="adm-muted">({{ ru.email }})</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Comments list -->
+                  <div v-if="expandedComments[post.id]" class="adm-pg-drawer">
+                    <p class="form-label" style="margin-bottom:0.45rem">Daftar Komentar:</p>
+                    <p v-if="post.comments.length === 0" class="adm-muted text-xs">
+                      Belum ada komentar.
+                    </p>
+                    <div v-else class="adm-stack">
+                      <div v-for="cm in post.comments" :key="cm.id" class="adm-pg-comment-row">
+                        <div class="adm-pg-user-row" style="align-items:flex-start">
+                          <img
+                            v-if="cm.author_avatar_url"
+                            :src="cm.author_avatar_url"
+                            :alt="cm.author_name"
+                            class="adm-pg-avatar-xs"
+                            referrerpolicy="no-referrer"
+                          />
+                          <div v-else class="adm-pg-avatar-xs adm-pg-avatar-fallback">
+                            {{ (cm.author_name || '?').charAt(0).toUpperCase() }}
+                          </div>
+                          <div>
+                            <p class="text-xs font-semibold">
+                              {{ cm.author_name }}
+                              <span class="adm-muted font-normal">({{ cm.author_email }}) • {{ formatDate(cm.created_at) }}</span>
+                            </p>
+                            <p class="text-sm" style="margin-top:0.2rem;white-space:pre-wrap">{{ cm.content_text }}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          class="adm-btn adm-btn-danger-outline adm-btn-xs"
+                          @click="deletePlaygroundCommentAdmin(post, cm)"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+
           <!-- TAB 7: Kontak, Navigasi & Footer -->
           <div v-else-if="activeTab === 'settings'" class="adm-stack-lg">
             <section class="adm-card adm-section">
@@ -1594,24 +1845,78 @@
 
               <div class="adm-stack">
                 <div v-for="(nav, idx) in store.data.navLinks" :key="nav.id || idx" class="adm-subcard">
+                  <div class="adm-msg-top" style="margin-bottom:0.75rem">
+                    <div class="adm-msg-title-row">
+                      <span class="adm-pill adm-pill-cyan">#{{ idx + 1 }}</span>
+                      <span class="adm-item-title">{{ nav.label || 'Menu' }}</span>
+                      <span v-if="nav.children && nav.children.length > 0" class="adm-pill adm-pill-emerald">
+                        Grup Dropdown ({{ nav.children.length }})
+                      </span>
+                    </div>
+                    <div class="adm-inline-actions">
+                      <button
+                        type="button"
+                        class="adm-btn adm-btn-ghost adm-btn-xs"
+                        :disabled="idx === 0"
+                        @click="moveNavLink(idx, -1)"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        class="adm-btn adm-btn-ghost adm-btn-xs"
+                        :disabled="idx === store.data.navLinks.length - 1"
+                        @click="moveNavLink(idx, 1)"
+                      >
+                        ↓
+                      </button>
+                      <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addNavChild(idx)">
+                        + Sub-menu
+                      </button>
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeNavLink(idx)">
+                        Hapus Menu
+                      </button>
+                    </div>
+                  </div>
+
                   <div class="adm-grid-3">
                     <div>
                       <label class="form-label">Label Menu</label>
-                      <input v-model="nav.label" type="text" class="form-input" placeholder="cth. Beranda" />
+                      <input v-model="nav.label" type="text" class="form-input" placeholder="cth. Beranda / Idebox" />
                     </div>
                     <div>
                       <label class="form-label">Anchor / URL (href)</label>
-                      <input v-model="nav.href" type="text" class="form-input" placeholder="#hero / #about / https://..." />
+                      <input v-model="nav.href" type="text" class="form-input" placeholder="#hero / /playground / https://..." />
                     </div>
                     <div>
                       <label class="form-label">Route Internal (to)</label>
                       <input v-model="nav.to" type="text" class="form-input" placeholder="/tools / /news / /docs" />
                     </div>
                   </div>
-                  <div class="mt-3 flex justify-end">
-                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeNavLink(idx)">
-                      Hapus Menu
-                    </button>
+
+                  <div v-if="nav.children && nav.children.length > 0" class="adm-pg-drawer">
+                    <p class="form-label" style="margin-bottom:0.5rem">Sub-menu Dropdown (tampil saat klik/hover {{ nav.label || 'Grup' }}):</p>
+                    <div class="adm-stack">
+                      <div v-for="(child, cIdx) in nav.children" :key="child.id || cIdx" class="adm-grid-3" style="align-items:end">
+                        <div>
+                          <label class="form-label">Label Sub-menu</label>
+                          <input v-model="child.label" type="text" class="form-input" placeholder="cth. Playground" />
+                        </div>
+                        <div>
+                          <label class="form-label">Anchor / URL (href)</label>
+                          <input v-model="child.href" type="text" class="form-input" placeholder="/playground / https://..." />
+                        </div>
+                        <div class="adm-inline-row">
+                          <div class="flex-1">
+                            <label class="form-label">Route Internal (to)</label>
+                            <input v-model="child.to" type="text" class="form-input" placeholder="/tools / /news / /docs" />
+                          </div>
+                          <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeNavChild(idx, cIdx)">
+                            Hapus
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1768,6 +2073,7 @@ const tabs = computed(() => [
   { id: 'inbox', label: 'Pesan Masuk', count: contactMessages.value.length },
   { id: 'logs', label: 'Activity Logs', count: activityLogs.value.length },
   { id: 'users', label: 'Users & Akses', count: usersList.value.length },
+  { id: 'playground', label: 'Playground', count: playgroundUsers.value.length },
   { id: 'docs', label: 'Dokumentasi', count: docsList.value.length },
   { id: 'media', label: 'Media Drive', count: mediaList.value.length },
   { id: 'profile', label: 'Hero & Tentang', count: null },
@@ -1775,6 +2081,141 @@ const tabs = computed(() => [
   { id: 'portfolio', label: 'Proyek & Blog', count: null },
   { id: 'settings', label: 'Kontak, Menu & Footer', count: null },
 ]);
+
+const playgroundUsers = ref([]);
+const playgroundPosts = ref([]);
+const playgroundLoading = ref(false);
+const playgroundError = ref('');
+const playgroundFilterUserId = ref(null);
+const playgroundSearch = ref('');
+const expandedReactions = reactive({});
+const expandedComments = reactive({});
+
+const REACTION_EMOJI_MAP = {
+  like: '👍',
+  love: '❤️',
+  haha: '😂',
+  wow: '😮',
+  fire: '🔥',
+};
+const reactionEmoji = (type) => REACTION_EMOJI_MAP[type] || '👍';
+const formatReactionSummary = (bd = {}) =>
+  Object.entries(bd)
+    .filter(([, cnt]) => Number(cnt) > 0)
+    .map(([k, cnt]) => `${reactionEmoji(k)} ${cnt}`)
+    .join(' · ');
+
+const toggleExpandReactions = (postId) => {
+  expandedReactions[postId] = !expandedReactions[postId];
+};
+const toggleExpandComments = (postId) => {
+  expandedComments[postId] = !expandedComments[postId];
+};
+
+const fetchPlaygroundUsersAdmin = async () => {
+  const token = getToken();
+  if (!token) return;
+  const res = await fetch(`${API_BASE}/v1/playground/admin/users`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  playgroundUsers.value = data.users || [];
+};
+
+const fetchPlaygroundPostsAdmin = async () => {
+  const token = getToken();
+  if (!token) return;
+  const params = new URLSearchParams();
+  if (playgroundFilterUserId.value) params.set('user_id', String(playgroundFilterUserId.value));
+  if (playgroundSearch.value.trim()) params.set('q', playgroundSearch.value.trim());
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  const res = await fetch(`${API_BASE}/v1/playground/admin/posts${qs}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  playgroundPosts.value = data.items || [];
+};
+
+const fetchPlaygroundAdmin = async () => {
+  playgroundLoading.value = true;
+  playgroundError.value = '';
+  try {
+    await Promise.all([fetchPlaygroundUsersAdmin(), fetchPlaygroundPostsAdmin()]);
+  } catch (err) {
+    playgroundError.value = err.message || 'Gagal memuat data Playground.';
+  } finally {
+    playgroundLoading.value = false;
+  }
+};
+
+const filterPlaygroundByUser = (pu) => {
+  playgroundFilterUserId.value = pu.id;
+  fetchPlaygroundPostsAdmin();
+};
+
+const togglePlaygroundUserStatus = async (pu) => {
+  const token = getToken();
+  if (!token) return;
+  const nextStatus = pu.status === 'active' ? 'banned' : 'active';
+  const label = nextStatus === 'banned' ? 'blokir' : 'aktifkan kembali';
+  if (!window.confirm(`Yakin ingin ${label} akun ${pu.email}?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/playground/admin/users/${pu.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    pu.status = data.status || nextStatus;
+    toast.showToast(`Status ${pu.email} diubah menjadi ${pu.status}.`);
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal memperbarui status user.');
+  }
+};
+
+const deletePlaygroundPostAdmin = async (post) => {
+  const token = getToken();
+  if (!token) return;
+  if (!window.confirm(`Hapus permanen post #${post.id} oleh ${post.author?.name || post.author?.email}?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/playground/admin/posts/${post.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+    playgroundPosts.value = playgroundPosts.value.filter((p) => p.id !== post.id);
+    toast.showToast(`Post #${post.id} dihapus.`);
+    await Promise.all([fetchPlaygroundUsersAdmin(), fetchActivityLogs()]);
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal menghapus post.');
+  }
+};
+
+const deletePlaygroundCommentAdmin = async (post, cm) => {
+  const token = getToken();
+  if (!token) return;
+  if (!window.confirm(`Hapus komentar oleh ${cm.author_name}?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/playground/admin/comments/${cm.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+    post.comments = post.comments.filter((c) => c.id !== cm.id);
+    post.comments_count = post.comments.length;
+    toast.showToast('Komentar dihapus.');
+    await Promise.all([fetchPlaygroundUsersAdmin(), fetchActivityLogs()]);
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal menghapus komentar.');
+  }
+};
 
 const mediaList = ref([]);
 const mediaConfigured = ref(false);
@@ -2398,6 +2839,7 @@ const checkSession = async () => {
         fetchUsers(),
         fetchDocsAdmin(),
         fetchMedia(),
+        fetchPlaygroundAdmin(),
       ]);
     }
   } catch {
@@ -2437,6 +2879,7 @@ const handleLogin = async () => {
       fetchUsers(),
       fetchDocsAdmin(),
       fetchMedia(),
+      fetchPlaygroundAdmin(),
     ]);
   } catch (err) {
     loginError.value = err.message || 'Gagal login ke server.';
@@ -2593,9 +3036,32 @@ const addNavLink = () => {
     label: 'Menu Baru',
     href: '',
     to: '',
+    children: [],
   });
 };
 const removeNavLink = (index) => store.data.navLinks.splice(index, 1);
+const moveNavLink = (index, delta) => {
+  const target = index + delta;
+  if (target < 0 || target >= store.data.navLinks.length) return;
+  const [item] = store.data.navLinks.splice(index, 1);
+  store.data.navLinks.splice(target, 0, item);
+};
+const addNavChild = (navIndex) => {
+  const item = store.data.navLinks[navIndex];
+  if (!item) return;
+  if (!Array.isArray(item.children)) item.children = [];
+  item.children.push({
+    id: uniqueId('subnav'),
+    label: 'Sub-menu Baru',
+    href: '',
+    to: '',
+  });
+};
+const removeNavChild = (navIndex, childIndex) => {
+  const item = store.data.navLinks[navIndex];
+  if (!item || !Array.isArray(item.children)) return;
+  item.children.splice(childIndex, 1);
+};
 
 const addField = () => {
   store.data.contact.fields.push({
@@ -3342,5 +3808,84 @@ const resetSite = async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.adm-pg-user-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.adm-pg-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.adm-pg-avatar-xs {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.adm-pg-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent-cyan);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.adm-pg-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.adm-pg-drawer {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.adm-pg-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.adm-pg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+}
+
+.adm-pg-comment-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
 }
 </style>

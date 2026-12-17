@@ -23,11 +23,82 @@
         </RouterLink>
 
         <!-- Desktop Navigation Menu -->
-        <nav v-if="navItems.length > 0" class="desktop-nav" aria-label="Navigasi Utama">
+        <nav v-if="navItems.length > 0" ref="desktopNavRef" class="desktop-nav" aria-label="Navigasi Utama">
           <ul class="nav-list">
-            <li v-for="item in navItems" :key="item.id">
+            <li
+              v-for="item in navItems"
+              :key="item.id"
+              :class="{ 'nav-dropdown': item.children && item.children.length > 0 }"
+              @mouseenter="item.children?.length ? (openDropdownId = item.id) : null"
+              @mouseleave="item.children?.length && openDropdownId === item.id ? (openDropdownId = null) : null"
+            >
+              <template v-if="item.children && item.children.length > 0">
+                <button
+                  type="button"
+                  class="nav-link nav-dropdown-trigger"
+                  :class="{ active: isGroupActive(item) || openDropdownId === item.id }"
+                  :aria-expanded="openDropdownId === item.id ? 'true' : 'false'"
+                  aria-haspopup="true"
+                  @click="toggleDropdown(item.id)"
+                >
+                  <span>{{ item.label }}</span>
+                  <svg
+                    class="nav-chevron"
+                    :class="{ rotated: openDropdownId === item.id }"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+                <ul v-show="openDropdownId === item.id" class="nav-dropdown-menu">
+                  <li v-for="child in item.children" :key="child.id">
+                    <RouterLink
+                      v-if="child.to"
+                      :to="child.to"
+                      class="nav-dropdown-link"
+                      :class="{ active: isNavActive(child) }"
+                      @click="openDropdownId = null"
+                    >
+                      {{ child.label }}
+                    </RouterLink>
+                    <a
+                      v-else-if="child.href && child.href.startsWith('#')"
+                      :href="child.href"
+                      class="nav-dropdown-link"
+                      :class="{ active: isNavActive(child) }"
+                      @click.prevent="openDropdownId = null; navigateSection(child.href.slice(1))"
+                    >
+                      {{ child.label }}
+                    </a>
+                    <a
+                      v-else-if="isSameOriginPath(child.href)"
+                      :href="child.href"
+                      class="nav-dropdown-link"
+                      @click="openDropdownId = null"
+                    >
+                      {{ child.label }}
+                    </a>
+                    <a
+                      v-else
+                      :href="child.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="nav-dropdown-link"
+                      @click="openDropdownId = null"
+                    >
+                      {{ child.label }}
+                    </a>
+                  </li>
+                </ul>
+              </template>
               <RouterLink
-                v-if="item.to"
+                v-else-if="item.to"
                 :to="item.to"
                 class="nav-link"
                 :class="{ active: isNavActive(item) }"
@@ -40,6 +111,13 @@
                 class="nav-link"
                 :class="{ active: isNavActive(item) }"
                 @click.prevent="navigateSection(item.href.slice(1))"
+              >
+                {{ item.label }}
+              </a>
+              <a
+                v-else-if="isSameOriginPath(item.href)"
+                :href="item.href"
+                class="nav-link"
               >
                 {{ item.label }}
               </a>
@@ -148,8 +226,72 @@
         <div class="mobile-nav-inner">
           <ul v-if="navItems.length > 0" class="mobile-nav-list">
             <li v-for="item in navItems" :key="`mob-${item.id}`">
+              <template v-if="item.children && item.children.length > 0">
+                <button
+                  type="button"
+                  class="mobile-nav-link mobile-nav-group-btn"
+                  :class="{ active: isGroupActive(item) }"
+                  :aria-expanded="openMobileGroupId === item.id ? 'true' : 'false'"
+                  @click="toggleMobileGroup(item.id)"
+                >
+                  <span>{{ item.label }}</span>
+                  <svg
+                    class="nav-chevron"
+                    :class="{ rotated: openMobileGroupId === item.id }"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+                <ul v-show="openMobileGroupId === item.id" class="mobile-nav-sublist">
+                  <li v-for="child in item.children" :key="`mob-sub-${child.id}`">
+                    <RouterLink
+                      v-if="child.to"
+                      :to="child.to"
+                      class="mobile-nav-sublink"
+                      :class="{ active: isNavActive(child) }"
+                      @click="closeMobileMenu"
+                    >
+                      {{ child.label }}
+                    </RouterLink>
+                    <a
+                      v-else-if="child.href && child.href.startsWith('#')"
+                      :href="child.href"
+                      class="mobile-nav-sublink"
+                      :class="{ active: isNavActive(child) }"
+                      @click.prevent="navigateSection(child.href.slice(1), true)"
+                    >
+                      {{ child.label }}
+                    </a>
+                    <a
+                      v-else-if="isSameOriginPath(child.href)"
+                      :href="child.href"
+                      class="mobile-nav-sublink"
+                      @click="closeMobileMenu"
+                    >
+                      {{ child.label }}
+                    </a>
+                    <a
+                      v-else
+                      :href="child.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="mobile-nav-sublink"
+                      @click="closeMobileMenu"
+                    >
+                      {{ child.label }}
+                    </a>
+                  </li>
+                </ul>
+              </template>
               <RouterLink
-                v-if="item.to"
+                v-else-if="item.to"
                 :to="item.to"
                 class="mobile-nav-link"
                 :class="{ active: isNavActive(item) }"
@@ -163,6 +305,14 @@
                 class="mobile-nav-link"
                 :class="{ active: isNavActive(item) }"
                 @click.prevent="navigateSection(item.href.slice(1), true)"
+              >
+                {{ item.label }}
+              </a>
+              <a
+                v-else-if="isSameOriginPath(item.href)"
+                :href="item.href"
+                class="mobile-nav-link"
+                @click="closeMobileMenu"
               >
                 {{ item.label }}
               </a>
@@ -252,15 +402,43 @@ const hasMobileDrawerContent = computed(
   () => navItems.value.length > 0 || hasText(mobileEmail.value) || store.validSocials.length > 0
 );
 
+const desktopNavRef = ref(null);
 const isScrolled = ref(false);
 const scrollProgress = ref(0);
 const isMobileMenuOpen = ref(false);
+const openDropdownId = ref(null);
+const openMobileGroupId = ref(null);
 const activeSection = ref('hero');
+
+const isSameOriginPath = (href) => typeof href === 'string' && href.trim().startsWith('/');
 
 const isNavActive = (item) => {
   if (item.to) return route.path === item.to;
   const targetId = item.href?.startsWith('#') ? item.href.slice(1) : item.id;
   return route.path === '/' && activeSection.value === targetId;
+};
+
+const isGroupActive = (item) =>
+  Array.isArray(item?.children) && item.children.some((child) => isNavActive(child));
+
+const toggleDropdown = (id) => {
+  openDropdownId.value = openDropdownId.value === id ? null : id;
+};
+
+const toggleMobileGroup = (id) => {
+  openMobileGroupId.value = openMobileGroupId.value === id ? null : id;
+};
+
+const handleOutsideClick = (event) => {
+  if (openDropdownId.value && desktopNavRef.value && !desktopNavRef.value.contains(event.target)) {
+    openDropdownId.value = null;
+  }
+};
+
+const handleKeyDown = (event) => {
+  if (event.key === 'Escape') {
+    openDropdownId.value = null;
+  }
 };
 
 const navigateSection = async (sectionId, fromMobile = false) => {
@@ -311,9 +489,13 @@ onMounted(() => {
   store.loadRemoteConfig();
   handleScroll();
   window.addEventListener('scroll', handleScroll, { passive: true });
+  document.addEventListener('click', handleOutsideClick);
+  document.addEventListener('keydown', handleKeyDown);
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
+  document.removeEventListener('click', handleOutsideClick);
+  document.removeEventListener('keydown', handleKeyDown);
 });
 </script>
