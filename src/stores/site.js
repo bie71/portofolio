@@ -12,6 +12,7 @@ export const defaultSiteData = {
     headerCtaText: 'Mari Diskusi',
     headerCtaTarget: 'contact',
     logo: 'img/logo.png',
+    favicon: '',
   },
   navLinks: [
     { id: 'hero', label: 'Beranda', href: '#hero', to: '' },

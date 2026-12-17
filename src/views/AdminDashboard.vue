@@ -307,6 +307,7 @@
                   <option value="auth.">Auth (Login/Logout)</option>
                   <option value="contact.">Contact &amp; Anti-Spam</option>
                   <option value="secret.">Burn Secret</option>
+                  <option value="media.">Media Drive</option>
                 </select>
                 <button
                   type="button"
@@ -562,7 +563,17 @@
                 </div>
                 <div>
                   <label class="form-label">Gambar Hero</label>
-                  <input v-model="store.data.hero.heroImage" type="text" class="form-input" />
+                  <div class="adm-inline-row">
+                    <input v-model="store.data.hero.heroImage" type="text" class="form-input flex-1" />
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-accent adm-btn-xs"
+                      :disabled="quickUploading"
+                      @click="triggerQuickUpload((url) => { store.data.hero.heroImage = url; })"
+                    >
+                      {{ quickUploading ? '...' : 'Upload' }}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="form-label">Teks Scroll Hint</label>
@@ -989,7 +1000,17 @@
                     </div>
                     <div>
                       <label class="form-label">Gambar</label>
-                      <input v-model="item.image" type="text" class="form-input" />
+                      <div class="adm-inline-row">
+                        <input v-model="item.image" type="text" class="form-input flex-1" />
+                        <button
+                          type="button"
+                          class="adm-btn adm-btn-accent adm-btn-xs"
+                          :disabled="quickUploading"
+                          @click="triggerQuickUpload((url) => { item.image = url; })"
+                        >
+                          {{ quickUploading ? '...' : 'Upload' }}
+                        </button>
+                      </div>
                     </div>
                     <div>
                       <label class="form-label">Tags (pisahkan dengan koma)</label>
@@ -1076,7 +1097,17 @@
                     </div>
                     <div>
                       <label class="form-label">Gambar</label>
-                      <input v-model="post.image" type="text" class="form-input" />
+                      <div class="adm-inline-row">
+                        <input v-model="post.image" type="text" class="form-input flex-1" />
+                        <button
+                          type="button"
+                          class="adm-btn adm-btn-accent adm-btn-xs"
+                          :disabled="quickUploading"
+                          @click="triggerQuickUpload((url) => { post.image = url; })"
+                        >
+                          {{ quickUploading ? '...' : 'Upload' }}
+                        </button>
+                      </div>
                     </div>
                     <div class="adm-span-2">
                       <label class="form-label">Ringkasan</label>
@@ -1252,6 +1283,146 @@
             </section>
           </div>
 
+          <!-- TAB 8: Media Drive (Google Drive CRUD) -->
+          <div v-else-if="activeTab === 'media'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Media &amp; File Storage (Google Drive)</h2>
+                    <span class="adm-pill" :class="mediaConfigured ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ mediaConfigured ? 'Google Drive Tersambung' : 'Belum Dikonfigurasi' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">
+                    Upload file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks {{ mediaMaxUploadMb }} MB) ke Google Drive via <code>idebox-api</code>, lalu salin URL proxy untuk dipakai di situs.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  :disabled="mediaLoading"
+                  class="adm-btn adm-btn-accent adm-btn-xs"
+                  @click="fetchMedia"
+                >
+                  {{ mediaLoading ? 'Memuat...' : 'Muat Ulang' }}
+                </button>
+              </div>
+
+              <div v-if="!mediaConfigured && !mediaLoading" class="adm-subcard" style="margin-bottom:1rem;border-color:rgba(245,158,11,0.4)">
+                <p class="adm-item-title" style="margin-bottom:0.35rem">Konfigurasi Google Drive Belum Aktif di VPS</p>
+                <p class="adm-muted text-sm">
+                  Set environment variable <code>GDRIVE_CLIENT_ID</code>, <code>GDRIVE_CLIENT_SECRET</code>, <code>GDRIVE_REFRESH_TOKEN</code>, dan opsional <code>GDRIVE_FOLDER_ID</code> pada container <code>idebox-api</code>. Lihat panduan lengkapnya di halaman <RouterLink to="/docs#google-drive-media" class="adm-link">/docs</RouterLink>.
+                </p>
+              </div>
+
+              <div v-if="mediaError" class="adm-alert-error" style="margin-bottom:1rem">
+                {{ mediaError }}
+              </div>
+
+              <!-- Upload Form -->
+              <form class="adm-subcard" style="margin-bottom:1.25rem" @submit.prevent="uploadMediaFile">
+                <div class="adm-grid-3">
+                  <div class="adm-span-2">
+                    <label class="form-label">Pilih File (Apa Saja, Maks {{ mediaMaxUploadMb }} MB)</label>
+                    <input
+                      ref="mediaFileInputRef"
+                      type="file"
+                      class="form-input"
+                      @change="onMediaFileSelected"
+                    />
+                  </div>
+                  <div>
+                    <label class="form-label">Nama File Kustom (Opsional)</label>
+                    <input
+                      v-model="mediaUploadName"
+                      type="text"
+                      class="form-input"
+                      placeholder="Kosongkan untuk nama asli"
+                    />
+                  </div>
+                </div>
+                <div class="adm-section-head" style="margin-top:0.85rem;margin-bottom:0">
+                  <label class="adm-checkbox-label">
+                    <input v-model="mediaUploadPublic" type="checkbox" class="h-4 w-4" />
+                    <span>Set izin publik (Anyone with link can view)</span>
+                  </label>
+                  <button
+                    type="submit"
+                    :disabled="mediaUploading || !selectedMediaFile || !mediaConfigured"
+                    class="adm-btn adm-btn-primary adm-btn-xs"
+                  >
+                    {{ mediaUploading ? 'Mengunggah ke Drive...' : 'Upload ke Google Drive' }}
+                  </button>
+                </div>
+              </form>
+
+              <!-- Search Bar -->
+              <div class="adm-inline-row" style="margin-bottom:1rem">
+                <input
+                  v-model="mediaSearch"
+                  type="search"
+                  class="form-input flex-1"
+                  placeholder="Cari nama file di Google Drive..."
+                  @keyup.enter="fetchMedia"
+                />
+                <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" :disabled="mediaLoading" @click="fetchMedia">
+                  Cari
+                </button>
+              </div>
+
+              <div v-if="mediaLoading && !mediaList.length" class="adm-empty">
+                Memuat daftar file dari Google Drive...
+              </div>
+              <div v-else-if="!mediaList.length" class="adm-empty">
+                Belum ada file di folder Google Drive ini.
+              </div>
+              <div v-else class="adm-media-grid">
+                <article v-for="item in mediaList" :key="item.id" class="adm-subcard adm-media-card">
+                  <div class="adm-media-preview">
+                    <img
+                      v-if="item.is_image"
+                      :src="item.proxy_url"
+                      :alt="item.name"
+                      loading="lazy"
+                      class="adm-media-img"
+                    />
+                    <div v-else class="adm-media-file-icon">
+                      <span class="adm-mono">{{ fileExtBadge(item.name, item.mime_type) }}</span>
+                    </div>
+                  </div>
+                  <div class="adm-media-body">
+                    <h3 class="adm-item-title adm-truncate" :title="item.name">{{ item.name }}</h3>
+                    <div class="adm-meta-row">
+                      <span>{{ formatBytes(item.size) }}</span>
+                      <span>•</span>
+                      <span class="adm-mono">{{ item.mime_type }}</span>
+                    </div>
+                    <div class="adm-inline-actions" style="margin-top:0.75rem">
+                      <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="copyMediaUrl(item.proxy_url)">
+                        Salin URL
+                      </button>
+                      <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" @click="renameMediaItem(item)">
+                        Rename
+                      </button>
+                      <a
+                        v-if="item.web_view_link"
+                        :href="item.web_view_link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="adm-btn adm-btn-ghost adm-btn-xs"
+                      >
+                        Drive ↗
+                      </a>
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="deleteMediaItem(item)">
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+
           <!-- TAB 7: Kontak, Navigasi & Footer -->
           <div v-else-if="activeTab === 'settings'" class="adm-stack-lg">
             <section class="adm-card adm-section">
@@ -1405,6 +1576,20 @@
                   <label class="form-label">Target CTA Header (ID section)</label>
                   <input v-model="store.data.brand.headerCtaTarget" type="text" class="form-input" placeholder="contact" />
                 </div>
+                <div>
+                  <label class="form-label">Favicon URL (Opsional)</label>
+                  <div class="adm-inline-row">
+                    <input v-model="store.data.brand.favicon" type="text" class="form-input flex-1" placeholder="Kosongkan untuk favicon bawaan" />
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-accent adm-btn-xs"
+                      :disabled="quickUploading"
+                      @click="triggerQuickUpload((url) => { store.data.brand.favicon = url; })"
+                    >
+                      {{ quickUploading ? '...' : 'Upload' }}
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div class="adm-stack">
@@ -1482,6 +1667,14 @@
         </main>
       </div>
     </template>
+
+    <input
+      ref="quickUploadInputRef"
+      type="file"
+      class="hidden"
+      style="display:none"
+      @change="handleQuickUploadChange"
+    />
 
     <ToastNotification />
   </div>
@@ -1576,11 +1769,197 @@ const tabs = computed(() => [
   { id: 'logs', label: 'Activity Logs', count: activityLogs.value.length },
   { id: 'users', label: 'Users & Akses', count: usersList.value.length },
   { id: 'docs', label: 'Dokumentasi', count: docsList.value.length },
+  { id: 'media', label: 'Media Drive', count: mediaList.value.length },
   { id: 'profile', label: 'Hero & Tentang', count: null },
   { id: 'skills', label: 'Keahlian', count: store.data.skills.categories.length },
   { id: 'portfolio', label: 'Proyek & Blog', count: null },
   { id: 'settings', label: 'Kontak, Menu & Footer', count: null },
 ]);
+
+const mediaList = ref([]);
+const mediaConfigured = ref(false);
+const mediaMaxUploadMb = ref(25);
+const mediaLoading = ref(false);
+const mediaUploading = ref(false);
+const mediaError = ref('');
+const mediaSearch = ref('');
+const mediaUploadName = ref('');
+const mediaUploadPublic = ref(true);
+const selectedMediaFile = ref(null);
+const mediaFileInputRef = ref(null);
+
+const quickUploadInputRef = ref(null);
+const quickUploading = ref(false);
+let quickUploadCallback = null;
+
+const formatBytes = (bytes) => {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const fileExtBadge = (name, mime) => {
+  const ext = String(name || '').split('.').pop();
+  if (ext && ext.length <= 5 && ext !== name) return ext.toUpperCase();
+  return String(mime || 'FILE').split('/').pop().slice(0, 6).toUpperCase();
+};
+
+const fetchMedia = async () => {
+  const token = getToken();
+  if (!token) return;
+  mediaLoading.value = true;
+  mediaError.value = '';
+  try {
+    const qs = mediaSearch.value.trim()
+      ? `?q=${encodeURIComponent(mediaSearch.value.trim())}`
+      : '';
+    const res = await fetch(`${API_BASE}/v1/media${qs}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    mediaConfigured.value = Boolean(data.configured);
+    if (data.max_upload_mb) mediaMaxUploadMb.value = Number(data.max_upload_mb);
+    mediaList.value = Array.isArray(data.items) ? data.items : [];
+  } catch (err) {
+    mediaError.value = err.message || 'Gagal memuat file dari Google Drive.';
+  } finally {
+    mediaLoading.value = false;
+  }
+};
+
+const onMediaFileSelected = (e) => {
+  const file = e.target.files?.[0] || null;
+  selectedMediaFile.value = file;
+};
+
+const uploadFileToDrive = async (file, customName = '', isPublic = true) => {
+  const token = getToken();
+  if (!token) throw new Error('Sesi login tidak ditemukan.');
+  const maxBytes = mediaMaxUploadMb.value * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error(`Ukuran file melebihi batas maksimal ${mediaMaxUploadMb.value} MB.`);
+  }
+  const formData = new FormData();
+  formData.append('file', file);
+  if (customName.trim()) formData.append('name', customName.trim());
+  formData.append('public', isPublic ? 'true' : 'false');
+
+  const res = await fetch(`${API_BASE}/v1/media/upload`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Gagal upload (HTTP ${res.status})`);
+  return data;
+};
+
+const uploadMediaFile = async () => {
+  if (!selectedMediaFile.value || mediaUploading.value) return;
+  mediaUploading.value = true;
+  mediaError.value = '';
+  try {
+    const uploaded = await uploadFileToDrive(
+      selectedMediaFile.value,
+      mediaUploadName.value,
+      mediaUploadPublic.value
+    );
+    mediaList.value = [uploaded, ...mediaList.value];
+    selectedMediaFile.value = null;
+    mediaUploadName.value = '';
+    if (mediaFileInputRef.value) mediaFileInputRef.value.value = '';
+    toast.showToast(`"${uploaded.name}" berhasil diupload ke Google Drive!`);
+    await fetchActivityLogs();
+  } catch (err) {
+    mediaError.value = err.message || 'Gagal mengunggah file.';
+  } finally {
+    mediaUploading.value = false;
+  }
+};
+
+const copyMediaUrl = async (url) => {
+  try {
+    await navigator.clipboard.writeText(url);
+    toast.showToast('URL file disalin ke clipboard!');
+  } catch {
+    toast.showToast(url);
+  }
+};
+
+const renameMediaItem = async (item) => {
+  const token = getToken();
+  if (!token) return;
+  const newName = window.prompt('Masukkan nama file baru:', item.name);
+  if (!newName || !newName.trim() || newName.trim() === item.name) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/media/${encodeURIComponent(item.id)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: newName.trim() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    item.name = data.name || newName.trim();
+    toast.showToast(`Nama file diperbarui menjadi "${item.name}".`);
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal mengubah nama file.');
+  }
+};
+
+const deleteMediaItem = async (item) => {
+  const token = getToken();
+  if (!token) return;
+  if (!window.confirm(`Hapus permanen "${item.name}" dari Google Drive?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/media/${encodeURIComponent(item.id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok && res.status !== 204) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    mediaList.value = mediaList.value.filter((m) => m.id !== item.id);
+    toast.showToast(`"${item.name}" dihapus dari Google Drive.`);
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal menghapus file.');
+  }
+};
+
+const triggerQuickUpload = (onSuccess) => {
+  quickUploadCallback = onSuccess;
+  if (quickUploadInputRef.value) {
+    quickUploadInputRef.value.value = '';
+    quickUploadInputRef.value.click();
+  }
+};
+
+const handleQuickUploadChange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  quickUploading.value = true;
+  try {
+    const uploaded = await uploadFileToDrive(file, '', true);
+    if (typeof quickUploadCallback === 'function') {
+      quickUploadCallback(uploaded.proxy_url);
+    }
+    mediaList.value = [uploaded, ...mediaList.value];
+    toast.showToast(`"${uploaded.name}" diupload! Jangan lupa klik "Simpan Perubahan".`);
+    await fetchActivityLogs();
+  } catch (err) {
+    toast.showToast(err.message || 'Gagal upload ke Google Drive.');
+  } finally {
+    quickUploading.value = false;
+    quickUploadCallback = null;
+  }
+};
 
 const logBadgeClass = (eventType) => {
   if (eventType.includes('failed') || eventType.includes('honeypot') || eventType.includes('rate_limited')) {
@@ -2018,6 +2397,7 @@ const checkSession = async () => {
         fetchActivityLogs(),
         fetchUsers(),
         fetchDocsAdmin(),
+        fetchMedia(),
       ]);
     }
   } catch {
@@ -2056,6 +2436,7 @@ const handleLogin = async () => {
       fetchActivityLogs(),
       fetchUsers(),
       fetchDocsAdmin(),
+      fetchMedia(),
     ]);
   } catch (err) {
     loginError.value = err.message || 'Gagal login ke server.';
@@ -2911,5 +3292,55 @@ const resetSite = async () => {
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--border-subtle);
   text-align: left;
+}
+
+/* Media Drive Grid */
+.adm-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.adm-media-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.adm-media-preview {
+  height: 150px;
+  background: var(--bg-input);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.adm-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-media-file-icon {
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.adm-media-body {
+  padding: 14px;
+}
+
+.adm-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

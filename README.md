@@ -60,6 +60,11 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
 8. **Default 404 Page Not Found (`/:pathMatch(.*)*`):**
    - Menampilkan halaman 404 yang serasi (dark/light mode) saat pengunjung membuka URL yang tidak tersedia, lengkap dengan info path yang diminta serta tombol kembali ke Beranda, Dev Tools, dan Tech News (kompatibel dengan GitHub Pages `404.html` & SPA fallback VPS).
 
+9. **Dashboard Management CMS (`/_manage-data`) + Auto-Hide Section & Google Drive Media CRUD:**
+   - **Full Section CMS:** Seluruh konten halaman (Hero, Tentang Saya & kartu Bento, Keahlian Teknis, Portofolio & filter kategori, Blog, Kontak, Menu Navigasi, Brand/Favicon, dan Footer) dapat diedit langsung dari Dashboard dan tersimpan ke PostgreSQL (`idebox-api`).
+   - **Auto-Hide Saat Kosong:** Jika seluruh isi suatu section dihapus/dikosongkan, tampilan section maupun menu navigasinya di Header & Footer otomatis ikut disembunyikan.
+   - **Google Drive Media Storage & CRUD:** Tab **Media Drive** untuk mengunggah file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks 25 MB) ke Google Drive melalui `idebox-api`, lengkap dengan preview, pencarian, *rename*, salin URL proxy (`https://api.idebox.my.id/v1/media/{id}`), hapus, serta tombol **Upload** cepat pada field Gambar Hero, Proyek, Blog, dan Favicon dinamis (tanpa mengganggu file aset existing).
+
 ---
 
 ## 🛠️ Tech Stack & Ekosistem Teknologi
