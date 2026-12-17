@@ -27,7 +27,7 @@
                 {{ item.label }}
               </a>
               <a
-                v-else-if="item.href && item.href.startsWith('/')"
+                v-else-if="item.href && (item.href.startsWith('/') || item.href.startsWith('https://playground.idebox.my.id'))"
                 :href="item.href"
               >
                 {{ item.label }}

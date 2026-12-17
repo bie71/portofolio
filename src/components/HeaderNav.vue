@@ -410,7 +410,9 @@ const openDropdownId = ref(null);
 const openMobileGroupId = ref(null);
 const activeSection = ref('hero');
 
-const isSameOriginPath = (href) => typeof href === 'string' && href.trim().startsWith('/');
+const isSameOriginPath = (href) =>
+  typeof href === 'string' &&
+  (href.trim().startsWith('/') || href.trim().startsWith('https://playground.idebox.my.id'));
 
 const isNavActive = (item) => {
   if (item.to) return route.path === item.to;

@@ -11,7 +11,7 @@ export const NAV_ITEMS = [
       { id: 'tools', label: 'Tools', to: '/tools' },
       { id: 'news', label: 'News', to: '/news' },
       { id: 'docs', label: 'Docs', to: '/docs' },
-      { id: 'playground', label: 'Playground', href: '/playground' },
+      { id: 'playground', label: 'Playground', href: 'https://playground.idebox.my.id' },
     ],
   },
   { id: 'contact', label: 'Kontak', href: '#contact' },

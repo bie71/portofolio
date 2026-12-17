@@ -29,7 +29,7 @@ export const defaultSiteData = {
         { id: 'tools', label: 'Tools', href: '', to: '/tools' },
         { id: 'news', label: 'News', href: '', to: '/news' },
         { id: 'docs', label: 'Docs', href: '', to: '/docs' },
-        { id: 'playground', label: 'Playground', href: '/playground', to: '' },
+        { id: 'playground', label: 'Playground', href: 'https://playground.idebox.my.id', to: '' },
       ],
     },
     { id: 'contact', label: 'Kontak', href: '#contact', to: '', children: [] },
