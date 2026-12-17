@@ -5,6 +5,7 @@ Website portofolio profesional dan modern karya **Habibi (Bie77)** yang dirancan
 Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Composition API) + Vite**, dengan sistem token desain kustom dan integrasi **Tailwind CSS**. Dideploy secara otomatis ke **GitHub Pages** menggunakan GitHub Actions Workflow.
 
 🌐 **Live Demo:** [https://www.idebox.my.id/](https://www.idebox.my.id/)  
+💬 **Idebox Playground (Bun + Vue 3):** [https://playground.idebox.my.id/](https://playground.idebox.my.id/) ([repo](https://github.com/bie71/playground))  
 🔌 **Live Utility API (Rust VPS):** [https://api.idebox.my.id/](https://api.idebox.my.id/) ([repo](https://github.com/bie71/idebox-api))  
 📊 **Self-Hosted Status & Analytics:** [Uptime Kuma](https://status.idebox.my.id/) • [Umami](https://analytics.idebox.my.id/)
 
@@ -57,11 +58,20 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
    - Mengambil data secara live dari **`https://api.idebox.my.id/v1/news`** (Rust Axum + cache 15 menit) dengan fallback otomatis ke file statis `public/data/news.json`.
    - Dilengkapi pencarian real-time, filter kategori (`Cybersecurity`, `AI & Innovation`, `Tech & Industry`, `Developer`), filter sumber, dan tombol muat ulang.
 
-8. **Default 404 Page Not Found (`/:pathMatch(.*)*`):**
+8. **Dokumentasi Terintegrasi (`/docs`) & Grouping Menu Navigasi Dropdown:**
+   - **Halaman `/docs`:** Menyajikan dokumentasi arsitektur, tech stack, panduan tools, infrastruktur VPS, dan panduan fitur dalam format Markdown dengan Daftar Isi (TOC) yang dimuat langsung dari `idebox-api` (`GET /v1/docs`).
+   - **Menu Grouping Dropdown (`HeaderNav.vue` & `FooterSection.vue`):** Item navigasi mendukung sub-menu (`children`) agar halaman integrasi `idebox-api` (**Tools**, **News**, **Docs**, **Playground**) tertata rapi dalam dropdown **Idebox** di desktop maupun accordion di mobile drawer, tanpa memenuhi navbar.
+
+9. **Idebox Playground ([`playground.idebox.my.id`](https://playground.idebox.my.id/)):**
+   - Aplikasi sosial media terpisah berbasis **Bun + Vue 3** yang mewarisi sistem desain & sinkronisasi menu dari portofolio (`GET /v1/site/config`).
+   - Pengunjung publik dapat membaca feed (*read-only*), sedangkan akun **Google Sign-In** dapat membuat post teks, *styled text* (kartu warna ala Facebook), upload gambar ke Google Drive, memberi 5 jenis reaction, serta membuat, mengedit, dan menghapus komentar.
+
+10. **Default 404 Page Not Found (`/:pathMatch(.*)*`):**
    - Menampilkan halaman 404 yang serasi (dark/light mode) saat pengunjung membuka URL yang tidak tersedia, lengkap dengan info path yang diminta serta tombol kembali ke Beranda, Dev Tools, dan Tech News (kompatibel dengan GitHub Pages `404.html` & SPA fallback VPS).
 
-9. **Dashboard Management CMS (`/_manage-data`) + Auto-Hide Section & Google Drive Media CRUD:**
-   - **Full Section CMS:** Seluruh konten halaman (Hero, Tentang Saya & kartu Bento, Keahlian Teknis, Portofolio & filter kategori, Blog, Kontak, Menu Navigasi, Brand/Favicon, dan Footer) dapat diedit langsung dari Dashboard dan tersimpan ke PostgreSQL (`idebox-api`).
+11. **Dashboard Management CMS (`/_manage-data`) + Monitoring Playground & Google Drive Media CRUD:**
+   - **Full Section CMS & Menu Dropdown Editor:** Seluruh konten halaman (Hero, Tentang Saya & kartu Bento, Keahlian Teknis, Portofolio & filter kategori, Blog, Kontak, Menu Navigasi termasuk **sub-menu dropdown & urutan**, Brand/Favicon, dan Footer) dapat diedit langsung dari Dashboard dan tersimpan ke PostgreSQL (`idebox-api`).
+   - **Tab Monitoring Playground:** Melihat daftar user Google yang terdaftar (foto profil, nama, email, status), filter & lihat seluruh postingan user, melihat jumlah & **siapa saja yang memberi like/reaction**, melihat daftar komentar, memblokir/mengaktifkan akun user, serta menghapus post/komentar bermasalah.
    - **Auto-Hide Saat Kosong:** Jika seluruh isi suatu section dihapus/dikosongkan, tampilan section maupun menu navigasinya di Header & Footer otomatis ikut disembunyikan.
    - **Google Drive Media Storage & CRUD:** Tab **Media Drive** untuk mengunggah file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks 25 MB) ke Google Drive melalui `idebox-api`, lengkap dengan preview, pencarian, *rename*, salin URL proxy (`https://api.idebox.my.id/v1/media/{id}`), hapus, serta tombol **Upload** cepat pada field Gambar Hero, Proyek, Blog, dan Favicon dinamis (tanpa mengganggu file aset existing).
 
@@ -119,9 +129,9 @@ portofolio/
 │   │   ├── FooterSection.vue       # Site footer, location badge, back to top button
 │   │   └── ToastNotification.vue   # Reactive toast notifications
 │   ├── router/
-│   │   └── index.js            # Vue Router (/, /tools, /news, /_manage-data, /secret/:id, 404 fallback)
+│   │   └── index.js            # Vue Router (/, /tools, /news, /docs, /_manage-data, /secret/:id, 404 fallback)
 │   ├── stores/
-│   │   ├── site.js             # Store data proyek, keahlian, dan konten situs
+│   │   ├── site.js             # Store data proyek, keahlian, navigasi dropdown & konten situs
 │   │   ├── theme.js            # Store tema (light/dark) & localStorage sync
 │   │   └── toast.js            # Store feedback notifikasi toast
 │   ├── utils/
@@ -131,9 +141,10 @@ portofolio/
 │   │   ├── PublicLayout.vue    # Halaman utama portofolio (/)
 │   │   ├── ToolsPage.vue       # Dev Tools Workspace (/tools — 90 tools: 86 lokal + 4 Live API)
 │   │   ├── NewsPage.vue        # Tech News Radar (/news — live via api.idebox.my.id/v1/news)
+│   │   ├── DocsPage.vue        # Halaman Dokumentasi Markdown (/docs — live via api.idebox.my.id/v1/docs)
 │   │   ├── SecretViewPage.vue  # Halaman penerima Burn-After-Reading Secret (/secret/:id)
 │   │   ├── NotFoundPage.vue    # Default halaman 404 untuk path yang tidak tersedia
-│   │   └── AdminDashboard.vue  # Dashboard manajemen (/_manage-data — login PostgreSQL, inbox pesan & activity logs)
+│   │   └── AdminDashboard.vue  # Dashboard manajemen (/_manage-data — CMS, menu dropdown, Playground monitor, Media Drive, Docs)
 │   ├── App.vue                 # Root Vue component
 │   └── main.js                 # Entrypoint aplikasi Vue & Pinia
 ├── index.html                  # HTML template dengan Google Fonts, Open Graph, & Umami Analytics
