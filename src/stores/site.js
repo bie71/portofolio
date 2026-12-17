@@ -1,21 +1,28 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { resolveAssetUrl } from '../utils/assets';
+
+export const hasText = (val) => typeof val === 'string' && val.trim().length > 0;
 
 export const defaultSiteData = {
   brand: {
     name: 'Bie77',
     sub: 'dev',
     status: 'Open for Work',
+    headerCtaText: 'Mari Diskusi',
+    headerCtaTarget: 'contact',
     logo: 'img/logo.png',
   },
   navLinks: [
-    { label: 'Beranda', href: '#hero', target: 'home' },
-    { label: 'Tentang', href: '#about', target: 'about' },
-    { label: 'Keahlian', href: '#skills', target: 'skills' },
-    { label: 'Proyek', href: '#portfolio', target: 'portfolio' },
-    { label: 'Blog', href: '#blog', target: 'blog' },
-    { label: 'Kontak', href: '#contact', target: 'contact' },
+    { id: 'hero', label: 'Beranda', href: '#hero', to: '' },
+    { id: 'about', label: 'Tentang', href: '#about', to: '' },
+    { id: 'skills', label: 'Keahlian', href: '#skills', to: '' },
+    { id: 'portfolio', label: 'Proyek', href: '#portfolio', to: '' },
+    { id: 'blog', label: 'Blog', href: '#blog', to: '' },
+    { id: 'tools', label: 'Tools', href: '', to: '/tools' },
+    { id: 'news', label: 'News', href: '', to: '/news' },
+    { id: 'docs', label: 'Docs', href: '', to: '/docs' },
+    { id: 'contact', label: 'Kontak', href: '#contact', to: '' },
   ],
   socials: [
     { id: 'github', label: 'GitHub', url: 'https://github.com/bie71', icon: 'github' },
@@ -26,6 +33,7 @@ export const defaultSiteData = {
     badge: '⚡ Software Engineer • Backend & Mobile',
     greeting: 'Halo Semua 👋, Saya',
     name: 'Habibi',
+    rolePrefix: 'Fokus Rekayasa:',
     roles: ['Software Engineer', 'Backend Engineer', 'Mobile Developer'],
     typingRoles: [
       'Golang • Fiber & Gorm',
@@ -41,9 +49,19 @@ export const defaultSiteData = {
       href: 'mailto:bie77.habibi@gmail.com?subject=Tawaran%20Kolaborasi',
       icon: 'img/icon/gmail.svg',
     },
+    secondaryCta: {
+      text: 'Lihat Proyek Pilihan',
+      href: '#portfolio',
+    },
+    githubCta: {
+      text: 'GitHub',
+      href: 'https://github.com/bie71',
+    },
     heroImage: 'img/boy.png',
     backgroundShapeColor: '#0ea5e9',
     avatar: 'img/boy.png',
+    scrollHint: 'Gulir ke bawah',
+    codeChips: ['<CleanArchitecture />', 'sync.Mutex', 'WAL: PRAGMA', 'HTTP 200 OK'],
     stats: [
       { number: '10+', label: 'Proyek Produksi' },
       { number: '4+', label: 'Tech Stack Utama' },
@@ -86,6 +104,7 @@ export const defaultSiteData = {
       'Saya adalah Software Engineer yang berdedikasi membangun aplikasi web dan mobile berskala produksi. Dengan spesialisasi di Golang, Node.js, Java, dan React Native, saya merancang arsitektur aplikasi bersih (Clean Architecture), sistem sinkronisasi asinkron, pelacakan lokasi real-time, serta basis data offline-first yang andal untuk menyelesaikan masalah bisnis nyata.',
       'Saya percaya bahwa kode yang baik adalah kode yang mudah dipelihara, diuji secara komprehensif, dan hemat alokasi memori. Dari penanganan status transaksi perbankan hingga kompresi berkas native Rust berkecepatan milidetik, setiap baris kode dirancang untuk keandalan jangka panjang.',
     ],
+    collaborationIcon: '🤝',
     friendTitle: 'Mari Berkolaborasi',
     friendDescription:
       'Apakah Anda memiliki ide produk baru, membutuhkan pengembang untuk memperkuat tim inti, atau sekadar ingin berdiskusi teknis seputar arsitektur sistem? Saya terbuka untuk diskusi.',
@@ -378,7 +397,12 @@ export const defaultSiteData = {
     title: 'Mari Berdiskusi atau Berkolaborasi',
     subtitle:
       'Kirimkan pesan langsung melalui formulir di bawah ini atau hubungi saluran kontak resmi saya.',
+    infoTitle: 'Saluran Langsung',
+    infoDesc:
+      'Saya selalu antusias menyambut peluang baru, diskusi arsitektur perangkat lunak, maupun kesempatan berkontribusi pada produk skala tinggi.',
+    formTitle: 'Kirim Pesan',
     description: 'Silakan isi formulir di bawah ini dengan detail kebutuhan Anda.',
+    submitText: 'Kirim Pesan Sekarang',
     email: 'bie77.habibi@gmail.com',
     location: 'Serang - Banten',
     availability: 'Tersedia untuk Kontrak & Full-time',
@@ -403,10 +427,12 @@ export const defaultSiteData = {
     mapUrl: '',
     tagline: 'Rekayasa perangkat lunak modern dengan standar performa, keamanan, dan arsitektur bersih.',
     copyright: '© 2026 Habibi (Bie77 Habibi). Dikembangkan dengan performa tinggi & tanpa bloat.',
+    backToTopLabel: 'Ke Atas',
   },
 };
 
 const SITE_CONFIG_API = 'https://api.idebox.my.id/v1/site/config';
+const SECTION_IDS = new Set(['hero', 'about', 'skills', 'portfolio', 'blog', 'contact']);
 
 function cloneDefaultData() {
   return JSON.parse(JSON.stringify(defaultSiteData));
@@ -436,12 +462,207 @@ function deepMerge(target, source) {
   return output;
 }
 
+function normalizeLoadedData(merged, rawSource = {}) {
+  if (Array.isArray(merged.navLinks)) {
+    const isLegacyNav =
+      !rawSource.navLinksManaged &&
+      merged.navLinks.some((item) => item && 'target' in item && !('to' in item));
+
+    if (isLegacyNav) {
+      merged.navLinks = JSON.parse(JSON.stringify(defaultSiteData.navLinks));
+    } else {
+      merged.navLinks = merged.navLinks.map((item, idx) => {
+        const href = item?.href || '';
+        const to = item?.to || '';
+        const derivedId =
+          item?.id ||
+          (href.startsWith('#') ? href.slice(1) : to ? to.replace(/^\//, '') : `nav-${idx}`);
+        return {
+          id: derivedId,
+          label: item?.label ?? '',
+          href,
+          to,
+        };
+      });
+    }
+  }
+  return merged;
+}
+
 export const useSiteStore = defineStore('site', () => {
   const data = ref(cloneDefaultData());
   const remoteLoaded = ref(false);
   const lastUpdatedAt = ref(null);
 
   const resolveImage = (path) => resolveAssetUrl(path);
+
+  const validSocials = computed(() =>
+    (data.value.socials || []).filter((s) => hasText(s?.label) && hasText(s?.url))
+  );
+
+  const sectionVisibility = computed(() => {
+    const d = data.value || {};
+    const hero = d.hero || {};
+    const about = d.about || {};
+    const skills = d.skills || {};
+    const portfolio = d.portfolio || {};
+    const blog = d.blog || {};
+    const contact = d.contact || {};
+
+    const hasHero =
+      hasText(hero.badge) ||
+      hasText(hero.greeting) ||
+      hasText(hero.name) ||
+      hasText(hero.description) ||
+      (hero.typingRoles || []).some(hasText) ||
+      (hero.stats || []).some((s) => hasText(s?.number) || hasText(s?.label)) ||
+      hasText(hero.cta?.text) ||
+      hasText(hero.heroImage) ||
+      (hero.floatingBadges || []).some((b) => hasText(b?.title) || hasText(b?.sub));
+
+    const hasAbout =
+      hasText(about.tag) ||
+      hasText(about.heading) ||
+      hasText(about.subtitle) ||
+      hasText(about.narrativeHeading) ||
+      (about.narrativeParagraphs || []).some(hasText) ||
+      hasText(about.collaborationTitle) ||
+      hasText(about.collaborationDesc) ||
+      (about.bentoFeatures || []).some((f) => hasText(f?.title) || hasText(f?.desc));
+
+    const hasSkills = (skills.categories || []).some(
+      (cat) =>
+        hasText(cat?.title) ||
+        (cat?.skills || []).some((sk) => hasText(sk?.name) || hasText(sk?.badge))
+    );
+
+    const hasPortfolio = (portfolio.items || []).some(
+      (p) => hasText(p?.title) || hasText(p?.description) || hasText(p?.image)
+    );
+
+    const hasBlog = (blog.items || []).some(
+      (b) => hasText(b?.title) || hasText(b?.description) || hasText(b?.link)
+    );
+
+    const hasContact =
+      hasText(contact.email) ||
+      hasText(contact.location) ||
+      hasText(contact.availability) ||
+      hasText(contact.infoTitle) ||
+      hasText(contact.infoDesc) ||
+      (contact.fields || []).length > 0;
+
+    return {
+      hero: hasHero,
+      about: hasAbout,
+      skills: hasSkills,
+      portfolio: hasPortfolio,
+      blog: hasBlog,
+      contact: hasContact,
+    };
+  });
+
+  const visibleNavItems = computed(() => {
+    const links = data.value.navLinks || [];
+    const vis = sectionVisibility.value;
+    return links.filter((item) => {
+      if (!hasText(item?.label)) return false;
+      if (hasText(item?.to)) return true;
+      const href = (item?.href || '').trim();
+      const targetId = href.startsWith('#') ? href.slice(1) : item?.id || '';
+      if (SECTION_IDS.has(targetId)) {
+        return Boolean(vis[targetId]);
+      }
+      return hasText(href);
+    });
+  });
+
+  const hasFooterContent = computed(() => {
+    const f = data.value.footer || {};
+    return (
+      hasText(f.brand) ||
+      hasText(f.tagline) ||
+      hasText(f.copyright) ||
+      hasText(f.location) ||
+      hasText(f.backToTopLabel) ||
+      visibleNavItems.value.length > 0
+    );
+  });
+
+  const clearSection = (sectionKey) => {
+    const d = data.value;
+    if (sectionKey === 'hero') {
+      d.hero.badge = '';
+      d.hero.greeting = '';
+      d.hero.name = '';
+      d.hero.rolePrefix = '';
+      d.hero.roles = [];
+      d.hero.typingRoles = [];
+      d.hero.subtitle = '';
+      d.hero.description = '';
+      d.hero.cta = { text: '', href: '', icon: '' };
+      d.hero.secondaryCta = { text: '', href: '' };
+      d.hero.githubCta = { text: '', href: '' };
+      d.hero.heroImage = '';
+      d.hero.avatar = '';
+      d.hero.scrollHint = '';
+      d.hero.codeChips = [];
+      d.hero.stats = [];
+      d.hero.floatingBadges = [];
+    } else if (sectionKey === 'about') {
+      d.about.tag = '';
+      d.about.title = '';
+      d.about.heading = '';
+      d.about.subtitle = '';
+      d.about.description = '';
+      d.about.narrativeHeading = '';
+      d.about.narrativeParagraphs = [];
+      d.about.collaborationIcon = '';
+      d.about.collaborationTitle = '';
+      d.about.collaborationDesc = '';
+      d.about.friendTitle = '';
+      d.about.friendDescription = '';
+      d.about.bentoFeatures = [];
+    } else if (sectionKey === 'skills') {
+      d.skills.tag = '';
+      d.skills.title = '';
+      d.skills.subtitle = '';
+      d.skills.categories = [];
+    } else if (sectionKey === 'portfolio') {
+      d.portfolio.tag = '';
+      d.portfolio.title = '';
+      d.portfolio.subtitle = '';
+      d.portfolio.categories = [];
+      d.portfolio.items = [];
+    } else if (sectionKey === 'blog') {
+      d.blog.tag = '';
+      d.blog.title = '';
+      d.blog.subtitle = '';
+      d.blog.categories = [];
+      d.blog.items = [];
+    } else if (sectionKey === 'contact') {
+      d.contact.tag = '';
+      d.contact.title = '';
+      d.contact.subtitle = '';
+      d.contact.infoTitle = '';
+      d.contact.infoDesc = '';
+      d.contact.formTitle = '';
+      d.contact.description = '';
+      d.contact.submitText = '';
+      d.contact.email = '';
+      d.contact.location = '';
+      d.contact.availability = '';
+      d.contact.fields = [];
+    } else if (sectionKey === 'footer') {
+      d.footer.brand = '';
+      d.footer.email = '';
+      d.footer.location = '';
+      d.footer.mapUrl = '';
+      d.footer.tagline = '';
+      d.footer.copyright = '';
+      d.footer.backToTopLabel = '';
+    }
+  };
 
   const loadRemoteConfig = async (force = false) => {
     if (remoteLoaded.value && !force) return;
@@ -450,7 +671,7 @@ export const useSiteStore = defineStore('site', () => {
       if (!res.ok) return;
       const payload = await res.json();
       if (payload?.configured && payload?.data) {
-        data.value = deepMerge(cloneDefaultData(), payload.data);
+        data.value = normalizeLoadedData(deepMerge(cloneDefaultData(), payload.data), payload.data);
         lastUpdatedAt.value = payload.updated_at || null;
       }
       remoteLoaded.value = true;
@@ -460,13 +681,17 @@ export const useSiteStore = defineStore('site', () => {
   };
 
   const saveRemoteConfig = async (token) => {
+    const payloadToSave = {
+      ...data.value,
+      navLinksManaged: true,
+    };
     const res = await fetch(SITE_CONFIG_API, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(data.value),
+      body: JSON.stringify(payloadToSave),
     });
     const payload = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -499,7 +724,12 @@ export const useSiteStore = defineStore('site', () => {
     data,
     remoteLoaded,
     lastUpdatedAt,
+    validSocials,
+    sectionVisibility,
+    visibleNavItems,
+    hasFooterContent,
     resolveImage,
+    clearSection,
     loadRemoteConfig,
     saveRemoteConfig,
     resetRemoteConfig,

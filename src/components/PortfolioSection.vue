@@ -1,18 +1,21 @@
 <template>
-  <section id="portfolio" class="section portfolio-section">
+  <section v-if="store.sectionVisibility.portfolio" id="portfolio" class="section portfolio-section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag">{{ store.data.portfolio.tag }}</span>
-        <h2 class="section-title">{{ store.data.portfolio.title }}</h2>
-        <p class="section-subtitle">
+      <div
+        v-if="hasText(store.data.portfolio.tag) || hasText(store.data.portfolio.title) || hasText(store.data.portfolio.subtitle)"
+        class="section-header"
+      >
+        <span v-if="hasText(store.data.portfolio.tag)" class="section-tag">{{ store.data.portfolio.tag }}</span>
+        <h2 v-if="hasText(store.data.portfolio.title)" class="section-title">{{ store.data.portfolio.title }}</h2>
+        <p v-if="hasText(store.data.portfolio.subtitle)" class="section-subtitle">
           {{ store.data.portfolio.subtitle }}
         </p>
       </div>
 
       <!-- Category Filter Tabs -->
-      <div class="filter-wrapper">
+      <div v-if="validCategories.length > 1" class="filter-wrapper">
         <button
-          v-for="cat in store.data.portfolio.categories"
+          v-for="cat in validCategories"
           :key="cat.id"
           type="button"
           class="filter-btn"
@@ -34,14 +37,16 @@
           @mouseleave="onCardLeave"
         >
           <!-- Media Preview -->
-          <div class="card-media">
+          <div v-if="hasText(project.image)" class="card-media">
             <img
               :src="resolveAssetUrl(project.image)"
               :alt="project.title"
               class="card-img"
               loading="lazy"
             />
-            <span class="category-chip">{{ project.categoryLabel || project.category }}</span>
+            <span v-if="hasText(project.categoryLabel || project.category)" class="category-chip">
+              {{ project.categoryLabel || project.category }}
+            </span>
             <div class="card-overlay" aria-hidden="true"></div>
           </div>
 
@@ -49,15 +54,15 @@
           <div class="card-body">
             <div class="card-meta">
               <h3 class="card-title">{{ project.title }}</h3>
-              <p class="card-desc">{{ project.description }}</p>
+              <p v-if="hasText(project.description)" class="card-desc">{{ project.description }}</p>
             </div>
 
             <!-- Tags -->
-            <div class="card-tags">
-              <span v-for="tag in project.tags.slice(0, 4)" :key="tag" class="tag">
+            <div v-if="(project.tags || []).length > 0" class="card-tags">
+              <span v-for="tag in (project.tags || []).slice(0, 4)" :key="tag" class="tag">
                 {{ tag }}
               </span>
-              <span v-if="project.tags.length > 4" class="tag tag-more">
+              <span v-if="(project.tags || []).length > 4" class="tag tag-more">
                 +{{ project.tags.length - 4 }}
               </span>
             </div>
@@ -75,6 +80,7 @@
                 </svg>
               </button>
               <a
+                v-if="hasText(project.link) && project.link !== '#'"
                 :href="project.link"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -105,7 +111,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { useSiteStore } from '../stores/site';
+import { hasText, useSiteStore } from '../stores/site';
 import { resolveAssetUrl } from '../utils/assets';
 import ProjectModal from './ProjectModal.vue';
 
@@ -114,13 +120,21 @@ const activeFilter = ref('all');
 const isModalOpen = ref(false);
 const selectedProject = ref(null);
 
+const validCategories = computed(() =>
+  (store.data.portfolio.categories || []).filter((c) => hasText(c?.id) && hasText(c?.label))
+);
+
 const setFilter = (catId) => {
   activeFilter.value = catId;
 };
 
 const filteredProjects = computed(() => {
-  const items = store.data.portfolio.items;
-  if (activeFilter.value === 'all') return items;
+  const items = (store.data.portfolio.items || []).filter(
+    (p) => hasText(p?.title) || hasText(p?.description) || hasText(p?.image)
+  );
+  if (activeFilter.value === 'all' || !validCategories.value.some((c) => c.id === activeFilter.value)) {
+    return items;
+  }
   return items.filter((p) => p.category === activeFilter.value);
 });
 

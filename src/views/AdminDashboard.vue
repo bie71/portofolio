@@ -502,12 +502,28 @@
             <section class="adm-card adm-section">
               <div class="adm-section-head">
                 <div>
-                  <h2 class="adm-section-title">Hero Section</h2>
-                  <p class="adm-section-sub">Teks sapaan, deskripsi utama, CTA, dan daftar role.</p>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Hero Section</h2>
+                    <span class="adm-pill" :class="store.sectionVisibility.hero ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.sectionVisibility.hero ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Teks sapaan, fokus rekayasa (typewriter), CTA, statistik, dan kartu visual. Kosongkan semua isi untuk menyembunyikan section &amp; menu Beranda.</p>
                 </div>
+                <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('hero', 'Hero')">
+                  Kosongkan Section
+                </button>
               </div>
 
               <div class="adm-grid-2">
+                <div>
+                  <label class="form-label">Badge Atas</label>
+                  <input v-model="store.data.hero.badge" type="text" class="form-input" placeholder="⚡ Software Engineer • Backend & Mobile" />
+                </div>
+                <div>
+                  <label class="form-label">Prefix Fokus Rekayasa</label>
+                  <input v-model="store.data.hero.rolePrefix" type="text" class="form-input" placeholder="Fokus Rekayasa:" />
+                </div>
                 <div>
                   <label class="form-label">Sapaan</label>
                   <input v-model="store.data.hero.greeting" type="text" class="form-input" />
@@ -521,36 +537,114 @@
                   <textarea v-model="store.data.hero.description" rows="3" class="form-input"></textarea>
                 </div>
                 <div>
-                  <label class="form-label">Link CTA</label>
-                  <input v-model="store.data.hero.cta.href" type="url" class="form-input" />
+                  <label class="form-label">Teks CTA Utama</label>
+                  <input v-model="store.data.hero.cta.text" type="text" class="form-input" />
                 </div>
                 <div>
-                  <label class="form-label">Teks CTA</label>
-                  <input v-model="store.data.hero.cta.text" type="text" class="form-input" />
+                  <label class="form-label">Link CTA Utama</label>
+                  <input v-model="store.data.hero.cta.href" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Teks CTA Sekunder</label>
+                  <input v-model="store.data.hero.secondaryCta.text" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Link CTA Sekunder</label>
+                  <input v-model="store.data.hero.secondaryCta.href" type="text" class="form-input" placeholder="#portfolio" />
+                </div>
+                <div>
+                  <label class="form-label">Teks Tombol GitHub</label>
+                  <input v-model="store.data.hero.githubCta.text" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Link Tombol GitHub</label>
+                  <input v-model="store.data.hero.githubCta.href" type="url" class="form-input" />
                 </div>
                 <div>
                   <label class="form-label">Gambar Hero</label>
                   <input v-model="store.data.hero.heroImage" type="text" class="form-input" />
                 </div>
                 <div>
-                  <label class="form-label">Warna Blob</label>
-                  <input v-model="store.data.hero.backgroundShapeColor" type="color" class="form-input h-11" />
+                  <label class="form-label">Teks Scroll Hint</label>
+                  <input v-model="store.data.hero.scrollHint" type="text" class="form-input" placeholder="Gulir ke bawah" />
                 </div>
               </div>
 
               <div class="adm-subsection">
                 <div class="adm-section-head" style="margin-bottom:0.75rem">
-                  <h3 class="adm-item-title">Daftar Role</h3>
-                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addRole">
-                    + Tambah Role
+                  <h3 class="adm-item-title">Teks Fokus Rekayasa (Animasi Ketik)</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addTypingRole">
+                    + Tambah Teks
                   </button>
                 </div>
                 <div class="adm-stack">
-                  <div v-for="(role, index) in store.data.hero.roles" :key="`role-${index}`" class="adm-inline-row">
-                    <input v-model="store.data.hero.roles[index]" type="text" class="form-input flex-1" />
-                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeRole(index)">
+                  <div v-for="(role, index) in store.data.hero.typingRoles" :key="`trole-${index}`" class="adm-inline-row">
+                    <input v-model="store.data.hero.typingRoles[index]" type="text" class="form-input flex-1" placeholder="cth. Golang • Fiber & Gorm" />
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeTypingRole(index)">
                       Hapus
                     </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Statistik / Metrics (10+, 4+, 100%)</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addHeroStat">
+                    + Tambah Statistik
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(stat, index) in store.data.hero.stats" :key="`stat-${index}`" class="adm-inline-row">
+                    <input v-model="stat.number" type="text" class="form-input" style="max-width:140px" placeholder="10+" />
+                    <input v-model="stat.label" type="text" class="form-input flex-1" placeholder="Proyek Produksi" />
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeHeroStat(index)">
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Floating Badges Visual</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addFloatingBadge">
+                    + Tambah Badge
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(badge, index) in store.data.hero.floatingBadges" :key="badge.id || index" class="adm-subcard">
+                    <div class="adm-grid-2">
+                      <div>
+                        <label class="form-label">Judul</label>
+                        <input v-model="badge.title" type="text" class="form-input" />
+                      </div>
+                      <div>
+                        <label class="form-label">Sub Judul</label>
+                        <input v-model="badge.sub" type="text" class="form-input" />
+                      </div>
+                      <div>
+                        <label class="form-label">Posisi</label>
+                        <select v-model="badge.type" class="form-input">
+                          <option value="top-left">Kiri Atas (top-left)</option>
+                          <option value="bottom-right">Kanan Bawah (bottom-right)</option>
+                          <option value="bottom-left">Kiri Bawah (bottom-left)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="form-label">Ikon</label>
+                        <select v-model="badge.icon" class="form-input">
+                          <option value="server">Server</option>
+                          <option value="mobile">Mobile</option>
+                          <option value="box">Cube / Arch</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="mt-3 flex justify-end">
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeFloatingBadge(index)">
+                        Hapus Badge
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -559,30 +653,124 @@
             <section class="adm-card adm-section">
               <div class="adm-section-head">
                 <div>
-                  <h2 class="adm-section-title">Tentang Saya</h2>
-                  <p class="adm-section-sub">Narasi profil dan ajakan kolaborasi.</p>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Tentang Saya</h2>
+                    <span class="adm-pill" :class="store.sectionVisibility.about ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.sectionVisibility.about ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Narasi filosofi rekayasa, banner kolaborasi, dan 4 kartu fitur Bento. Kosongkan semua untuk menyembunyikan section &amp; menu Tentang.</p>
                 </div>
+                <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('about', 'Tentang Saya')">
+                  Kosongkan Section
+                </button>
               </div>
               <div class="adm-grid-2">
                 <div>
-                  <label class="form-label">Judul</label>
-                  <input v-model="store.data.about.title" type="text" class="form-input" />
+                  <label class="form-label">Tag Section</label>
+                  <input v-model="store.data.about.tag" type="text" class="form-input" />
                 </div>
                 <div>
-                  <label class="form-label">Sub Judul</label>
+                  <label class="form-label">Judul Utama</label>
                   <input v-model="store.data.about.heading" type="text" class="form-input" />
                 </div>
                 <div class="adm-span-2">
-                  <label class="form-label">Deskripsi</label>
-                  <textarea v-model="store.data.about.description" rows="4" class="form-input"></textarea>
-                </div>
-                <div>
-                  <label class="form-label">Judul Ajakan</label>
-                  <input v-model="store.data.about.friendTitle" type="text" class="form-input" />
+                  <label class="form-label">Sub Judul Section</label>
+                  <textarea v-model="store.data.about.subtitle" rows="2" class="form-input"></textarea>
                 </div>
                 <div class="adm-span-2">
-                  <label class="form-label">Deskripsi Ajakan</label>
-                  <textarea v-model="store.data.about.friendDescription" rows="3" class="form-input"></textarea>
+                  <label class="form-label">Judul Narasi</label>
+                  <input v-model="store.data.about.narrativeHeading" type="text" class="form-input" />
+                </div>
+              </div>
+
+              <div class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Paragraf Narasi</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addAboutParagraph">
+                    + Tambah Paragraf
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(para, index) in store.data.about.narrativeParagraphs" :key="`para-${index}`" class="adm-subcard">
+                    <textarea v-model="store.data.about.narrativeParagraphs[index]" rows="3" class="form-input"></textarea>
+                    <div class="mt-2 flex justify-end">
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeAboutParagraph(index)">
+                        Hapus Paragraf
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-subsection">
+                <h3 class="adm-item-title" style="margin-bottom:0.75rem">Banner Kolaborasi</h3>
+                <div class="adm-grid-3">
+                  <div>
+                    <label class="form-label">Ikon / Emoji</label>
+                    <input v-model="store.data.about.collaborationIcon" type="text" class="form-input" placeholder="🤝" />
+                  </div>
+                  <div class="adm-span-2">
+                    <label class="form-label">Judul Kolaborasi</label>
+                    <input v-model="store.data.about.collaborationTitle" type="text" class="form-input" />
+                  </div>
+                  <div class="adm-span-3">
+                    <label class="form-label">Deskripsi Kolaborasi</label>
+                    <textarea v-model="store.data.about.collaborationDesc" rows="2" class="form-input"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-subsection">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Kartu Fitur Bento</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addBentoFeature">
+                    + Tambah Kartu
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(feat, index) in store.data.about.bentoFeatures" :key="feat.id || index" class="adm-subcard">
+                    <div class="adm-grid-3">
+                      <div class="adm-span-2">
+                        <label class="form-label">Judul Kartu</label>
+                        <input v-model="feat.title" type="text" class="form-input" />
+                      </div>
+                      <div>
+                        <label class="form-label">Ikon</label>
+                        <select v-model="feat.icon" class="form-input">
+                          <option value="server">Server / Backend</option>
+                          <option value="smartphone">Mobile</option>
+                          <option value="database">Database</option>
+                          <option value="check">Check / Testing</option>
+                          <option value="code">Code</option>
+                          <option value="globe">Globe / Web</option>
+                        </select>
+                      </div>
+                      <div class="adm-span-3">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea v-model="feat.desc" rows="2" class="form-input"></textarea>
+                      </div>
+                      <div class="adm-span-2">
+                        <label class="form-label">Tags (pisahkan dengan koma)</label>
+                        <input
+                          :value="(feat.tags || []).join(', ')"
+                          type="text"
+                          class="form-input"
+                          placeholder="Go Fiber, Spring Boot 3, Clean Arch"
+                          @input="updateBentoTags(feat, $event.target.value)"
+                        />
+                      </div>
+                      <div>
+                        <label class="form-label">Warna Ikon</label>
+                        <input v-model="feat.color" type="color" class="form-input h-11" />
+                      </div>
+                    </div>
+                    <div class="mt-3 flex justify-end">
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeBentoFeature(index)">
+                        Hapus Kartu
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -591,14 +779,14 @@
               <div class="adm-section-head">
                 <div>
                   <h2 class="adm-section-title">Sosial Media</h2>
-                  <p class="adm-section-sub">Tautan profil yang tampil di header, kontak, dan footer.</p>
+                  <p class="adm-section-sub">Tautan profil yang tampil di header mobile dan bagian kontak.</p>
                 </div>
                 <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addSocial">
                   + Tambah Sosial
                 </button>
               </div>
               <div class="adm-stack">
-                <div v-for="(social, index) in store.data.socials" :key="social.id" class="adm-subcard">
+                <div v-for="(social, index) in store.data.socials" :key="social.id || index" class="adm-subcard">
                   <div class="adm-grid-3">
                     <div>
                       <label class="form-label">Label</label>
@@ -625,19 +813,154 @@
             </section>
           </div>
 
-          <!-- TAB 4: Proyek, Clients & Blog -->
+          <!-- TAB 5: Keahlian Teknis -->
+          <div v-else-if="activeTab === 'skills'" class="adm-stack-lg">
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Keahlian Teknis</h2>
+                    <span class="adm-pill" :class="store.sectionVisibility.skills ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.sectionVisibility.skills ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Kelola kategori keahlian dan daftar teknologi. Jika semua kategori dihapus, section &amp; menu Keahlian ikut hilang.</p>
+                </div>
+                <div class="adm-inline-actions">
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addSkillCategory">
+                    + Tambah Kategori
+                  </button>
+                  <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('skills', 'Keahlian Teknis')">
+                    Kosongkan Section
+                  </button>
+                </div>
+              </div>
+
+              <div class="adm-grid-2" style="margin-bottom:1.25rem">
+                <div>
+                  <label class="form-label">Tag Section</label>
+                  <input v-model="store.data.skills.tag" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Judul Section</label>
+                  <input v-model="store.data.skills.title" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Sub Judul Section</label>
+                  <textarea v-model="store.data.skills.subtitle" rows="2" class="form-input"></textarea>
+                </div>
+              </div>
+
+              <div v-if="!store.data.skills.categories.length" class="adm-empty">
+                Belum ada kategori keahlian. Section Keahlian &amp; menu navigasinya akan disembunyikan.
+              </div>
+
+              <div v-else class="adm-stack">
+                <div v-for="(cat, cIdx) in store.data.skills.categories" :key="cat.id || cIdx" class="adm-subcard">
+                  <div class="adm-grid-3" style="margin-bottom:0.85rem">
+                    <div class="adm-span-2">
+                      <label class="form-label">Nama Kategori</label>
+                      <input v-model="cat.title" type="text" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">Ikon Kategori</label>
+                      <select v-model="cat.icon" class="form-input">
+                        <option value="code">Code</option>
+                        <option value="mobile">Mobile</option>
+                        <option value="database">Database</option>
+                        <option value="globe">Globe / Web</option>
+                        <option value="server">Server</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="adm-section-head" style="margin-bottom:0.5rem">
+                    <span class="form-label" style="margin-bottom:0">Daftar Teknologi / Skill</span>
+                    <div class="adm-inline-actions">
+                      <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addSkillItem(cat)">
+                        + Tambah Skill
+                      </button>
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeSkillCategory(cIdx)">
+                        Hapus Kategori
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="adm-stack">
+                    <div v-for="(sk, sIdx) in cat.skills" :key="`${cIdx}-sk-${sIdx}`" class="adm-inline-row">
+                      <input v-model="sk.name" type="text" class="form-input flex-1" placeholder="Nama (cth. Golang)" />
+                      <input v-model="sk.badge" type="text" class="form-input flex-1" placeholder="Badge (cth. Fiber • Gorm)" />
+                      <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeSkillItem(cat, sIdx)">
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 6: Proyek, Clients & Blog -->
           <div v-else-if="activeTab === 'portfolio'" class="adm-stack-lg">
             <section class="adm-card adm-section">
               <div class="adm-section-head">
                 <div>
-                  <h2 class="adm-section-title">Portfolio Proyek</h2>
-                  <p class="adm-section-sub">Atur proyek yang tampil di halaman utama.</p>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Portofolio Pilihan</h2>
+                    <span class="adm-pill" :class="store.sectionVisibility.portfolio ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.sectionVisibility.portfolio ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Atur judul, tab filter kategori, dan daftar proyek. Jika semua proyek dihapus, section &amp; menu Proyek ikut hilang.</p>
                 </div>
-                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addPortfolio">
-                  + Tambah Project
-                </button>
+                <div class="adm-inline-actions">
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addPortfolio">
+                    + Tambah Project
+                  </button>
+                  <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('portfolio', 'Portofolio')">
+                    Kosongkan Section
+                  </button>
+                </div>
               </div>
-              <div class="adm-stack">
+
+              <div class="adm-grid-2" style="margin-bottom:1.25rem">
+                <div>
+                  <label class="form-label">Tag Section</label>
+                  <input v-model="store.data.portfolio.tag" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Judul Section</label>
+                  <input v-model="store.data.portfolio.title" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Sub Judul Section</label>
+                  <textarea v-model="store.data.portfolio.subtitle" rows="2" class="form-input"></textarea>
+                </div>
+              </div>
+
+              <div class="adm-subsection" style="margin-top:0;margin-bottom:1.25rem">
+                <div class="adm-section-head" style="margin-bottom:0.75rem">
+                  <h3 class="adm-item-title">Tab Filter Kategori Proyek</h3>
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addPortfolioCategory">
+                    + Tambah Filter
+                  </button>
+                </div>
+                <div class="adm-stack">
+                  <div v-for="(cat, idx) in store.data.portfolio.categories" :key="`pcat-${idx}`" class="adm-inline-row">
+                    <input v-model="cat.id" type="text" class="form-input" style="max-width:160px" placeholder="ID (cth. rust)" />
+                    <input v-model="cat.label" type="text" class="form-input flex-1" placeholder="Label (cth. Rust & Infra)" />
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removePortfolioCategory(idx)">
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="!store.data.portfolio.items.length" class="adm-empty">
+                Belum ada proyek. Section Portofolio &amp; menu Proyek akan disembunyikan.
+              </div>
+
+              <div v-else class="adm-stack">
                 <div v-for="(item, index) in store.data.portfolio.items" :key="item.id || index" class="adm-subcard">
                   <div class="adm-grid-2">
                     <div>
@@ -653,17 +976,30 @@
                       <textarea v-model="item.description" rows="3" class="form-input"></textarea>
                     </div>
                     <div>
-                      <label class="form-label">Kategori</label>
+                      <label class="form-label">Kategori Filter</label>
                       <select v-model="item.category" class="form-input">
-                        <option value="java">Java</option>
-                        <option value="go">Golang</option>
-                        <option value="mobile">Mobile (React Native)</option>
-                        <option value="web">Web &amp; API</option>
+                        <option v-for="cat in portfolioCategoryOptions" :key="cat.id" :value="cat.id">
+                          {{ cat.label }} ({{ cat.id }})
+                        </option>
                       </select>
+                    </div>
+                    <div>
+                      <label class="form-label">Label Chip Kategori</label>
+                      <input v-model="item.categoryLabel" type="text" class="form-input" placeholder="cth. Golang • Clean Arch" />
                     </div>
                     <div>
                       <label class="form-label">Gambar</label>
                       <input v-model="item.image" type="text" class="form-input" />
+                    </div>
+                    <div>
+                      <label class="form-label">Tags (pisahkan dengan koma)</label>
+                      <input
+                        :value="(item.tags || []).join(', ')"
+                        type="text"
+                        class="form-input"
+                        placeholder="Rust, Axum, PostgreSQL"
+                        @input="updateItemTags(item, $event.target.value)"
+                      />
                     </div>
                   </div>
                   <div class="mt-3 flex justify-end">
@@ -675,52 +1011,47 @@
               </div>
             </section>
 
-            <section v-if="store.data.clients?.items" class="adm-card adm-section">
-              <div class="adm-section-head">
-                <div>
-                  <h2 class="adm-section-title">Clients</h2>
-                  <p class="adm-section-sub">Daftar logo dan tautan client.</p>
-                </div>
-                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addClient">
-                  + Tambah Client
-                </button>
-              </div>
-              <div class="adm-stack">
-                <div v-for="(client, index) in store.data.clients.items" :key="client.id || index" class="adm-subcard">
-                  <div class="adm-grid-3">
-                    <div>
-                      <label class="form-label">Nama</label>
-                      <input v-model="client.name" type="text" class="form-input" />
-                    </div>
-                    <div>
-                      <label class="form-label">URL</label>
-                      <input v-model="client.url" type="url" class="form-input" />
-                    </div>
-                    <div>
-                      <label class="form-label">Logo</label>
-                      <input v-model="client.logo" type="text" class="form-input" />
-                    </div>
-                  </div>
-                  <div class="mt-3 flex justify-end">
-                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeClient(index)">
-                      Hapus Client
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
             <section class="adm-card adm-section">
               <div class="adm-section-head">
                 <div>
-                  <h2 class="adm-section-title">Blog &amp; Artikel</h2>
-                  <p class="adm-section-sub">Daftar tulisan pilihan dan kategori blog.</p>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Blog &amp; Wawasan</h2>
+                    <span class="adm-pill" :class="store.sectionVisibility.blog ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.sectionVisibility.blog ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Daftar tulisan pilihan dan rekomendasi bacaan. Jika semua tulisan dihapus, section &amp; menu Blog ikut hilang.</p>
                 </div>
-                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addBlog">
-                  + Tambah Tulisan
-                </button>
+                <div class="adm-inline-actions">
+                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addBlog">
+                    + Tambah Tulisan
+                  </button>
+                  <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('blog', 'Blog & Wawasan')">
+                    Kosongkan Section
+                  </button>
+                </div>
               </div>
-              <div class="adm-stack">
+
+              <div class="adm-grid-2" style="margin-bottom:1.25rem">
+                <div>
+                  <label class="form-label">Tag Section</label>
+                  <input v-model="store.data.blog.tag" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Judul Section</label>
+                  <input v-model="store.data.blog.title" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Sub Judul Section</label>
+                  <textarea v-model="store.data.blog.subtitle" rows="2" class="form-input"></textarea>
+                </div>
+              </div>
+
+              <div v-if="!store.data.blog.items.length" class="adm-empty">
+                Belum ada tulisan blog. Section Blog &amp; menu Blog akan disembunyikan.
+              </div>
+
+              <div v-else class="adm-stack">
                 <div v-for="(post, index) in store.data.blog.items" :key="post.id || index" class="adm-subcard">
                   <div class="adm-grid-2">
                     <div>
@@ -731,35 +1062,30 @@
                       <label class="form-label">URL</label>
                       <input v-model="post.link" type="url" class="form-input" />
                     </div>
+                    <div>
+                      <label class="form-label">Kategori</label>
+                      <input v-model="post.category" type="text" class="form-input" placeholder="Programming" />
+                    </div>
+                    <div>
+                      <label class="form-label">Waktu Baca</label>
+                      <input v-model="post.readTime" type="text" class="form-input" placeholder="5 menit baca" />
+                    </div>
+                    <div>
+                      <label class="form-label">Label</label>
+                      <input v-model="post.label" type="text" class="form-input" placeholder="Rekomendasi Terpilih" />
+                    </div>
+                    <div>
+                      <label class="form-label">Gambar</label>
+                      <input v-model="post.image" type="text" class="form-input" />
+                    </div>
                     <div class="adm-span-2">
                       <label class="form-label">Ringkasan</label>
                       <textarea v-model="post.description" rows="3" class="form-input"></textarea>
-                    </div>
-                    <div class="adm-span-2">
-                      <label class="form-label">Gambar</label>
-                      <input v-model="post.image" type="text" class="form-input" />
                     </div>
                   </div>
                   <div class="mt-3 flex justify-end">
                     <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeBlog(index)">
                       Hapus Tulisan
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div v-if="store.data.blog.categories" class="adm-subsection">
-                <div class="adm-section-head" style="margin-bottom:0.75rem">
-                  <h3 class="adm-item-title">Kategori Blog</h3>
-                  <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addCategory">
-                    + Tambah Kategori
-                  </button>
-                </div>
-                <div class="adm-stack">
-                  <div v-for="(category, index) in store.data.blog.categories" :key="`category-${index}`" class="adm-inline-row">
-                    <input v-model="store.data.blog.categories[index]" type="text" class="form-input flex-1" />
-                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeCategory(index)">
-                      Hapus
                     </button>
                   </div>
                 </div>
@@ -926,31 +1252,71 @@
             </section>
           </div>
 
-          <!-- TAB 5: Kontak & Footer -->
+          <!-- TAB 7: Kontak, Navigasi & Footer -->
           <div v-else-if="activeTab === 'settings'" class="adm-stack-lg">
             <section class="adm-card adm-section">
               <div class="adm-section-head">
                 <div>
-                  <h2 class="adm-section-title">Pengaturan Kontak</h2>
-                  <p class="adm-section-sub">Teks section kontak, backup Google Script URL, dan field formulir.</p>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Kontak &amp; Kolaborasi</h2>
+                    <span class="adm-pill" :class="store.sectionVisibility.contact ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.sectionVisibility.contact ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Teks section kontak, saluran langsung, dan field formulir. Kosongkan semua untuk menyembunyikan section &amp; menu Kontak.</p>
                 </div>
+                <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('contact', 'Kontak & Kolaborasi')">
+                  Kosongkan Section
+                </button>
               </div>
               <div class="adm-grid-2">
+                <div>
+                  <label class="form-label">Tag Section</label>
+                  <input v-model="store.data.contact.tag" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Judul Section</label>
+                  <input v-model="store.data.contact.title" type="text" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Sub Judul Section</label>
+                  <textarea v-model="store.data.contact.subtitle" rows="2" class="form-input"></textarea>
+                </div>
+                <div>
+                  <label class="form-label">Judul Kartu Info</label>
+                  <input v-model="store.data.contact.infoTitle" type="text" class="form-input" placeholder="Saluran Langsung" />
+                </div>
+                <div>
+                  <label class="form-label">Email Resmi</label>
+                  <input v-model="store.data.contact.email" type="email" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Deskripsi Kartu Info</label>
+                  <textarea v-model="store.data.contact.infoDesc" rows="2" class="form-input"></textarea>
+                </div>
+                <div>
+                  <label class="form-label">Lokasi Domisili</label>
+                  <input v-model="store.data.contact.location" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Status Ketersediaan</label>
+                  <input v-model="store.data.contact.availability" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Judul Form</label>
+                  <input v-model="store.data.contact.formTitle" type="text" class="form-input" placeholder="Kirim Pesan" />
+                </div>
+                <div>
+                  <label class="form-label">Teks Tombol Kirim</label>
+                  <input v-model="store.data.contact.submitText" type="text" class="form-input" placeholder="Kirim Pesan Sekarang" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Sub Judul Form</label>
+                  <textarea v-model="store.data.contact.description" rows="2" class="form-input"></textarea>
+                </div>
                 <div class="adm-span-2">
                   <label class="form-label">Google Script URL (Async Backup)</label>
                   <input v-model="store.data.contact.scriptUrl" type="url" class="form-input" />
-                </div>
-                <div>
-                  <label class="form-label">Judul</label>
-                  <input v-model="store.data.contact.title" type="text" class="form-input" />
-                </div>
-                <div>
-                  <label class="form-label">Sub Judul</label>
-                  <input v-model="store.data.contact.subtitle" type="text" class="form-input" />
-                </div>
-                <div class="adm-span-2">
-                  <label class="form-label">Deskripsi</label>
-                  <textarea v-model="store.data.contact.description" rows="3" class="form-input"></textarea>
                 </div>
               </div>
 
@@ -1009,25 +1375,105 @@
             <section class="adm-card adm-section">
               <div class="adm-section-head">
                 <div>
-                  <h2 class="adm-section-title">Footer &amp; Brand</h2>
-                  <p class="adm-section-sub">Identitas brand, email, dan lokasi domisili di bagian bawah situs.</p>
+                  <h2 class="adm-section-title">Header, Brand &amp; Menu Navigasi</h2>
+                  <p class="adm-section-sub">
+                    Atur logo brand, badge status, dan daftar menu di Header &amp; Footer. Menu yang mengarah ke section (<code>#hero</code>, <code>#about</code>, <code>#skills</code>, <code>#portfolio</code>, <code>#blog</code>, <code>#contact</code>) otomatis hilang jika isi section-nya kosong.
+                  </p>
                 </div>
+                <button type="button" class="adm-btn adm-btn-accent adm-btn-xs" @click="addNavLink">
+                  + Tambah Menu
+                </button>
+              </div>
+              <div class="adm-grid-3" style="margin-bottom:1.25rem">
+                <div>
+                  <label class="form-label">Nama Brand</label>
+                  <input v-model="store.data.brand.name" type="text" class="form-input" placeholder="Bie77" />
+                </div>
+                <div>
+                  <label class="form-label">Sub Brand (setelah titik)</label>
+                  <input v-model="store.data.brand.sub" type="text" class="form-input" placeholder="dev" />
+                </div>
+                <div>
+                  <label class="form-label">Status Badge Header</label>
+                  <input v-model="store.data.brand.status" type="text" class="form-input" placeholder="Open for Work" />
+                </div>
+                <div>
+                  <label class="form-label">Teks Tombol CTA Header</label>
+                  <input v-model="store.data.brand.headerCtaText" type="text" class="form-input" placeholder="Mari Diskusi" />
+                </div>
+                <div>
+                  <label class="form-label">Target CTA Header (ID section)</label>
+                  <input v-model="store.data.brand.headerCtaTarget" type="text" class="form-input" placeholder="contact" />
+                </div>
+              </div>
+
+              <div class="adm-stack">
+                <div v-for="(nav, idx) in store.data.navLinks" :key="nav.id || idx" class="adm-subcard">
+                  <div class="adm-grid-3">
+                    <div>
+                      <label class="form-label">Label Menu</label>
+                      <input v-model="nav.label" type="text" class="form-input" placeholder="cth. Beranda" />
+                    </div>
+                    <div>
+                      <label class="form-label">Anchor / URL (href)</label>
+                      <input v-model="nav.href" type="text" class="form-input" placeholder="#hero / #about / https://..." />
+                    </div>
+                    <div>
+                      <label class="form-label">Route Internal (to)</label>
+                      <input v-model="nav.to" type="text" class="form-input" placeholder="/tools / /news / /docs" />
+                    </div>
+                  </div>
+                  <div class="mt-3 flex justify-end">
+                    <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="removeNavLink(idx)">
+                      Hapus Menu
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="adm-card adm-section">
+              <div class="adm-section-head">
+                <div>
+                  <div class="adm-msg-title-row">
+                    <h2 class="adm-section-title">Footer</h2>
+                    <span class="adm-pill" :class="store.hasFooterContent ? 'adm-pill-emerald' : 'adm-pill-amber'">
+                      {{ store.hasFooterContent ? 'Tampil' : 'Tersembunyi (Kosong)' }}
+                    </span>
+                  </div>
+                  <p class="adm-section-sub">Brand footer, tagline, hak cipta, lokasi, dan tombol kembali ke atas.</p>
+                </div>
+                <button type="button" class="adm-btn adm-btn-danger-outline adm-btn-xs" @click="confirmClearSection('footer', 'Footer')">
+                  Kosongkan Footer
+                </button>
               </div>
               <div class="adm-grid-3">
                 <div>
-                  <label class="form-label">Nama Brand</label>
-                  <input v-model="store.data.brand.name" type="text" class="form-input" />
-                </div>
-                <div>
-                  <label class="form-label">Email</label>
-                  <input v-model="store.data.footer.email" type="email" class="form-input" />
+                  <label class="form-label">Brand Footer</label>
+                  <input v-model="store.data.footer.brand" type="text" class="form-input" placeholder="Bie77.dev" />
                 </div>
                 <div>
                   <label class="form-label">Lokasi</label>
-                  <input v-model="store.data.footer.location" type="text" class="form-input" />
+                  <input v-model="store.data.footer.location" type="text" class="form-input" placeholder="Serang - Banten" />
+                </div>
+                <div>
+                  <label class="form-label">Teks Tombol Ke Atas</label>
+                  <input v-model="store.data.footer.backToTopLabel" type="text" class="form-input" placeholder="Ke Atas" />
                 </div>
                 <div class="adm-span-3">
-                  <label class="form-label">Link Map</label>
+                  <label class="form-label">Tagline Footer</label>
+                  <textarea v-model="store.data.footer.tagline" rows="2" class="form-input"></textarea>
+                </div>
+                <div class="adm-span-3">
+                  <label class="form-label">Teks Copyright</label>
+                  <input v-model="store.data.footer.copyright" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Email Fallback</label>
+                  <input v-model="store.data.footer.email" type="email" class="form-input" />
+                </div>
+                <div class="adm-span-2">
+                  <label class="form-label">Link Map (Opsional)</label>
                   <input v-model="store.data.footer.mapUrl" type="text" class="form-input" />
                 </div>
               </div>
@@ -1130,9 +1576,10 @@ const tabs = computed(() => [
   { id: 'logs', label: 'Activity Logs', count: activityLogs.value.length },
   { id: 'users', label: 'Users & Akses', count: usersList.value.length },
   { id: 'docs', label: 'Dokumentasi', count: docsList.value.length },
-  { id: 'profile', label: 'Hero & Profil', count: null },
+  { id: 'profile', label: 'Hero & Tentang', count: null },
+  { id: 'skills', label: 'Keahlian', count: store.data.skills.categories.length },
   { id: 'portfolio', label: 'Proyek & Blog', count: null },
-  { id: 'settings', label: 'Kontak & Footer', count: null },
+  { id: 'settings', label: 'Kontak, Menu & Footer', count: null },
 ]);
 
 const logBadgeClass = (eventType) => {
@@ -1642,44 +2089,132 @@ const iconOptions = ['github', 'instagram', 'facebook', 'discord', 'linkedin', '
 
 const uniqueId = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 
-const addRole = () => store.data.hero.roles.push('');
-const removeRole = (index) => store.data.hero.roles.splice(index, 1);
+const confirmClearSection = (sectionKey, label) => {
+  if (!window.confirm(`Kosongkan seluruh isi section "${label}"? Section dan menunya akan hilang di situs publik setelah Anda klik "Simpan Perubahan".`)) {
+    return;
+  }
+  store.clearSection(sectionKey);
+  toast.showToast(`Section "${label}" dikosongkan. Klik "Simpan Perubahan" untuk menerapkan ke situs.`);
+};
+
+const addTypingRole = () => store.data.hero.typingRoles.push('');
+const removeTypingRole = (index) => store.data.hero.typingRoles.splice(index, 1);
+
+const addHeroStat = () => store.data.hero.stats.push({ number: '', label: '' });
+const removeHeroStat = (index) => store.data.hero.stats.splice(index, 1);
+
+const addFloatingBadge = () => {
+  store.data.hero.floatingBadges.push({
+    id: uniqueId('badge'),
+    title: 'Badge Baru',
+    sub: '',
+    type: 'top-left',
+    icon: 'server',
+  });
+};
+const removeFloatingBadge = (index) => store.data.hero.floatingBadges.splice(index, 1);
+
+const addAboutParagraph = () => store.data.about.narrativeParagraphs.push('');
+const removeAboutParagraph = (index) => store.data.about.narrativeParagraphs.splice(index, 1);
+
+const addBentoFeature = () => {
+  store.data.about.bentoFeatures.push({
+    id: uniqueId('feature'),
+    title: 'Fitur Baru',
+    desc: '',
+    tags: [],
+    icon: 'server',
+    color: '#38bdf8',
+  });
+};
+const removeBentoFeature = (index) => store.data.about.bentoFeatures.splice(index, 1);
+const updateBentoTags = (feat, raw) => {
+  feat.tags = String(raw || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+};
+
+const addSkillCategory = () => {
+  store.data.skills.categories.push({
+    id: uniqueId('skill-cat'),
+    title: 'Kategori Baru',
+    icon: 'code',
+    skills: [{ name: 'Teknologi Baru', badge: '' }],
+  });
+};
+const removeSkillCategory = (index) => store.data.skills.categories.splice(index, 1);
+const addSkillItem = (cat) => {
+  if (!Array.isArray(cat.skills)) cat.skills = [];
+  cat.skills.push({ name: '', badge: '' });
+};
+const removeSkillItem = (cat, index) => cat.skills.splice(index, 1);
 
 const addSocial = () => {
   store.data.socials.push({ id: uniqueId('social'), label: '', url: '', icon: 'external' });
 };
 const removeSocial = (index) => store.data.socials.splice(index, 1);
 
+const portfolioCategoryOptions = computed(() => {
+  const custom = (store.data.portfolio.categories || []).filter((c) => c?.id && c.id !== 'all');
+  if (custom.length > 0) return custom;
+  return [
+    { id: 'rust', label: 'Rust & Infra' },
+    { id: 'go', label: 'Golang' },
+    { id: 'java', label: 'Java' },
+    { id: 'mobile', label: 'Mobile & Offline' },
+    { id: 'web', label: 'Web & Frontend' },
+  ];
+});
+
+const addPortfolioCategory = () => {
+  store.data.portfolio.categories.push({ id: uniqueId('cat'), label: 'Kategori Baru' });
+};
+const removePortfolioCategory = (index) => store.data.portfolio.categories.splice(index, 1);
+
 const addPortfolio = () => {
   store.data.portfolio.items.push({
     id: uniqueId('project'),
     title: 'Project Baru',
     description: '',
-    image: '/img/foto/102.jpg',
-    link: '#',
-    category: 'web',
+    image: '',
+    link: '',
+    category: portfolioCategoryOptions.value[0]?.id || 'web',
+    categoryLabel: '',
+    tags: [],
   });
 };
 const removePortfolio = (index) => store.data.portfolio.items.splice(index, 1);
-
-const addClient = () => {
-  store.data.clients.items.push({ id: uniqueId('client'), name: 'Client Baru', url: '#', logo: '/img/clients/google.svg' });
+const updateItemTags = (item, raw) => {
+  item.tags = String(raw || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
 };
-const removeClient = (index) => store.data.clients.items.splice(index, 1);
 
 const addBlog = () => {
   store.data.blog.items.push({
     id: uniqueId('blog'),
     title: 'Judul Baru',
+    category: 'Programming',
+    readTime: '5 menit baca',
+    label: 'Rekomendasi',
     description: '',
-    image: '/img/foto/103.jpg',
-    link: '#',
+    image: '',
+    link: '',
   });
 };
 const removeBlog = (index) => store.data.blog.items.splice(index, 1);
 
-const addCategory = () => store.data.blog.categories.push('Kategori Baru');
-const removeCategory = (index) => store.data.blog.categories.splice(index, 1);
+const addNavLink = () => {
+  store.data.navLinks.push({
+    id: uniqueId('nav'),
+    label: 'Menu Baru',
+    href: '',
+    to: '',
+  });
+};
+const removeNavLink = (index) => store.data.navLinks.splice(index, 1);
 
 const addField = () => {
   store.data.contact.fields.push({

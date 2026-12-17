@@ -1,26 +1,36 @@
 <template>
-  <footer class="site-footer">
+  <footer v-if="store.hasFooterContent" class="site-footer">
     <div class="container footer-container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <RouterLink to="/" class="brand-logo" aria-label="Habibi Homepage">
-            <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
+      <div v-if="hasFooterTop" class="footer-top">
+        <div v-if="hasText(store.data.footer.brand) || hasText(store.data.footer.tagline)" class="footer-brand">
+          <RouterLink v-if="hasText(store.data.footer.brand)" to="/" class="brand-logo" :aria-label="`${store.data.footer.brand} Homepage`">
+            <span class="logo-text">
+              {{ footerBrandParts.main }}<template v-if="footerBrandParts.sub"><span class="accent-dot">.</span><span class="logo-sub">{{ footerBrandParts.sub }}</span></template>
+            </span>
           </RouterLink>
-          <p class="footer-tagline">
-            Rekayasa perangkat lunak modern dengan standar performa, keamanan, dan arsitektur bersih.
+          <p v-if="hasText(store.data.footer.tagline)" class="footer-tagline">
+            {{ store.data.footer.tagline }}
           </p>
         </div>
 
-        <nav class="footer-nav" aria-label="Navigasi Footer">
+        <nav v-if="navItems.length > 0" class="footer-nav" aria-label="Navigasi Footer">
           <ul class="footer-links">
             <li v-for="item in navItems" :key="item.id">
               <RouterLink v-if="item.to" :to="item.to">
                 {{ item.label }}
               </RouterLink>
               <a
-                v-else
+                v-else-if="item.href && item.href.startsWith('#')"
                 :href="`/${item.href}`"
-                @click.prevent="navigateSection(item.id)"
+                @click.prevent="navigateSection(item.href.slice(1))"
+              >
+                {{ item.label }}
+              </a>
+              <a
+                v-else
+                :href="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 {{ item.label }}
               </a>
@@ -29,17 +39,26 @@
         </nav>
       </div>
 
-      <div class="footer-divider"></div>
+      <div v-if="hasFooterTop && hasFooterBottom" class="footer-divider"></div>
 
-      <div class="footer-bottom">
-        <p class="copyright-text">
-          &copy; 2026 Habibi (Bie77 Habibi). Dikembangkan dengan performa tinggi & tanpa bloat.
+      <div v-if="hasFooterBottom" class="footer-bottom">
+        <p v-if="hasText(store.data.footer.copyright)" class="copyright-text">
+          {{ store.data.footer.copyright }}
         </p>
-        <div class="footer-location">
+        <div v-if="hasText(store.data.footer.location)" class="footer-location">
           <span class="location-dot"></span>
-          <span>Serang - Banten</span>
+          <a
+            v-if="hasText(store.data.footer.mapUrl)"
+            :href="store.data.footer.mapUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ store.data.footer.location }}
+          </a>
+          <span v-else>{{ store.data.footer.location }}</span>
         </div>
         <button
+          v-if="hasText(store.data.footer.backToTopLabel)"
           id="back-to-top"
           type="button"
           class="back-to-top-btn"
@@ -49,7 +68,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 15l-6-6-6 6" />
           </svg>
-          <span>Ke Atas</span>
+          <span>{{ store.data.footer.backToTopLabel }}</span>
         </button>
       </div>
     </div>
@@ -57,12 +76,38 @@
 </template>
 
 <script setup>
+import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { NAV_ITEMS } from '../constants/navigation';
+import { hasText, useSiteStore } from '../stores/site';
 
 const route = useRoute();
 const router = useRouter();
-const navItems = NAV_ITEMS;
+const store = useSiteStore();
+
+const navItems = computed(() => store.visibleNavItems);
+
+const footerBrandParts = computed(() => {
+  const raw = (store.data.footer?.brand || '').trim();
+  const dotIdx = raw.indexOf('.');
+  if (dotIdx > 0 && dotIdx < raw.length - 1) {
+    return { main: raw.slice(0, dotIdx), sub: raw.slice(dotIdx + 1) };
+  }
+  return { main: raw, sub: '' };
+});
+
+const hasFooterTop = computed(
+  () =>
+    hasText(store.data.footer?.brand) ||
+    hasText(store.data.footer?.tagline) ||
+    navItems.value.length > 0
+);
+
+const hasFooterBottom = computed(
+  () =>
+    hasText(store.data.footer?.copyright) ||
+    hasText(store.data.footer?.location) ||
+    hasText(store.data.footer?.backToTopLabel)
+);
 
 const navigateSection = async (sectionId) => {
   if (route.path !== '/') {
@@ -81,4 +126,8 @@ const scrollToTop = () => {
     behavior: 'smooth',
   });
 };
+
+onMounted(() => {
+  store.loadRemoteConfig();
+});
 </script>

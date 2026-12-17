@@ -1,26 +1,29 @@
 <template>
-  <section id="contact" class="section contact-section">
+  <section v-if="store.sectionVisibility.contact" id="contact" class="section contact-section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag">{{ store.data.contact.tag }}</span>
-        <h2 class="section-title">{{ store.data.contact.title }}</h2>
-        <p class="section-subtitle">
-          {{ store.data.contact.subtitle }}
+      <div
+        v-if="hasText(contact.tag) || hasText(contact.title) || hasText(contact.subtitle)"
+        class="section-header"
+      >
+        <span v-if="hasText(contact.tag)" class="section-tag">{{ contact.tag }}</span>
+        <h2 v-if="hasText(contact.title)" class="section-title">{{ contact.title }}</h2>
+        <p v-if="hasText(contact.subtitle)" class="section-subtitle">
+          {{ contact.subtitle }}
         </p>
       </div>
 
       <div class="contact-layout">
         <!-- Left: Direct Info Cards -->
-        <div class="contact-info-col">
+        <div v-if="hasInfoCol" class="contact-info-col">
           <div class="contact-info-card">
-            <h3 class="info-card-title">Saluran Langsung</h3>
-            <p class="info-card-desc">
-              Saya selalu antusias menyambut peluang baru, diskusi arsitektur perangkat lunak, maupun kesempatan berkontribusi pada produk skala tinggi.
+            <h3 v-if="hasText(contact.infoTitle)" class="info-card-title">{{ contact.infoTitle }}</h3>
+            <p v-if="hasText(contact.infoDesc)" class="info-card-desc">
+              {{ contact.infoDesc }}
             </p>
 
-            <div class="contact-channels">
+            <div v-if="hasText(contact.email) || hasText(contact.location) || hasText(contact.availability)" class="contact-channels">
               <!-- Email Channel -->
-              <div class="channel-row">
+              <div v-if="hasText(contact.email)" class="channel-row">
                 <div class="channel-icon-box">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
@@ -29,8 +32,8 @@
                 </div>
                 <div class="channel-details">
                   <span class="channel-label">Email Resmi</span>
-                  <a :href="`mailto:${store.data.contact.email}`" class="channel-value">
-                    {{ store.data.contact.email }}
+                  <a :href="`mailto:${contact.email}`" class="channel-value">
+                    {{ contact.email }}
                   </a>
                 </div>
                 <button
@@ -48,8 +51,8 @@
                 </button>
               </div>
 
-              <!-- Location Channel (Serang - Banten) -->
-              <div class="channel-row">
+              <!-- Location Channel -->
+              <div v-if="hasText(contact.location)" class="channel-row">
                 <div class="channel-icon-box">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -58,12 +61,12 @@
                 </div>
                 <div class="channel-details">
                   <span class="channel-label">Lokasi Domisili</span>
-                  <span class="channel-value">{{ store.data.contact.location }}</span>
+                  <span class="channel-value">{{ contact.location }}</span>
                 </div>
               </div>
 
               <!-- Availability Channel -->
-              <div class="channel-row">
+              <div v-if="hasText(contact.availability)" class="channel-row">
                 <div class="channel-icon-box">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
                     <circle cx="12" cy="12" r="10" />
@@ -73,57 +76,46 @@
                 <div class="channel-details">
                   <span class="channel-label">Status Ketersediaan</span>
                   <span class="channel-value text-emerald-400 font-semibold">
-                    {{ store.data.contact.availability }}
+                    {{ contact.availability }}
                   </span>
                 </div>
               </div>
             </div>
 
             <!-- Social Profiles -->
-            <div class="social-links-block">
-              <span class="social-title">Profil & Komunitas</span>
+            <div v-if="store.validSocials.length > 0" class="social-links-block">
+              <span class="social-title">Profil &amp; Komunitas</span>
               <div class="social-buttons-row">
                 <a
-                  href="https://github.com/bie71"
+                  v-for="social in store.validSocials"
+                  :key="social.id || social.label"
+                  :href="social.url"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="social-btn"
-                  title="GitHub Profile"
+                  :title="social.label"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <svg v-if="social.icon === 'github'" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                     <path
                       d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
                     />
                   </svg>
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/77habibi/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-btn"
-                  title="LinkedIn Profile"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <svg v-else-if="social.icon === 'linkedin'" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                     <path
                       d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76c.94 0 1.7-.76 1.7-1.7 0-.93-.76-1.7-1.7-1.7-.93 0-1.7.77-1.7 1.7 0 .94.77 1.7 1.7 1.7m1.4 9.74v-8.37H5.06v8.37h2.8z"
                     />
                   </svg>
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href="https://instagram.com/biie.7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="social-btn"
-                  title="Instagram Profile"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <svg v-else-if="social.icon === 'instagram'" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                     <path
                       d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"
                     />
                   </svg>
-                  <span>Instagram</span>
+                  <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                  <span>{{ social.label }}</span>
                 </a>
               </div>
             </div>
@@ -131,16 +123,16 @@
         </div>
 
         <!-- Right: Interactive Contact Form -->
-        <div class="contact-form-col">
+        <div v-if="hasFormCol" class="contact-form-col">
           <form
             id="contact-form"
             class="contact-form-card"
             novalidate
             @submit.prevent="submitForm"
           >
-            <h3 class="form-card-title">Kirim Pesan</h3>
-            <p class="form-card-subtitle">
-              {{ store.data.contact.description || 'Silakan isi formulir di bawah ini dengan detail kebutuhan Anda.' }}
+            <h3 v-if="hasText(contact.formTitle)" class="form-card-title">{{ contact.formTitle }}</h3>
+            <p v-if="hasText(contact.description)" class="form-card-subtitle">
+              {{ contact.description }}
             </p>
 
             <!-- Anti-spam Honeypot (tersembunyi dari pengguna nyata) -->
@@ -156,9 +148,9 @@
               />
             </div>
 
-            <div class="form-group-row">
+            <div v-if="hasField('nama') || hasField('email')" class="form-group-row">
               <!-- Name Input -->
-              <div class="form-group" :class="{ 'has-error': errors.nama }">
+              <div v-if="hasField('nama')" class="form-group" :class="{ 'has-error': errors.nama }">
                 <label for="contact-name" class="form-label">
                   {{ fieldMeta.nama.label }}
                   <span v-if="fieldMeta.nama.required" class="required-star">*</span>
@@ -177,7 +169,7 @@
               </div>
 
               <!-- Email Input -->
-              <div class="form-group" :class="{ 'has-error': errors.email }">
+              <div v-if="hasField('email')" class="form-group" :class="{ 'has-error': errors.email }">
                 <label for="contact-email" class="form-label">
                   {{ fieldMeta.email.label }}
                   <span v-if="fieldMeta.email.required" class="required-star">*</span>
@@ -197,7 +189,7 @@
             </div>
 
             <!-- Phone Input -->
-            <div class="form-group" :class="{ 'has-error': errors.telepon }">
+            <div v-if="hasField('telepon')" class="form-group" :class="{ 'has-error': errors.telepon }">
               <label for="contact-phone" class="form-label">
                 {{ fieldMeta.telepon.label }}
                 <span v-if="fieldMeta.telepon.required" class="required-star">*</span>
@@ -217,7 +209,7 @@
             </div>
 
             <!-- Message Textarea -->
-            <div class="form-group" :class="{ 'has-error': errors.pesan }">
+            <div v-if="hasField('pesan')" class="form-group" :class="{ 'has-error': errors.pesan }">
               <label for="contact-message" class="form-label">
                 {{ fieldMeta.pesan.label }}
                 <span v-if="fieldMeta.pesan.required" class="required-star">*</span>
@@ -242,7 +234,7 @@
                 :disabled="isLoading"
               >
                 <span v-if="isLoading" class="spinner" aria-hidden="true"></span>
-                <span>{{ isLoading ? 'Mengirim Pesan...' : 'Kirim Pesan Sekarang' }}</span>
+                <span>{{ isLoading ? 'Mengirim Pesan...' : (contact.submitText || 'Kirim Pesan Sekarang') }}</span>
                 <svg
                   v-if="!isLoading"
                   width="18"
@@ -266,11 +258,27 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { useSiteStore } from '../stores/site';
+import { hasText, useSiteStore } from '../stores/site';
 import { useToastStore } from '../stores/toast';
 
 const store = useSiteStore();
 const toast = useToastStore();
+
+const contact = computed(() => store.data.contact || {});
+
+const hasInfoCol = computed(
+  () =>
+    hasText(contact.value.infoTitle) ||
+    hasText(contact.value.infoDesc) ||
+    hasText(contact.value.email) ||
+    hasText(contact.value.location) ||
+    hasText(contact.value.availability) ||
+    store.validSocials.length > 0
+);
+
+const hasFormCol = computed(() => (contact.value.fields || []).length > 0);
+
+const hasField = (name) => (contact.value.fields || []).some((f) => f.name === name);
 
 const getFieldConfig = (name, fallback) => {
   const found = (store.data.contact.fields || []).find((f) => f.name === name);
@@ -340,15 +348,16 @@ const validate = () => {
 
   const meta = fieldMeta.value;
 
-  if (meta.nama.required && (!form.nama || form.nama.trim().length < 2)) {
+  if (hasField('nama') && meta.nama.required && (!form.nama || form.nama.trim().length < 2)) {
     errors.nama = 'Nama lengkap wajib diisi minimal 2 karakter.';
     valid = false;
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (
-    (meta.email.required && !form.email.trim()) ||
-    (form.email.trim() && !emailRegex.test(form.email.trim()))
+    hasField('email') &&
+    ((meta.email.required && !form.email.trim()) ||
+      (form.email.trim() && !emailRegex.test(form.email.trim())))
   ) {
     errors.email = 'Format alamat email tidak valid.';
     valid = false;
@@ -356,12 +365,15 @@ const validate = () => {
 
   const rawPhone = (form.telepon || '').trim();
   const digitsOnly = rawPhone.replace(/\D/g, '');
-  if ((meta.telepon.required && digitsOnly.length < 9) || (rawPhone && digitsOnly.length < 9)) {
+  if (
+    hasField('telepon') &&
+    ((meta.telepon.required && digitsOnly.length < 9) || (rawPhone && digitsOnly.length < 9))
+  ) {
     errors.telepon = 'Nomor telepon minimal 9 digit angka.';
     valid = false;
   }
 
-  if (meta.pesan.required && (!form.pesan || form.pesan.trim().length < 5)) {
+  if (hasField('pesan') && meta.pesan.required && (!form.pesan || form.pesan.trim().length < 5)) {
     errors.pesan = 'Pesan wajib diisi minimal 5 karakter.';
     valid = false;
   }

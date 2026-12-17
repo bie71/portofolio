@@ -8,16 +8,16 @@
 
     <!-- Main Content -->
     <main id="main-content">
-      <HeroSection />
-      <AboutSection />
-      <SkillsSection />
-      <PortfolioSection />
-      <BlogSection />
-      <ContactSection />
+      <HeroSection v-if="siteStore.sectionVisibility.hero" />
+      <AboutSection v-if="siteStore.sectionVisibility.about" />
+      <SkillsSection v-if="siteStore.sectionVisibility.skills" />
+      <PortfolioSection v-if="siteStore.sectionVisibility.portfolio" />
+      <BlogSection v-if="siteStore.sectionVisibility.blog" />
+      <ContactSection v-if="siteStore.sectionVisibility.contact" />
     </main>
 
     <!-- Footer -->
-    <FooterSection />
+    <FooterSection v-if="siteStore.hasFooterContent" />
 
     <!-- Toast Notification -->
     <ToastNotification />

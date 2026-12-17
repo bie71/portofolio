@@ -12,16 +12,18 @@
     <header id="navbar" class="site-header" :class="{ scrolled: isScrolled }">
       <div class="container header-container">
         <!-- Brand Logo -->
-        <RouterLink to="/" class="brand-logo" aria-label="Habibi Homepage">
-          <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
-          <span class="availability-badge" title="Tersedia untuk proyek">
+        <RouterLink v-if="hasBrand" to="/" class="brand-logo" :aria-label="`${store.data.brand.name || 'Home'} Homepage`">
+          <span v-if="hasText(store.data.brand.name) || hasText(store.data.brand.sub)" class="logo-text">
+            {{ store.data.brand.name }}<template v-if="hasText(store.data.brand.sub)"><span class="accent-dot">.</span><span class="logo-sub">{{ store.data.brand.sub }}</span></template>
+          </span>
+          <span v-if="hasText(store.data.brand.status)" class="availability-badge" :title="store.data.brand.status">
             <span class="pulse-dot"></span>
-            <span class="status-label">Open for Work</span>
+            <span class="status-label">{{ store.data.brand.status }}</span>
           </span>
         </RouterLink>
 
         <!-- Desktop Navigation Menu -->
-        <nav class="desktop-nav" aria-label="Navigasi Utama">
+        <nav v-if="navItems.length > 0" class="desktop-nav" aria-label="Navigasi Utama">
           <ul class="nav-list">
             <li v-for="item in navItems" :key="item.id">
               <RouterLink
@@ -33,11 +35,20 @@
                 {{ item.label }}
               </RouterLink>
               <a
-                v-else
+                v-else-if="item.href && item.href.startsWith('#')"
                 :href="item.href"
                 class="nav-link"
                 :class="{ active: isNavActive(item) }"
-                @click.prevent="navigateSection(item.id)"
+                @click.prevent="navigateSection(item.href.slice(1))"
+              >
+                {{ item.label }}
+              </a>
+              <a
+                v-else
+                :href="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nav-link"
               >
                 {{ item.label }}
               </a>
@@ -99,10 +110,18 @@
           </button>
 
           <!-- Contact CTA -->
-          <a href="/#contact" class="btn btn-outline btn-sm" @click.prevent="navigateSection('contact')">Mari Diskusi</a>
+          <a
+            v-if="showHeaderCta"
+            :href="`/#${headerCtaTarget}`"
+            class="btn btn-outline btn-sm"
+            @click.prevent="navigateSection(headerCtaTarget)"
+          >
+            {{ store.data.brand.headerCtaText }}
+          </a>
 
           <!-- Mobile Hamburger Toggle -->
           <button
+            v-if="hasMobileDrawerContent"
             id="menu-toggle"
             class="menu-toggle-btn"
             type="button"
@@ -120,13 +139,14 @@
 
       <!-- Mobile Drawer Navigation -->
       <div
+        v-if="hasMobileDrawerContent"
         id="mobile-nav"
         class="mobile-nav-drawer"
         :class="{ open: isMobileMenuOpen }"
         :aria-hidden="isMobileMenuOpen ? 'false' : 'true'"
       >
         <div class="mobile-nav-inner">
-          <ul class="mobile-nav-list">
+          <ul v-if="navItems.length > 0" class="mobile-nav-list">
             <li v-for="item in navItems" :key="`mob-${item.id}`">
               <RouterLink
                 v-if="item.to"
@@ -138,56 +158,58 @@
                 {{ item.label }}
               </RouterLink>
               <a
-                v-else
+                v-else-if="item.href && item.href.startsWith('#')"
                 :href="item.href"
                 class="mobile-nav-link"
                 :class="{ active: isNavActive(item) }"
-                @click.prevent="navigateSection(item.id, true)"
+                @click.prevent="navigateSection(item.href.slice(1), true)"
+              >
+                {{ item.label }}
+              </a>
+              <a
+                v-else
+                :href="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mobile-nav-link"
+                @click="closeMobileMenu"
               >
                 {{ item.label }}
               </a>
             </li>
           </ul>
-          <div class="mobile-nav-footer">
-            <p class="text-muted text-sm">bie77.habibi@gmail.com</p>
-            <div class="mobile-social-row">
+          <div v-if="hasText(mobileEmail) || store.validSocials.length > 0" class="mobile-nav-footer">
+            <p v-if="hasText(mobileEmail)" class="text-muted text-sm">{{ mobileEmail }}</p>
+            <div v-if="store.validSocials.length > 0" class="mobile-social-row">
               <a
-                href="https://github.com/bie71"
+                v-for="social in store.validSocials"
+                :key="social.id || social.label"
+                :href="social.url"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="social-icon-btn"
-                aria-label="GitHub"
+                :aria-label="social.label"
+                :title="social.label"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <svg v-if="social.icon === 'github'" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path
                     d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
                   />
                 </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/77habibi/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-icon-btn"
-                aria-label="LinkedIn"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <svg v-else-if="social.icon === 'linkedin'" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path
                     d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76c.94 0 1.7-.76 1.7-1.7 0-.93-.76-1.7-1.7-1.7-.93 0-1.7.77-1.7 1.7 0 .94.77 1.7 1.7 1.7m1.4 9.74v-8.37H5.06v8.37h2.8z"
                   />
                 </svg>
-              </a>
-              <a
-                href="https://instagram.com/biie.7"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-icon-btn"
-                aria-label="Instagram"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <svg v-else-if="social.icon === 'instagram'" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path
                     d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"
                   />
+                </svg>
+                <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
                 </svg>
               </a>
             </div>
@@ -199,16 +221,36 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useThemeStore } from '../stores/theme';
-import { NAV_ITEMS } from '../constants/navigation';
+import { hasText, useSiteStore } from '../stores/site';
 
 const themeStore = useThemeStore();
+const store = useSiteStore();
 const route = useRoute();
 const router = useRouter();
 
-const navItems = NAV_ITEMS;
+const navItems = computed(() => store.visibleNavItems);
+const hasBrand = computed(
+  () =>
+    hasText(store.data.brand?.name) ||
+    hasText(store.data.brand?.sub) ||
+    hasText(store.data.brand?.status)
+);
+const headerCtaTarget = computed(() => (store.data.brand?.headerCtaTarget || 'contact').replace(/^#/, ''));
+const showHeaderCta = computed(() => {
+  if (!hasText(store.data.brand?.headerCtaText)) return false;
+  const target = headerCtaTarget.value;
+  if (target in store.sectionVisibility) {
+    return store.sectionVisibility[target];
+  }
+  return true;
+});
+const mobileEmail = computed(() => store.data.contact?.email || store.data.footer?.email || '');
+const hasMobileDrawerContent = computed(
+  () => navItems.value.length > 0 || hasText(mobileEmail.value) || store.validSocials.length > 0
+);
 
 const isScrolled = ref(false);
 const scrollProgress = ref(0);
@@ -217,7 +259,8 @@ const activeSection = ref('hero');
 
 const isNavActive = (item) => {
   if (item.to) return route.path === item.to;
-  return route.path === '/' && activeSection.value === item.id;
+  const targetId = item.href?.startsWith('#') ? item.href.slice(1) : item.id;
+  return route.path === '/' && activeSection.value === targetId;
 };
 
 const navigateSection = async (sectionId, fromMobile = false) => {
@@ -265,6 +308,7 @@ const handleScroll = () => {
 
 onMounted(() => {
   themeStore.initTheme();
+  store.loadRemoteConfig();
   handleScroll();
   window.addEventListener('scroll', handleScroll, { passive: true });
 });

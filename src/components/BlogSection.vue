@@ -1,52 +1,57 @@
 <template>
-  <section id="blog" class="section blog-section">
+  <section v-if="store.sectionVisibility.blog" id="blog" class="section blog-section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag">{{ store.data.blog.tag }}</span>
-        <h2 class="section-title">{{ store.data.blog.title }}</h2>
-        <p class="section-subtitle">
+      <div
+        v-if="hasText(store.data.blog.tag) || hasText(store.data.blog.title) || hasText(store.data.blog.subtitle)"
+        class="section-header"
+      >
+        <span v-if="hasText(store.data.blog.tag)" class="section-tag">{{ store.data.blog.tag }}</span>
+        <h2 v-if="hasText(store.data.blog.title)" class="section-title">{{ store.data.blog.title }}</h2>
+        <p v-if="hasText(store.data.blog.subtitle)" class="section-subtitle">
           {{ store.data.blog.subtitle }}
         </p>
       </div>
 
       <div class="blog-grid">
         <article
-          v-for="article in store.data.blog.items"
+          v-for="article in validArticles"
           :key="article.id"
           class="blog-card tilt-element"
           @mousemove="onCardMove"
           @mouseleave="onCardLeave"
         >
-          <div class="blog-media">
+          <div v-if="hasText(article.image)" class="blog-media">
             <img
               :src="resolveAssetUrl(article.image)"
               :alt="article.title"
               class="blog-img"
               loading="lazy"
             />
-            <span class="blog-badge">{{ article.category }}</span>
+            <span v-if="hasText(article.category)" class="blog-badge">{{ article.category }}</span>
           </div>
 
           <div class="blog-body">
-            <div class="blog-meta">
-              <span>{{ article.readTime }}</span>
-              <span class="meta-dot">•</span>
-              <span>{{ article.label }}</span>
+            <div v-if="hasText(article.readTime) || hasText(article.label)" class="blog-meta">
+              <span v-if="hasText(article.readTime)">{{ article.readTime }}</span>
+              <span v-if="hasText(article.readTime) && hasText(article.label)" class="meta-dot">•</span>
+              <span v-if="hasText(article.label)">{{ article.label }}</span>
             </div>
 
-            <h3 class="blog-title">
+            <h3 v-if="hasText(article.title)" class="blog-title">
               <a
+                v-if="hasText(article.link)"
                 :href="article.link"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {{ article.title }}
               </a>
+              <span v-else>{{ article.title }}</span>
             </h3>
 
-            <p class="blog-desc">{{ article.description }}</p>
+            <p v-if="hasText(article.description)" class="blog-desc">{{ article.description }}</p>
 
-            <div class="blog-footer">
+            <div v-if="hasText(article.link)" class="blog-footer">
               <a
                 :href="article.link"
                 target="_blank"
@@ -67,10 +72,17 @@
 </template>
 
 <script setup>
-import { useSiteStore } from '../stores/site';
+import { computed } from 'vue';
+import { hasText, useSiteStore } from '../stores/site';
 import { resolveAssetUrl } from '../utils/assets';
 
 const store = useSiteStore();
+
+const validArticles = computed(() =>
+  (store.data.blog.items || []).filter(
+    (b) => hasText(b?.title) || hasText(b?.description) || hasText(b?.link)
+  )
+);
 
 const onCardMove = (e) => {
   const card = e.currentTarget;
