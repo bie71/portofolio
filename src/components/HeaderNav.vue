@@ -29,8 +29,8 @@
               v-for="item in navItems"
               :key="item.id"
               :class="{ 'nav-dropdown': item.children && item.children.length > 0 }"
-              @mouseenter="item.children?.length ? (openDropdownId = item.id) : null"
-              @mouseleave="item.children?.length && openDropdownId === item.id ? (openDropdownId = null) : null"
+              @mouseenter="item.children?.length ? openDropdown(item.id) : null"
+              @mouseleave="item.children?.length ? scheduleCloseDropdown(item.id) : null"
             >
               <template v-if="item.children && item.children.length > 0">
                 <button
@@ -56,46 +56,53 @@
                     <polyline points="6 9 12 15 18 9" />
                   </svg>
                 </button>
-                <ul v-show="openDropdownId === item.id" class="nav-dropdown-menu">
-                  <li v-for="child in item.children" :key="child.id">
-                    <RouterLink
-                      v-if="child.to"
-                      :to="child.to"
-                      class="nav-dropdown-link"
-                      :class="{ active: isNavActive(child) }"
-                      @click="openDropdownId = null"
-                    >
-                      {{ child.label }}
-                    </RouterLink>
-                    <a
-                      v-else-if="child.href && child.href.startsWith('#')"
-                      :href="child.href"
-                      class="nav-dropdown-link"
-                      :class="{ active: isNavActive(child) }"
-                      @click.prevent="openDropdownId = null; navigateSection(child.href.slice(1))"
-                    >
-                      {{ child.label }}
-                    </a>
-                    <a
-                      v-else-if="isSameOriginPath(child.href)"
-                      :href="child.href"
-                      class="nav-dropdown-link"
-                      @click="openDropdownId = null"
-                    >
-                      {{ child.label }}
-                    </a>
-                    <a
-                      v-else
-                      :href="child.href"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="nav-dropdown-link"
-                      @click="openDropdownId = null"
-                    >
-                      {{ child.label }}
-                    </a>
-                  </li>
-                </ul>
+                <Transition name="nav-drop">
+                  <ul
+                    v-show="openDropdownId === item.id"
+                    class="nav-dropdown-menu"
+                    @mouseenter="openDropdown(item.id)"
+                    @mouseleave="scheduleCloseDropdown(item.id)"
+                  >
+                    <li v-for="child in item.children" :key="child.id">
+                      <RouterLink
+                        v-if="child.to"
+                        :to="child.to"
+                        class="nav-dropdown-link"
+                        :class="{ active: isNavActive(child) }"
+                        @click="closeDropdownNow"
+                      >
+                        {{ child.label }}
+                      </RouterLink>
+                      <a
+                        v-else-if="child.href && child.href.startsWith('#')"
+                        :href="child.href"
+                        class="nav-dropdown-link"
+                        :class="{ active: isNavActive(child) }"
+                        @click.prevent="closeDropdownNow(); navigateSection(child.href.slice(1))"
+                      >
+                        {{ child.label }}
+                      </a>
+                      <a
+                        v-else-if="isSameOriginPath(child.href)"
+                        :href="child.href"
+                        class="nav-dropdown-link"
+                        @click="closeDropdownNow"
+                      >
+                        {{ child.label }}
+                      </a>
+                      <a
+                        v-else
+                        :href="child.href"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="nav-dropdown-link"
+                        @click="closeDropdownNow"
+                      >
+                        {{ child.label }}
+                      </a>
+                    </li>
+                  </ul>
+                </Transition>
               </template>
               <RouterLink
                 v-else-if="item.to"
@@ -409,6 +416,33 @@ const isMobileMenuOpen = ref(false);
 const openDropdownId = ref(null);
 const openMobileGroupId = ref(null);
 const activeSection = ref('hero');
+let closeDropdownTimer = null;
+
+const clearCloseDropdownTimer = () => {
+  if (closeDropdownTimer) {
+    clearTimeout(closeDropdownTimer);
+    closeDropdownTimer = null;
+  }
+};
+
+const openDropdown = (id) => {
+  clearCloseDropdownTimer();
+  openDropdownId.value = id;
+};
+
+const closeDropdownNow = () => {
+  clearCloseDropdownTimer();
+  openDropdownId.value = null;
+};
+
+const scheduleCloseDropdown = (id) => {
+  clearCloseDropdownTimer();
+  closeDropdownTimer = setTimeout(() => {
+    if (openDropdownId.value === id) {
+      openDropdownId.value = null;
+    }
+  }, 160);
+};
 
 const isSameOriginPath = (href) =>
   typeof href === 'string' &&
@@ -424,6 +458,7 @@ const isGroupActive = (item) =>
   Array.isArray(item?.children) && item.children.some((child) => isNavActive(child));
 
 const toggleDropdown = (id) => {
+  clearCloseDropdownTimer();
   openDropdownId.value = openDropdownId.value === id ? null : id;
 };
 
@@ -496,6 +531,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  clearCloseDropdownTimer();
   window.removeEventListener('scroll', handleScroll);
   document.removeEventListener('click', handleOutsideClick);
   document.removeEventListener('keydown', handleKeyDown);

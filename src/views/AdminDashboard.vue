@@ -1433,60 +1433,80 @@
                     Pantau akun Google yang terdaftar, foto profil, statistik post/like/komentar, dan moderasi status akun.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  :disabled="playgroundLoading"
-                  class="adm-btn adm-btn-accent"
-                  @click="fetchPlaygroundAdmin"
-                >
-                  {{ playgroundLoading ? 'Memuat...' : 'Muat Ulang' }}
-                </button>
+                <div class="adm-inline-actions">
+                  <input
+                    v-model="pgUserSearch"
+                    type="search"
+                    class="form-input"
+                    style="max-width:210px"
+                    placeholder="Cari nama / email..."
+                  />
+                  <select v-model="pgUserStatusFilter" class="form-input" style="max-width:140px">
+                    <option value="all">Semua Status</option>
+                    <option value="active">Aktif</option>
+                    <option value="banned">Diblokir</option>
+                  </select>
+                  <select v-model="pgUserSort" class="form-input" style="max-width:165px">
+                    <option value="recent">Login Terakhir</option>
+                    <option value="posts">Post Terbanyak</option>
+                    <option value="likes">Like Terbanyak</option>
+                  </select>
+                  <button
+                    type="button"
+                    :disabled="playgroundLoading"
+                    class="adm-btn adm-btn-accent"
+                    @click="fetchPlaygroundAdmin"
+                  >
+                    {{ playgroundLoading ? 'Memuat...' : 'Muat Ulang' }}
+                  </button>
+                </div>
               </div>
 
               <div v-if="playgroundError" class="adm-alert-error mb-4">
                 {{ playgroundError }}
               </div>
 
-              <div v-if="!playgroundLoading && playgroundUsers.length === 0" class="adm-empty">
-                Belum ada user Google yang login ke Playground.
+              <div v-if="!playgroundLoading && filteredPlaygroundUsers.length === 0" class="adm-empty">
+                {{ playgroundUsers.length === 0 ? 'Belum ada user Google yang login ke Playground.' : 'Tidak ada user yang cocok dengan filter.' }}
               </div>
 
-              <div v-else class="adm-stack">
-                <article v-for="pu in playgroundUsers" :key="pu.id" class="adm-subcard">
-                  <div class="adm-msg-top">
-                    <div class="adm-pg-user-row">
-                      <img
-                        v-if="pu.avatar_url"
-                        :src="pu.avatar_url"
-                        :alt="pu.name"
-                        class="adm-pg-avatar"
-                        referrerpolicy="no-referrer"
-                      />
-                      <div v-else class="adm-pg-avatar adm-pg-avatar-fallback">
-                        {{ (pu.name || pu.email || '?').charAt(0).toUpperCase() }}
-                      </div>
-                      <div>
-                        <div class="adm-msg-title-row">
-                          <h3 class="adm-item-title">{{ pu.name }}</h3>
-                          <span
-                            class="adm-pill"
-                            :class="pu.status === 'active' ? 'adm-pill-emerald' : 'adm-pill-amber'"
-                          >
-                            {{ pu.status === 'active' ? 'Aktif' : 'Diblokir' }}
-                          </span>
+              <template v-else>
+                <div class="adm-pg-users-grid">
+                  <article v-for="pu in paginatedPlaygroundUsers" :key="pu.id" class="adm-subcard">
+                    <div class="adm-msg-top">
+                      <div class="adm-pg-user-row" style="min-width:0;flex:1">
+                        <img
+                          v-if="pu.avatar_url"
+                          :src="pu.avatar_url"
+                          :alt="pu.name"
+                          class="adm-pg-avatar"
+                          referrerpolicy="no-referrer"
+                        />
+                        <div v-else class="adm-pg-avatar adm-pg-avatar-fallback">
+                          {{ (pu.name || pu.email || '?').charAt(0).toUpperCase() }}
                         </div>
-                        <p class="adm-muted text-xs">{{ pu.email }}</p>
-                        <div class="adm-meta-row">
-                          <span>{{ pu.posts_count }} Post</span>
-                          <span>• {{ pu.reactions_received_count }} Like Diterima</span>
-                          <span>• {{ pu.reactions_given_count }} Like Diberikan</span>
-                          <span>• {{ pu.comments_count }} Komentar</span>
-                          <span>• Login terakhir: {{ formatDate(pu.last_login_at) }}</span>
+                        <div style="min-width:0;flex:1">
+                          <div class="adm-msg-title-row">
+                            <h3 class="adm-item-title adm-truncate">{{ pu.name }}</h3>
+                            <span
+                              class="adm-pill"
+                              :class="pu.status === 'active' ? 'adm-pill-emerald' : 'adm-pill-amber'"
+                            >
+                              {{ pu.status === 'active' ? 'Aktif' : 'Diblokir' }}
+                            </span>
+                          </div>
+                          <p class="adm-muted text-xs adm-truncate">{{ pu.email }}</p>
+                          <div class="adm-meta-row">
+                            <span>{{ pu.posts_count }} Post</span>
+                            <span>• {{ pu.reactions_received_count }} Like</span>
+                            <span>• {{ pu.comments_count }} Komentar</span>
+                            <span>• {{ formatDate(pu.last_login_at) }}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    <div class="adm-inline-actions">
+                    <div class="adm-inline-actions" style="margin-top:0.75rem;justify-content:flex-end">
                       <button
                         type="button"
                         class="adm-btn adm-btn-ghost adm-btn-xs"
@@ -1503,9 +1523,34 @@
                         {{ pu.status === 'active' ? 'Blokir' : 'Aktifkan' }}
                       </button>
                     </div>
+                  </article>
+                </div>
+
+                <div class="adm-pg-pagination">
+                  <span class="adm-muted text-xs">
+                    Menampilkan {{ paginatedPlaygroundUsers.length }} dari {{ filteredPlaygroundUsers.length }} user
+                    (Halaman {{ pgUserPage }} / {{ pgUserTotalPages }})
+                  </span>
+                  <div class="adm-inline-actions">
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-ghost adm-btn-xs"
+                      :disabled="pgUserPage <= 1"
+                      @click="pgUserPage--"
+                    >
+                      ‹ Sebelumnya
+                    </button>
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-ghost adm-btn-xs"
+                      :disabled="pgUserPage >= pgUserTotalPages"
+                      @click="pgUserPage++"
+                    >
+                      Berikutnya ›
+                    </button>
                   </div>
-                </article>
-              </div>
+                </div>
+              </template>
             </section>
 
             <section class="adm-card adm-section">
@@ -1541,8 +1586,9 @@
                 Tidak ada postingan Playground yang cocok.
               </div>
 
-              <div v-else class="adm-stack">
-                <article v-for="post in playgroundPosts" :key="post.id" class="adm-subcard">
+              <template v-else>
+                <div class="adm-stack">
+                  <article v-for="post in paginatedPlaygroundPosts" :key="post.id" class="adm-subcard">
                   <div class="adm-msg-top">
                     <div class="adm-pg-user-row">
                       <img
@@ -1670,7 +1716,33 @@
                     </div>
                   </div>
                 </article>
-              </div>
+                </div>
+
+                <div class="adm-pg-pagination">
+                  <span class="adm-muted text-xs">
+                    Menampilkan {{ paginatedPlaygroundPosts.length }} dari {{ playgroundPosts.length }} post
+                    (Halaman {{ pgPostPage }} / {{ pgPostTotalPages }})
+                  </span>
+                  <div class="adm-inline-actions">
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-ghost adm-btn-xs"
+                      :disabled="pgPostPage <= 1"
+                      @click="pgPostPage--"
+                    >
+                      ‹ Sebelumnya
+                    </button>
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-ghost adm-btn-xs"
+                      :disabled="pgPostPage >= pgPostTotalPages"
+                      @click="pgPostPage++"
+                    >
+                      Berikutnya ›
+                    </button>
+                  </div>
+                </div>
+              </template>
             </section>
           </div>
 
@@ -2005,7 +2077,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -2110,6 +2182,58 @@ const playgroundSearch = ref('');
 const expandedReactions = reactive({});
 const expandedComments = reactive({});
 
+const pgUserSearch = ref('');
+const pgUserStatusFilter = ref('all');
+const pgUserSort = ref('recent');
+const pgUserPage = ref(1);
+const PG_USERS_PER_PAGE = 8;
+
+const pgPostPage = ref(1);
+const PG_POSTS_PER_PAGE = 10;
+
+const filteredPlaygroundUsers = computed(() => {
+  const q = pgUserSearch.value.trim().toLowerCase();
+  const status = pgUserStatusFilter.value;
+  let list = playgroundUsers.value.filter((u) => {
+    if (status !== 'all' && u.status !== status) return false;
+    if (q) {
+      const hay = `${u.name || ''} ${u.email || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (pgUserSort.value === 'posts') {
+    list = [...list].sort((a, b) => (b.posts_count || 0) - (a.posts_count || 0));
+  } else if (pgUserSort.value === 'likes') {
+    list = [...list].sort((a, b) => (b.reactions_received_count || 0) - (a.reactions_received_count || 0));
+  }
+  return list;
+});
+
+const pgUserTotalPages = computed(() =>
+  Math.max(1, Math.ceil(filteredPlaygroundUsers.value.length / PG_USERS_PER_PAGE))
+);
+
+const paginatedPlaygroundUsers = computed(() => {
+  const safePage = Math.min(pgUserPage.value, pgUserTotalPages.value);
+  const start = (safePage - 1) * PG_USERS_PER_PAGE;
+  return filteredPlaygroundUsers.value.slice(start, start + PG_USERS_PER_PAGE);
+});
+
+const pgPostTotalPages = computed(() =>
+  Math.max(1, Math.ceil(playgroundPosts.value.length / PG_POSTS_PER_PAGE))
+);
+
+const paginatedPlaygroundPosts = computed(() => {
+  const safePage = Math.min(pgPostPage.value, pgPostTotalPages.value);
+  const start = (safePage - 1) * PG_POSTS_PER_PAGE;
+  return playgroundPosts.value.slice(start, start + PG_POSTS_PER_PAGE);
+});
+
+watch([pgUserSearch, pgUserStatusFilter, pgUserSort], () => {
+  pgUserPage.value = 1;
+});
+
 const REACTION_EMOJI_MAP = {
   like: '👍',
   love: '❤️',
@@ -2155,6 +2279,7 @@ const fetchPlaygroundPostsAdmin = async () => {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   playgroundPosts.value = data.items || [];
+  pgPostPage.value = 1;
 };
 
 const fetchPlaygroundAdmin = async () => {
@@ -3906,5 +4031,28 @@ const resetSite = async () => {
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+}
+
+.adm-pg-users-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adm-pg-pagination {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 860px) {
+  .adm-pg-users-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
