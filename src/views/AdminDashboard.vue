@@ -1841,6 +1841,25 @@
                     </button>
                   </div>
                 </div>
+                <div>
+                  <label class="form-label">Favicon Playground URL (Opsional)</label>
+                  <div class="adm-inline-row">
+                    <input
+                      v-model="store.data.brand.playgroundFavicon"
+                      type="text"
+                      class="form-input flex-1"
+                      placeholder="Kosongkan untuk favicon default Playground"
+                    />
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn-accent adm-btn-xs"
+                      :disabled="quickUploading"
+                      @click="triggerQuickUpload((url) => { store.data.brand.playgroundFavicon = url; })"
+                    >
+                      {{ quickUploading ? '...' : 'Upload' }}
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div class="adm-stack">

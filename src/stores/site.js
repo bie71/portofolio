@@ -13,6 +13,7 @@ export const defaultSiteData = {
     headerCtaTarget: 'contact',
     logo: 'img/logo.png',
     favicon: '',
+    playgroundFavicon: '',
   },
   navLinks: [
     { id: 'hero', label: 'Beranda', href: '#hero', to: '', children: [] },
