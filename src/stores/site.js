@@ -232,6 +232,17 @@ export const defaultSiteData = {
     ],
     items: [
       {
+        id: 'project-12',
+        title: 'Idebox Playground (Bun Social Space)',
+        category: 'web',
+        categoryLabel: 'Bun • Vue 3 Social',
+        image: 'img/foto/idebox-playground.svg',
+        description:
+          'Ruang sosial media ringan berbasis Bun + Vue 3 + Tailwind CSS yang mewarisi sistem desain portofolio dan ditenagai idebox-api. Mendukung akses publik read-only, login wajib akun Google (GIS), posting teks/styled-text/foto ke Google Drive (anti-spam & magic-bytes check), 5 reaction, komentar editable, infinite scroll, serta monitoring & moderasi dari Admin Dashboard.',
+        tags: ['Bun', 'Vue 3', 'Tailwind CSS', 'Google Sign-In', 'Google Drive', 'idebox-api'],
+        link: 'https://github.com/bie71/playground',
+      },
+      {
         id: 'project-11',
         title: 'Idebox API (Rust Backend & Infra)',
         category: 'rust',

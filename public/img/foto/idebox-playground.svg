@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070d19"/>
+      <stop offset="50%" stop-color="#0d172a"/>
+      <stop offset="100%" stop-color="#091122"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 170) rotate(35) scale(460 320)">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(940 500) rotate(-25) scale(440 310)">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="cardSunset" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="55%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#be185d"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glowCyan)"/>
+  <rect width="1200" height="675" fill="url(#glowPurple)"/>
+
+  <!-- Subtle Grid -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200"/>
+    <path d="M120 0V675M240 0V675M360 0V675M480 0V675M600 0V675M720 0V675M840 0V675M960 0V675M1080 0V675"/>
+  </g>
+
+  <!-- Left Title Block -->
+  <rect x="76" y="88" width="278" height="36" rx="18" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <circle cx="100" cy="106" r="5" fill="#10b981"/>
+  <text x="116" y="112" fill="#7dd3fc" font-family="monospace" font-size="16" font-weight="700">playground.idebox.my.id</text>
+
+  <text x="76" y="200" fill="#f8fafc" font-family="sans-serif" font-size="60" font-weight="800" letter-spacing="-1.5">Idebox Playground</text>
+  <rect x="76" y="222" width="196" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <text x="76" y="272" fill="#cbd5e1" font-family="sans-serif" font-size="24" font-weight="500">Social Feed Space powered by Bun &amp; idebox-api</text>
+  <text x="76" y="308" fill="#94a3b8" font-family="sans-serif" font-size="19">Bun 1.4 • Vue 3 • Google Sign-In • Google Drive Media</text>
+
+  <!-- Feature Pills -->
+  <g font-family="monospace" font-size="15" font-weight="600">
+    <rect x="76" y="358" width="174" height="38" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="96" y="382" fill="#38bdf8">Google Sign-In</text>
+
+    <rect x="264" y="358" width="166" height="38" rx="10" fill="#0f172a" stroke="#8b5cf6" stroke-opacity="0.4"/>
+    <text x="284" y="382" fill="#c084fc">Styled Cards</text>
+
+    <rect x="444" y="358" width="174" height="38" rx="10" fill="#0f172a" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="464" y="382" fill="#34d399">Drive Storage</text>
+
+    <rect x="76" y="410" width="192" height="38" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.4"/>
+    <text x="96" y="434" fill="#fbbf24">Reactions &amp; Edit</text>
+
+    <rect x="282" y="410" width="176" height="38" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="302" y="434" fill="#7dd3fc">Infinite Scroll</text>
+
+    <rect x="472" y="410" width="146" height="38" rx="10" fill="#0f172a" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="492" y="434" fill="#34d399">Anti-Spam</text>
+  </g>
+
+  <!-- Right Social Feed Preview Card -->
+  <rect x="688" y="92" width="444" height="486" rx="18" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="688" y="92" width="444" height="46" rx="18" fill="#162036"/>
+  <rect x="688" y="120" width="444" height="18" fill="#162036"/>
+  <circle cx="716" cy="115" r="6" fill="#ef4444"/>
+  <circle cx="736" cy="115" r="6" fill="#f59e0b"/>
+  <circle cx="756" cy="115" r="6" fill="#10b981"/>
+  <text x="782" y="120" fill="#94a3b8" font-family="monospace" font-size="14">Bun.serve() — Social Feed</text>
+
+  <!-- Author Row -->
+  <circle cx="734" cy="176" r="20" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="727" y="182" fill="#7dd3fc" font-family="sans-serif" font-size="17" font-weight="700">B</text>
+  <text x="766" y="172" fill="#f8fafc" font-family="sans-serif" font-size="16" font-weight="700">Habibi (Bie77)</text>
+  <text x="766" y="192" fill="#64748b" font-family="monospace" font-size="12.5">Google Verified • Baru saja</text>
+
+  <!-- FB-style Gradient Status Box -->
+  <rect x="714" y="212" width="392" height="172" rx="14" fill="url(#cardSunset)"/>
+  <text x="910" y="292" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="800">Sharing ideas &amp; snapshots</text>
+  <text x="910" y="324" text-anchor="middle" fill="#ffffff" fill-opacity="0.9" font-family="sans-serif" font-size="17" font-weight="600">powered by Bun + Rust API ⚡</text>
+
+  <!-- Reaction Pills -->
+  <g font-family="sans-serif" font-size="13.5" font-weight="600">
+    <rect x="714" y="402" width="76" height="32" rx="16" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.5"/>
+    <text x="752" y="423" text-anchor="middle" fill="#7dd3fc">👍 12</text>
+
+    <rect x="800" y="402" width="76" height="32" rx="16" fill="#162036" stroke="#334155"/>
+    <text x="838" y="423" text-anchor="middle" fill="#cbd5e1">❤️ 8</text>
+
+    <rect x="886" y="402" width="76" height="32" rx="16" fill="#162036" stroke="#334155"/>
+    <text x="924" y="423" text-anchor="middle" fill="#cbd5e1">🔥 5</text>
+
+    <rect x="974" y="402" width="132" height="32" rx="16" fill="#162036" stroke="#334155"/>
+    <text x="1040" y="423" text-anchor="middle" fill="#94a3b8">💬 4 Komentar</text>
+  </g>
+
+  <!-- Comment Bar -->
+  <rect x="714" y="450" width="392" height="44" rx="10" fill="#111a2e" stroke="#1e293b"/>
+  <text x="732" y="477" fill="#94a3b8" font-family="sans-serif" font-size="13.5">Tulis komentar atau edit inline...</text>
+
+  <!-- Footer Status Banner -->
+  <rect x="714" y="510" width="392" height="44" rx="10" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.35"/>
+  <text x="734" y="537" fill="#34d399" font-family="monospace" font-size="14">✓ Podman + Caddy + Umami Analytics</text>
+
+  <!-- Bottom Repo Label -->
+  <text x="76" y="564" fill="#64748b" font-family="monospace" font-size="15">github.com/bie71/playground</text>
+</svg>
