@@ -79,11 +79,14 @@
     </template>
   </section>
 
-  <!-- 2. HTTP Header Parser -->
+  <!-- 2. HTTP Header Parser & Editor -->
   <section v-else-if="activeTool === 'http-header'" class="tool-panel">
     <div class="tool-toolbar">
-      <span class="pane-meta">Paste raw HTTP response / request headers untuk analisis instan</span>
-      <button type="button" class="tool-btn" @click="rawHeaders = ''">Clear</button>
+      <span class="pane-meta">Paste raw HTTP headers di kiri atau edit langsung Key/Value di kanan (sinkron 2 arah)</span>
+      <div class="toolbar-group">
+        <button type="button" class="tool-btn" :disabled="!rawHeaders" @click="copyText(rawHeaders, 'Raw headers disalin!')">Copy Raw</button>
+        <button type="button" class="tool-btn" @click="clearRawHeaders">Clear</button>
+      </div>
     </div>
     <div class="split-editor">
       <div class="editor-pane">
@@ -91,17 +94,25 @@
         <textarea v-model="rawHeaders" class="code-textarea" spellcheck="false" placeholder="HTTP/1.1 200 OK&#10;Content-Type: application/json; charset=utf-8&#10;Cache-Control: no-store"></textarea>
       </div>
       <div class="editor-pane">
-        <div class="pane-header"><span>Parsed Headers ({{ parsedHeaders.length }})</span><button type="button" class="mini-link-btn" :disabled="!parsedHeaders.length" @click="copyText(JSON.stringify(Object.fromEntries(parsedHeaders.map(h => [h.name, h.value])), null, 2))">Copy JSON</button></div>
-        <div class="tool-table-wrap" style="border:none;max-height:520px;overflow:auto">
-          <table class="tool-table">
-            <thead><tr><th>Header</th><th>Value</th></tr></thead>
-            <tbody>
-              <tr v-for="(h, i) in parsedHeaders" :key="i">
-                <td class="mono" style="color:var(--accent-cyan);white-space:nowrap">{{ h.name }}</td>
-                <td class="mono" style="word-break:break-all">{{ h.value }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="pane-header">
+          <span>Parsed Headers ({{ activeParsedHeaders.length }})</span>
+          <div class="pane-actions">
+            <button type="button" class="mini-link-btn" @click="addParsedHeaderRow">+ Header</button>
+            <button type="button" class="mini-link-btn" :disabled="!activeParsedHeaders.length" @click="copyText(JSON.stringify(Object.fromEntries(activeParsedHeaders.map(h => [h.name, h.value])), null, 2))">Copy JSON</button>
+          </div>
+        </div>
+        <div class="kv-editor" style="min-height:420px;max-height:560px">
+          <div class="kv-head kv-head-no-check">
+            <span>Header</span>
+            <span>Value</span>
+            <span></span>
+          </div>
+          <div v-for="(h, i) in headerEditRows" :key="i" class="kv-row kv-row-no-check">
+            <input v-model="h.name" class="tool-input mono kv-input" placeholder="Header Key (e.g. Content-Type)" @input="syncRawFromHeaderRows" />
+            <input v-model="h.value" class="tool-input mono kv-input" placeholder="Value" @input="syncRawFromHeaderRows" />
+            <button type="button" class="kv-del-btn" title="Hapus header" @click="removeParsedHeaderRow(i)">✕</button>
+          </div>
+          <button type="button" class="tool-btn kv-add-btn" @click="addParsedHeaderRow">+ Tambah Header</button>
         </div>
       </div>
     </div>
@@ -122,11 +133,14 @@
     </div>
   </section>
 
-  <!-- 4. URL Parser -->
+  <!-- 4. URL Parser & Editable Query Builder -->
   <section v-else-if="activeTool === 'url-parser'" class="tool-panel">
     <div class="tool-toolbar">
-      <input v-model="urlInput" class="tool-input mono" style="flex:1;min-width:260px" placeholder="https://contoh.id:8443/api/v1/search?q=vue&page=2#top" />
-      <button type="button" class="tool-btn" @click="urlInput = ''">Clear</button>
+      <input v-model="urlInput" class="tool-input mono" style="flex:1;min-width:260px" placeholder="https://contoh.id:8443/api/v1/search?q=vue%20js&page=2#top" />
+      <div class="toolbar-group">
+        <button type="button" class="tool-btn tool-btn-emerald" :disabled="!urlInput" @click="copyText(urlInput, 'URL disalin!')">Copy URL</button>
+        <button type="button" class="tool-btn" @click="clearUrlParser">Clear</button>
+      </div>
     </div>
     <div v-if="urlParsed.error" class="tool-alert tool-alert-error">{{ urlParsed.error }}</div>
     <template v-else-if="urlParsed.ok">
@@ -138,18 +152,29 @@
         <div class="info-card"><span class="info-label">Hash</span><span class="info-value">{{ urlParsed.hash || '—' }}</span></div>
         <div class="info-card"><span class="info-label">Origin</span><span class="info-value">{{ urlParsed.origin }}</span></div>
       </div>
-      <div class="tool-table-wrap">
-        <table class="tool-table">
-          <thead><tr><th>Query Key</th><th>Value</th><th>Aksi</th></tr></thead>
-          <tbody>
-            <tr v-for="(p, i) in urlParsed.params" :key="i">
-              <td class="mono" style="color:var(--accent-cyan)">{{ p[0] }}</td>
-              <td class="mono">{{ p[1] }}</td>
-              <td><button type="button" class="mini-link-btn" @click="copyText(p[1])">Copy</button></td>
-            </tr>
-            <tr v-if="!urlParsed.params.length"><td colspan="3" class="pane-meta">Tidak ada query parameter.</td></tr>
-          </tbody>
-        </table>
+      <div class="editor-pane">
+        <div class="pane-header">
+          <span>Query Parameters ({{ urlActiveParamCount }}) • Edit nilai asli (otomatis URL-encode ke bar URL)</span>
+          <button type="button" class="mini-link-btn" @click="addUrlParamRow">+ Param</button>
+        </div>
+        <div class="kv-editor" style="min-height:180px;max-height:420px">
+          <div class="kv-head">
+            <span></span>
+            <span>Query Key</span>
+            <span>Value (Decoded)</span>
+            <span></span>
+          </div>
+          <div v-for="(p, i) in urlParamRows" :key="i" class="kv-row" :class="{ disabled: !p.enabled }">
+            <input v-model="p.enabled" type="checkbox" title="Aktifkan/nonaktifkan parameter" @change="syncUrlParserFromParams" />
+            <input v-model="p.key" class="tool-input mono kv-input" placeholder="Key" @input="syncUrlParserFromParams" />
+            <input v-model="p.value" class="tool-input mono kv-input" placeholder="Value (tanpa perlu encode manual)" @input="syncUrlParserFromParams" />
+            <div class="kv-row-actions">
+              <button type="button" class="mini-link-btn" :disabled="!p.value" @click="copyText(p.value, 'Value disalin!')">Copy</button>
+              <button type="button" class="kv-del-btn" title="Hapus param" @click="removeUrlParamRow(i)">✕</button>
+            </div>
+          </div>
+          <button type="button" class="tool-btn kv-add-btn" @click="addUrlParamRow">+ Tambah Param</button>
+        </div>
       </div>
     </template>
   </section>
@@ -330,47 +355,125 @@
       <div class="editor-pane">
         <div class="pane-header">
           <div class="segmented-control">
-            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'params' }" @click="whReqTab = 'params'">Params ({{ whParams.length }})</button>
-            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'headers' }" @click="whReqTab = 'headers'">Headers ({{ whHeaderRows.filter(h => h.enabled && h.key).length }})</button>
+            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'params' }" @click="whReqTab = 'params'">Params ({{ whActiveParamCount }})</button>
+            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'headers' }" @click="whReqTab = 'headers'">Headers ({{ whActiveHeaderCount }})</button>
             <button type="button" class="seg-btn" :class="{ active: whReqTab === 'body' }" @click="whReqTab = 'body'">Body</button>
           </div>
-          <button v-if="whReqTab === 'body'" type="button" class="mini-link-btn" @click="beautifyWhBody">Beautify JSON</button>
-          <button v-else-if="whReqTab === 'headers'" type="button" class="mini-link-btn" @click="addWhHeader">+ Header</button>
-        </div>
-
-        <!-- Params Tab -->
-        <div v-if="whReqTab === 'params'" style="padding:0.85rem;overflow:auto;min-height:480px;max-height:660px">
-          <div v-if="!whParams.length" class="pane-meta">Tidak ada query parameter pada URL.</div>
-          <table v-else class="tool-table">
-            <thead><tr><th>Key</th><th>Value</th></tr></thead>
-            <tbody>
-              <tr v-for="(p, i) in whParams" :key="i">
-                <td class="mono" style="color:var(--accent-cyan)">{{ p[0] }}</td>
-                <td class="mono" style="word-break:break-all">{{ p[1] }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Headers Tab -->
-        <div v-else-if="whReqTab === 'headers'" style="padding:0.85rem;display:flex;flex-direction:column;gap:0.5rem;min-height:480px;max-height:660px;overflow:auto">
-          <div v-for="(h, idx) in whHeaderRows" :key="idx" style="display:flex;gap:0.45rem;align-items:center">
-            <input v-model="h.enabled" type="checkbox" />
-            <input v-model="h.key" class="tool-input mono" style="flex:1;padding:0.36rem 0.6rem" placeholder="Header Key (e.g. Authorization)" />
-            <input v-model="h.value" class="tool-input mono" style="flex:1.4;padding:0.36rem 0.6rem" placeholder="Value" />
-            <button type="button" class="mini-link-btn" style="color:#f87171" @click="whHeaderRows.splice(idx, 1)">✕</button>
+          <div v-if="whReqTab === 'params'" class="pane-actions">
+            <button type="button" class="mini-link-btn" @click="toggleWhParamsBulk">{{ whParamsBulk ? 'Key-Value' : 'Bulk Edit' }}</button>
+            <button v-if="!whParamsBulk" type="button" class="mini-link-btn" @click="addWhParam">+ Param</button>
           </div>
-          <button type="button" class="tool-btn" style="align-self:start;padding:0.35rem 0.7rem;font-size:0.8rem" @click="addWhHeader">+ Tambah Header</button>
+          <div v-else-if="whReqTab === 'headers'" class="pane-actions">
+            <button type="button" class="mini-link-btn" @click="toggleWhHeadersBulk">{{ whHeadersBulk ? 'Key-Value' : 'Bulk Edit' }}</button>
+            <button v-if="!whHeadersBulk" type="button" class="mini-link-btn" @click="addWhHeader">+ Header</button>
+          </div>
+          <div v-else class="pane-actions">
+            <button v-if="whBodyMode === 'raw'" type="button" class="mini-link-btn" @click="beautifyWhBody">Beautify JSON</button>
+            <button v-else type="button" class="mini-link-btn" @click="addWhFormRow">+ Field</button>
+          </div>
         </div>
 
-        <!-- Body Tab -->
-        <JsonCodeEditor
-          v-else
-          v-model="whBody"
-          highlight="auto"
-          style="height:clamp(480px, 60vh, 660px)"
-          placeholder='{"key":"value"}'
-        />
+        <!-- Params Tab (Editable Postman-style, synced 2-way with URL) -->
+        <template v-if="whReqTab === 'params'">
+          <div v-if="whParamsBulk" class="kv-bulk-wrap">
+            <div class="kv-subbar">
+              <span class="pane-meta">Format: <code>key=value</code> per baris (awali <code>//</code> untuk nonaktif). Otomatis encode ke URL.</span>
+            </div>
+            <textarea
+              v-model="whParamsBulkText"
+              class="code-textarea"
+              style="min-height:440px;max-height:620px;border:none"
+              spellcheck="false"
+              placeholder="q=hello world&#10;page=1&#10;//debug=true"
+              @input="applyWhParamsBulk"
+            ></textarea>
+          </div>
+          <div v-else class="kv-editor" style="min-height:480px;max-height:660px">
+            <div class="kv-subbar">
+              <span class="pane-meta">Edit key/value asli (decoded) — otomatis ter-encode ke kolom URL di atas.</span>
+            </div>
+            <div class="kv-head">
+              <span></span>
+              <span>Key</span>
+              <span>Value (Decoded)</span>
+              <span></span>
+            </div>
+            <div v-for="(p, idx) in whParamRows" :key="idx" class="kv-row" :class="{ disabled: !p.enabled }">
+              <input v-model="p.enabled" type="checkbox" title="Aktifkan/nonaktifkan param" @change="syncWhUrlFromParams" />
+              <input v-model="p.key" class="tool-input mono kv-input" placeholder="Param Key (e.g. search)" @input="syncWhUrlFromParams" />
+              <input v-model="p.value" class="tool-input mono kv-input" placeholder="Value (tanpa perlu URL-encode)" @input="syncWhUrlFromParams" />
+              <button type="button" class="kv-del-btn" title="Hapus param" @click="removeWhParam(idx)">✕</button>
+            </div>
+            <button type="button" class="tool-btn kv-add-btn" @click="addWhParam">+ Tambah Param</button>
+          </div>
+        </template>
+
+        <!-- Headers Tab (Editable Postman-style + Bulk Edit) -->
+        <template v-else-if="whReqTab === 'headers'">
+          <div v-if="whHeadersBulk" class="kv-bulk-wrap">
+            <div class="kv-subbar">
+              <span class="pane-meta">Format: <code>Key: Value</code> per baris (awali <code>//</code> untuk nonaktif).</span>
+            </div>
+            <textarea
+              v-model="whHeadersBulkText"
+              class="code-textarea"
+              style="min-height:440px;max-height:620px;border:none"
+              spellcheck="false"
+              placeholder="Content-Type: application/json&#10;Authorization: Bearer token&#10;//X-Debug: 1"
+              @input="applyWhHeadersBulk"
+            ></textarea>
+          </div>
+          <div v-else class="kv-editor" style="min-height:480px;max-height:660px">
+            <div class="kv-head">
+              <span></span>
+              <span>Header Key</span>
+              <span>Value</span>
+              <span></span>
+            </div>
+            <div v-for="(h, idx) in whHeaderRows" :key="idx" class="kv-row" :class="{ disabled: !h.enabled }">
+              <input v-model="h.enabled" type="checkbox" title="Aktifkan/nonaktifkan header" />
+              <input v-model="h.key" class="tool-input mono kv-input" placeholder="Header Key (e.g. Authorization)" />
+              <input v-model="h.value" class="tool-input mono kv-input" placeholder="Value" />
+              <button type="button" class="kv-del-btn" title="Hapus header" @click="removeWhHeader(idx)">✕</button>
+            </div>
+            <button type="button" class="tool-btn kv-add-btn" @click="addWhHeader">+ Tambah Header</button>
+          </div>
+        </template>
+
+        <!-- Body Tab (Raw JSON/Text & Editable x-www-form-urlencoded) -->
+        <template v-else>
+          <div class="kv-subbar" style="justify-content:space-between">
+            <div class="segmented-control">
+              <button type="button" class="seg-btn" :class="{ active: whBodyMode === 'raw' }" @click="switchWhBodyMode('raw')">Raw (JSON / Text)</button>
+              <button type="button" class="seg-btn" :class="{ active: whBodyMode === 'urlencoded' }" @click="switchWhBodyMode('urlencoded')">x-www-form-urlencoded ({{ whActiveFormCount }})</button>
+            </div>
+            <span v-if="['GET', 'HEAD'].includes(whMethod)" class="pane-meta" style="color:var(--accent-amber)">
+              {{ whMethod }} tidak mengirim body saat Send
+            </span>
+          </div>
+          <JsonCodeEditor
+            v-if="whBodyMode === 'raw'"
+            v-model="whBody"
+            highlight="auto"
+            style="height:clamp(436px, 55vh, 616px)"
+            placeholder='{"key":"value"}'
+          />
+          <div v-else class="kv-editor" style="min-height:436px;max-height:616px">
+            <div class="kv-head">
+              <span></span>
+              <span>Key</span>
+              <span>Value (Decoded)</span>
+              <span></span>
+            </div>
+            <div v-for="(f, idx) in whFormRows" :key="idx" class="kv-row" :class="{ disabled: !f.enabled }">
+              <input v-model="f.enabled" type="checkbox" title="Aktifkan/nonaktifkan field" />
+              <input v-model="f.key" class="tool-input mono kv-input" placeholder="Field Key (e.g. grant_type)" />
+              <input v-model="f.value" class="tool-input mono kv-input" placeholder="Value (otomatis URL-encode saat dikirim)" />
+              <button type="button" class="kv-del-btn" title="Hapus field" @click="removeWhFormRow(idx)">✕</button>
+            </div>
+            <button type="button" class="tool-btn kv-add-btn" @click="addWhFormRow">+ Tambah Field</button>
+          </div>
+        </template>
       </div>
 
       <!-- Response Pane -->
@@ -413,7 +516,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import JsonCodeView from './JsonCodeView.vue';
 import JsonCodeEditor from './JsonCodeEditor.vue';
 import { useToolCopy } from './useToolCopy';
@@ -510,18 +613,86 @@ const signJwt = async () => {
   } catch (e) { jwtSignedOut.value = `Error: ${e.message}`; }
 };
 
-/* ---- 2. HTTP Header Parser ---- */
+/* ---- Shared URL Query Helpers (2-way sync decoded <-> URL-encoded) ---- */
+const extractQueryEntries = (rawUrl) => {
+  const str = (rawUrl || '').trim();
+  if (!str) return [];
+  const hashIdx = str.indexOf('#');
+  const beforeHash = hashIdx >= 0 ? str.slice(0, hashIdx) : str;
+  const qIdx = beforeHash.indexOf('?');
+  if (qIdx < 0) return [];
+  const qs = beforeHash.slice(qIdx + 1);
+  if (!qs) return [];
+  return [...new URLSearchParams(qs).entries()];
+};
+
+const buildUrlWithParams = (rawUrl, rows) => {
+  const str = rawUrl || '';
+  const hashIdx = str.indexOf('#');
+  const hash = hashIdx >= 0 ? str.slice(hashIdx) : '';
+  const beforeHash = hashIdx >= 0 ? str.slice(0, hashIdx) : str;
+  const qIdx = beforeHash.indexOf('?');
+  const base = qIdx >= 0 ? beforeHash.slice(0, qIdx) : beforeHash;
+
+  const encodedPairs = rows
+    .filter((r) => r.enabled && (r.key !== '' || r.value !== ''))
+    .map((r) => `${encodeURIComponent(r.key)}=${encodeURIComponent(r.value)}`);
+
+  if (!encodedPairs.length) return `${base}${hash}`;
+  return `${base}?${encodedPairs.join('&')}${hash}`;
+};
+
+/* ---- 2. HTTP Header Parser & Editor ---- */
 const rawHeaders = ref('');
-const parsedHeaders = computed(() =>
-  rawHeaders.value
+const headerEditRows = ref([{ name: '', value: '' }]);
+let isSyncingRawHeaders = false;
+
+const activeParsedHeaders = computed(() =>
+  headerEditRows.value.filter((h) => h.name.trim() !== '')
+);
+
+watch(rawHeaders, (val) => {
+  if (isSyncingRawHeaders) return;
+  const rows = val
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.includes(':'))
     .map((l) => {
       const idx = l.indexOf(':');
       return { name: l.slice(0, idx).trim(), value: l.slice(idx + 1).trim() };
-    })
-);
+    });
+  headerEditRows.value = rows.length ? rows : [{ name: '', value: '' }];
+});
+
+const syncRawFromHeaderRows = () => {
+  isSyncingRawHeaders = true;
+  const lines = rawHeaders.value.split(/\r?\n/);
+  const prefixLines = [];
+  for (const line of lines) {
+    if (line.trim() && !line.includes(':')) prefixLines.push(line);
+    else if (line.includes(':')) break;
+  }
+  const headerLines = headerEditRows.value
+    .filter((h) => h.name.trim() !== '' || h.value.trim() !== '')
+    .map((h) => `${h.name.trim()}: ${h.value}`);
+  rawHeaders.value = [...prefixLines, ...headerLines].join('\n');
+  nextTick(() => { isSyncingRawHeaders = false; });
+};
+
+const addParsedHeaderRow = () => {
+  headerEditRows.value.push({ name: '', value: '' });
+};
+
+const removeParsedHeaderRow = (idx) => {
+  headerEditRows.value.splice(idx, 1);
+  if (!headerEditRows.value.length) headerEditRows.value.push({ name: '', value: '' });
+  syncRawFromHeaderRows();
+};
+
+const clearRawHeaders = () => {
+  rawHeaders.value = '';
+  headerEditRows.value = [{ name: '', value: '' }];
+};
 
 /* ---- 3. User-Agent Parser ---- */
 const uaInput = ref('');
@@ -537,8 +708,15 @@ const uaInfo = computed(() => {
   return { browser, engine, os, device };
 });
 
-/* ---- 4. URL Parser ---- */
+/* ---- 4. URL Parser & Editable Query Builder ---- */
 const urlInput = ref('');
+const urlParamRows = ref([{ enabled: true, key: '', value: '' }]);
+let isSyncingUrlParser = false;
+
+const urlActiveParamCount = computed(() =>
+  urlParamRows.value.filter((p) => p.enabled && (p.key !== '' || p.value !== '')).length
+);
+
 const urlParsed = computed(() => {
   if (!urlInput.value.trim()) return {};
   try {
@@ -546,6 +724,38 @@ const urlParsed = computed(() => {
     return { ok: true, protocol: u.protocol, hostname: u.hostname, port: u.port, pathname: u.pathname, hash: u.hash, origin: u.origin, params: [...u.searchParams.entries()] };
   } catch (e) { return { error: `URL tidak valid: ${e.message}` }; }
 });
+
+watch(urlInput, (newUrl) => {
+  if (isSyncingUrlParser) return;
+  const entries = extractQueryEntries(newUrl);
+  const disabledRows = urlParamRows.value.filter((r) => !r.enabled && (r.key !== '' || r.value !== ''));
+  const nextRows = [
+    ...entries.map(([key, value]) => ({ enabled: true, key, value })),
+    ...disabledRows,
+  ];
+  urlParamRows.value = nextRows.length ? nextRows : [{ enabled: true, key: '', value: '' }];
+});
+
+const syncUrlParserFromParams = () => {
+  isSyncingUrlParser = true;
+  urlInput.value = buildUrlWithParams(urlInput.value, urlParamRows.value);
+  nextTick(() => { isSyncingUrlParser = false; });
+};
+
+const addUrlParamRow = () => {
+  urlParamRows.value.push({ enabled: true, key: '', value: '' });
+};
+
+const removeUrlParamRow = (idx) => {
+  urlParamRows.value.splice(idx, 1);
+  if (!urlParamRows.value.length) urlParamRows.value.push({ enabled: true, key: '', value: '' });
+  syncUrlParserFromParams();
+};
+
+const clearUrlParser = () => {
+  urlInput.value = '';
+  urlParamRows.value = [{ enabled: true, key: '', value: '' }];
+};
 
 /* ---- 5. Cookie Tool ---- */
 const cookieInput = ref('');
@@ -662,9 +872,16 @@ const whMode = ref('proxy');
 const whFollowRedirects = ref(true);
 const whMethod = ref('GET');
 const whUrl = ref('');
+const whParamRows = ref([{ enabled: true, key: '', value: '' }]);
+const whParamsBulk = ref(false);
+const whParamsBulkText = ref('');
 const whHeaderRows = ref([{ enabled: true, key: '', value: '' }]);
+const whHeadersBulk = ref(false);
+const whHeadersBulkText = ref('');
+const whBodyMode = ref('raw');
 const whBody = ref('');
-const whReqTab = ref('headers');
+const whFormRows = ref([{ enabled: true, key: '', value: '' }]);
+const whReqTab = ref('params');
 const whResTab = ref('body');
 const whResponse = ref('');
 const whResHeaders = ref([]);
@@ -675,11 +892,146 @@ const whResSize = ref('');
 const whLoading = ref(false);
 const showCurlImport = ref(false);
 const whCurlPaste = ref('');
+let isSyncingWhUrl = false;
 
-const whParams = computed(() => {
-  try { return [...new URL(whUrl.value.trim()).searchParams.entries()]; }
-  catch { return []; }
+const whActiveParamCount = computed(() =>
+  whParamRows.value.filter((p) => p.enabled && (p.key !== '' || p.value !== '')).length
+);
+const whActiveHeaderCount = computed(() =>
+  whHeaderRows.value.filter((h) => h.enabled && h.key.trim() !== '').length
+);
+const whActiveFormCount = computed(() =>
+  whFormRows.value.filter((f) => f.enabled && (f.key !== '' || f.value !== '')).length
+);
+
+const effectiveWhBody = computed(() => {
+  if (whBodyMode.value === 'urlencoded') {
+    const sp = new URLSearchParams();
+    whFormRows.value.forEach((f) => {
+      if (f.enabled && (f.key !== '' || f.value !== '')) sp.append(f.key, f.value);
+    });
+    return sp.toString();
+  }
+  return whBody.value;
 });
+
+watch(whUrl, (newUrl) => {
+  if (isSyncingWhUrl) return;
+  const entries = extractQueryEntries(newUrl);
+  const disabledRows = whParamRows.value.filter((r) => !r.enabled && (r.key !== '' || r.value !== ''));
+  const nextRows = [
+    ...entries.map(([key, value]) => ({ enabled: true, key, value })),
+    ...disabledRows,
+  ];
+  whParamRows.value = nextRows.length ? nextRows : [{ enabled: true, key: '', value: '' }];
+  if (whParamsBulk.value) {
+    whParamsBulkText.value = serializeKvBulk(whParamRows.value, '=');
+  }
+});
+
+const syncWhUrlFromParams = () => {
+  isSyncingWhUrl = true;
+  whUrl.value = buildUrlWithParams(whUrl.value, whParamRows.value);
+  nextTick(() => { isSyncingWhUrl = false; });
+};
+
+const addWhParam = () => {
+  whParamRows.value.push({ enabled: true, key: '', value: '' });
+};
+
+const removeWhParam = (idx) => {
+  whParamRows.value.splice(idx, 1);
+  if (!whParamRows.value.length) whParamRows.value.push({ enabled: true, key: '', value: '' });
+  syncWhUrlFromParams();
+};
+
+const serializeKvBulk = (rows, sep) =>
+  rows
+    .filter((r) => r.key !== '' || r.value !== '')
+    .map((r) => `${r.enabled ? '' : '//'}${r.key}${sep}${r.value}`)
+    .join('\n');
+
+const parseKvBulk = (text, sep) => {
+  const rows = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const enabled = !line.startsWith('//');
+      const clean = enabled ? line : line.slice(2).trim();
+      const idx = clean.indexOf(sep);
+      if (idx === -1) {
+        const alt = sep === '=' ? ':' : '=';
+        const altIdx = clean.indexOf(alt);
+        if (altIdx === -1) return { enabled, key: clean, value: '' };
+        return { enabled, key: clean.slice(0, altIdx).trim(), value: clean.slice(altIdx + 1).trim() };
+      }
+      return {
+        enabled,
+        key: sep === ':' ? clean.slice(0, idx).trim() : clean.slice(0, idx),
+        value: sep === ':' ? clean.slice(idx + 1).trim() : clean.slice(idx + 1),
+      };
+    });
+  return rows.length ? rows : [{ enabled: true, key: '', value: '' }];
+};
+
+const toggleWhParamsBulk = () => {
+  if (!whParamsBulk.value) {
+    whParamsBulkText.value = serializeKvBulk(whParamRows.value, '=');
+  }
+  whParamsBulk.value = !whParamsBulk.value;
+};
+
+const applyWhParamsBulk = () => {
+  whParamRows.value = parseKvBulk(whParamsBulkText.value, '=');
+  syncWhUrlFromParams();
+};
+
+const toggleWhHeadersBulk = () => {
+  if (!whHeadersBulk.value) {
+    whHeadersBulkText.value = serializeKvBulk(whHeaderRows.value, ': ');
+  }
+  whHeadersBulk.value = !whHeadersBulk.value;
+};
+
+const applyWhHeadersBulk = () => {
+  whHeaderRows.value = parseKvBulk(whHeadersBulkText.value, ':');
+};
+
+const addWhHeader = () => {
+  whHeaderRows.value.push({ enabled: true, key: '', value: '' });
+};
+
+const removeWhHeader = (idx) => {
+  whHeaderRows.value.splice(idx, 1);
+  if (!whHeaderRows.value.length) whHeaderRows.value.push({ enabled: true, key: '', value: '' });
+};
+
+const addWhFormRow = () => {
+  whFormRows.value.push({ enabled: true, key: '', value: '' });
+};
+
+const removeWhFormRow = (idx) => {
+  whFormRows.value.splice(idx, 1);
+  if (!whFormRows.value.length) whFormRows.value.push({ enabled: true, key: '', value: '' });
+};
+
+const switchWhBodyMode = (mode) => {
+  if (whBodyMode.value === mode) return;
+  if (mode === 'urlencoded') {
+    const raw = whBody.value.trim();
+    if (raw && !raw.startsWith('{') && !raw.startsWith('[')) {
+      const entries = [...new URLSearchParams(raw).entries()];
+      if (entries.length) {
+        whFormRows.value = entries.map(([key, value]) => ({ enabled: true, key, value }));
+      }
+    }
+  } else {
+    const serialized = effectiveWhBody.value;
+    if (serialized) whBody.value = serialized;
+  }
+  whBodyMode.value = mode;
+};
 
 const whStatusBadgeStyle = computed(() => {
   const isSuccess = whStatusCode.value >= 200 && whStatusCode.value < 300;
@@ -700,10 +1052,6 @@ const whStatusBadgeStyle = computed(() => {
   return { ...base, background: 'rgba(239, 68, 68, 0.16)', borderColor: 'rgba(239, 68, 68, 0.45)', color: '#ef4444' };
 });
 
-const addWhHeader = () => {
-  whHeaderRows.value.push({ enabled: true, key: '', value: '' });
-};
-
 const beautifyWhBody = () => {
   try { whBody.value = JSON.stringify(JSON.parse(whBody.value), null, 2); }
   catch { toastStore.showToast('Body bukan JSON valid.'); }
@@ -711,9 +1059,14 @@ const beautifyWhBody = () => {
 
 const clearWebhook = () => {
   whMethod.value = 'GET';
+  whParamRows.value = [{ enabled: true, key: '', value: '' }];
+  whParamsBulkText.value = '';
   whUrl.value = '';
   whHeaderRows.value = [{ enabled: true, key: '', value: '' }];
+  whHeadersBulkText.value = '';
+  whBodyMode.value = 'raw';
   whBody.value = '';
+  whFormRows.value = [{ enabled: true, key: '', value: '' }];
   whResponse.value = '';
   whResHeaders.value = [];
   whStatus.value = '';
@@ -752,6 +1105,7 @@ const importCurlCommand = (rawCmd) => {
   let url = '';
   const headers = [];
   const dataParts = [];
+  let hasUrlencodeFlag = false;
 
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
@@ -768,6 +1122,7 @@ const importCurlCommand = (rawCmd) => {
     } else if (t === '-A' || t === '--user-agent') {
       headers.push({ enabled: true, key: 'User-Agent', value: tokens[++i] || '' });
     } else if (['-d', '--data', '--data-raw', '--data-binary', '--data-urlencode'].includes(t)) {
+      if (t === '--data-urlencode') hasUrlencodeFlag = true;
       dataParts.push(tokens[++i] || '');
     } else if (t === '-L' || t === '--location') {
       whFollowRedirects.value = true;
@@ -784,17 +1139,44 @@ const importCurlCommand = (rawCmd) => {
   }
 
   whMethod.value = method || (dataParts.length ? 'POST' : 'GET');
+  whParamRows.value = [];
   whUrl.value = url;
+  const parsedUrlEntries = extractQueryEntries(url);
+  whParamRows.value = parsedUrlEntries.length
+    ? parsedUrlEntries.map(([key, value]) => ({ enabled: true, key, value }))
+    : [{ enabled: true, key: '', value: '' }];
   whHeaderRows.value = headers.length ? headers : [{ enabled: true, key: '', value: '' }];
+  if (whParamsBulk.value) whParamsBulkText.value = serializeKvBulk(whParamRows.value, '=');
+  if (whHeadersBulk.value) whHeadersBulkText.value = serializeKvBulk(whHeaderRows.value, ': ');
+
   const combinedBody = dataParts.join('&');
-  try {
-    whBody.value = combinedBody ? JSON.stringify(JSON.parse(combinedBody), null, 2) : '';
-  } catch {
+  const ctHeader = headers.find((h) => h.key.toLowerCase() === 'content-type')?.value?.toLowerCase() || '';
+  const isUrlencodedBody = combinedBody && (ctHeader.includes('application/x-www-form-urlencoded') || hasUrlencodeFlag);
+
+  if (isUrlencodedBody) {
+    whBodyMode.value = 'urlencoded';
+    const formEntries = [...new URLSearchParams(combinedBody).entries()];
+    whFormRows.value = formEntries.length
+      ? formEntries.map(([key, value]) => ({ enabled: true, key, value }))
+      : [{ enabled: true, key: '', value: '' }];
     whBody.value = combinedBody;
+  } else {
+    whBodyMode.value = 'raw';
+    whFormRows.value = [{ enabled: true, key: '', value: '' }];
+    try {
+      whBody.value = combinedBody ? JSON.stringify(JSON.parse(combinedBody), null, 2) : '';
+    } catch {
+      whBody.value = combinedBody;
+    }
   }
-  whReqTab.value = combinedBody ? 'body' : 'headers';
+
+  whReqTab.value = combinedBody ? 'body' : (parsedUrlEntries.length ? 'params' : 'headers');
   showCurlImport.value = false;
-  toastStore.showToast(`cURL di-import: ${whMethod.value} ${new URL(url).hostname}`);
+  try {
+    toastStore.showToast(`cURL di-import: ${whMethod.value} ${new URL(url).hostname}`);
+  } catch {
+    toastStore.showToast(`cURL di-import: ${whMethod.value}`);
+  }
 };
 
 const onWhUrlPaste = (e) => {
@@ -815,11 +1197,19 @@ const onCurlBoxPaste = (e) => {
 const copyAsCurl = () => {
   if (!whUrl.value.trim()) return;
   const parts = [`curl -X ${whMethod.value} '${whUrl.value.trim()}'`];
+  let hasContentType = false;
   whHeaderRows.value.forEach((h) => {
-    if (h.enabled && h.key.trim()) parts.push(`-H '${h.key.trim()}: ${h.value}'`);
+    if (h.enabled && h.key.trim()) {
+      if (h.key.trim().toLowerCase() === 'content-type') hasContentType = true;
+      parts.push(`-H '${h.key.trim()}: ${h.value}'`);
+    }
   });
-  if (!['GET', 'HEAD'].includes(whMethod.value) && whBody.value.trim()) {
-    parts.push(`-d '${whBody.value.replace(/'/g, "'\\''")}'`);
+  const bodyStr = effectiveWhBody.value;
+  if (!['GET', 'HEAD'].includes(whMethod.value) && bodyStr.trim()) {
+    if (whBodyMode.value === 'urlencoded' && !hasContentType) {
+      parts.push(`-H 'Content-Type: application/x-www-form-urlencoded'`);
+    }
+    parts.push(`-d '${bodyStr.replace(/'/g, "'\\''")}'`);
   }
   copyText(parts.join(' \\\n  '), 'Perintah cURL disalin!');
 };
@@ -838,9 +1228,19 @@ const sendWebhook = async () => {
   try {
     const targetUrl = whUrl.value.trim();
     const hdrs = {};
+    let hasContentType = false;
     whHeaderRows.value.forEach((h) => {
-      if (h.enabled && h.key.trim()) hdrs[h.key.trim()] = h.value;
+      if (h.enabled && h.key.trim()) {
+        if (h.key.trim().toLowerCase() === 'content-type') hasContentType = true;
+        hdrs[h.key.trim()] = h.value;
+      }
     });
+
+    const bodyStr = effectiveWhBody.value;
+    const includeBody = !['GET', 'HEAD'].includes(whMethod.value) && Boolean(bodyStr);
+    if (includeBody && whBodyMode.value === 'urlencoded' && !hasContentType) {
+      hdrs['Content-Type'] = 'application/x-www-form-urlencoded';
+    }
 
     if (whMode.value === 'proxy') {
       const proxyPayload = {
@@ -849,8 +1249,8 @@ const sendWebhook = async () => {
         headers: hdrs,
         follow_redirects: whFollowRedirects.value,
       };
-      if (!['GET', 'HEAD'].includes(whMethod.value) && whBody.value) {
-        proxyPayload.body = whBody.value;
+      if (includeBody) {
+        proxyPayload.body = bodyStr;
       }
 
       const proxyRes = await fetch(API_PROXY_URL, {
@@ -881,7 +1281,7 @@ const sendWebhook = async () => {
     }
 
     const opts = { method: whMethod.value, headers: hdrs };
-    if (!['GET', 'HEAD'].includes(whMethod.value) && whBody.value) opts.body = whBody.value;
+    if (includeBody) opts.body = bodyStr;
     const res = await fetch(targetUrl, opts);
     whStatusCode.value = res.status;
     whStatus.value = `${res.status} ${res.statusText}`;
@@ -904,3 +1304,93 @@ const sendWebhook = async () => {
   }
 };
 </script>
+
+<style scoped>
+.kv-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
+  overflow: auto;
+}
+
+.kv-bulk-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.kv-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--bg-surface-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.kv-editor > .kv-subbar {
+  margin: -0.75rem -0.85rem 0.25rem;
+}
+
+.kv-head,
+.kv-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.kv-head-no-check,
+.kv-row-no-check {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+}
+
+.kv-head {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  padding: 0 0.1rem 0.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.kv-row.disabled {
+  opacity: 0.52;
+}
+
+.kv-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.38rem 0.6rem;
+  font-size: 0.84rem;
+}
+
+.kv-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.kv-del-btn {
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+  color: #f87171;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.kv-del-btn:hover {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.kv-add-btn {
+  align-self: start;
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.72rem;
+  font-size: 0.8rem;
+}
+</style>
