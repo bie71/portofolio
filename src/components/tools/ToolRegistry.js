@@ -55,7 +55,7 @@ export const TOOLS_CATALOG = [
   { id: 'mime-lookup', category: 'web', badge: 'MIM', name: 'MIME Type Lookup', desc: 'Cari Content-Type / MIME type berdasarkan ekstensi atau sebaliknya', keywords: 'mime type content-type extension' },
   { id: 'ip-cidr', category: 'web', badge: 'IP', name: 'IPv4 / CIDR Subnet Calculator', desc: 'Hitung subnet mask, network, broadcast, host range, dan jumlah host', keywords: 'ip ipv4 cidr subnet mask broadcast range' },
   { id: 'port-ref', category: 'web', badge: 'PRT', name: 'Common Port Reference', desc: 'Referensi cepat port TCP/UDP layanan umum & keamanan jaringan', keywords: 'port tcp udp ssh http https postgres mysql redis' },
-  { id: 'webhook-test', category: 'web', badge: 'REQ', name: 'HTTP Client / Webhook Tester (Import cURL)', desc: 'Paste cURL otomatis jadi request ala Postman (Params, Headers, Body) & kirim dari browser', keywords: 'webhook callback http client postman fetch api tester curl import request' },
+  { id: 'webhook-test', category: 'web', badge: 'REQ', name: 'HTTP / gRPC Client (Postman-style + Import cURL)', desc: 'Multi-tab HTTP & gRPC Client ala Postman — Import cURL, Params, Headers, Body (Raw, form-data, Binary, GraphQL) & Unary gRPC', keywords: 'webhook callback http client postman fetch api tester curl import request tab tabs multi graphql form-data binary grpc proto reflection' },
 
   // ---- 4. Data & Format Data ----
   { id: 'timestamp-tool', category: 'data', badge: 'TS', name: 'Timestamp ↔ Tanggal (WIB/WITA/WIT)', desc: 'Konversi Unix, ISO 8601, RFC 2822, zona waktu ID, dan countdown', keywords: 'timestamp unix epoch iso rfc wib wita wit date' },

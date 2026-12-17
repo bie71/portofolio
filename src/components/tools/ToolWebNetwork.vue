@@ -277,70 +277,376 @@
     </div>
   </section>
 
-  <!-- 9. HTTP Client / Webhook Tester (Postman-style + Auto Import cURL) -->
+  <!-- 9. HTTP Client / Webhook Tester (Postman-style Multi-Tab + Auto Import cURL) -->
   <section v-else-if="activeTool === 'webhook-test'" class="tool-panel">
+    <!-- Postman-style Request Tabs Bar -->
+    <div class="wh-tabs-bar">
+      <div class="wh-tabs-list" role="tablist" aria-label="Request Tabs">
+        <div
+          v-for="(tab, idx) in whTabs"
+          :key="tab.id"
+          role="tab"
+          tabindex="0"
+          class="wh-tab"
+          :class="{ active: tab.id === activeWhTab.id }"
+          :aria-selected="tab.id === activeWhTab.id"
+          :title="getWhTabTooltip(tab, idx)"
+          @click="selectWhTab(tab.id)"
+          @keydown.enter.self="selectWhTab(tab.id)"
+          @auxclick.middle.prevent="closeWhTab(tab.id)"
+        >
+          <span
+            class="wh-tab-method mono"
+            :style="{ color: tab.protocol === 'grpc' ? '#c084fc' : whMethodColor(tab.method) }"
+          >{{ tab.protocol === 'grpc' ? 'gRPC' : tab.method }}</span>
+          <input
+            v-if="editingWhTabId === tab.id"
+            ref="whTabRenameInput"
+            v-model="tab.name"
+            type="text"
+            class="wh-tab-rename-input"
+            :placeholder="`Request ${idx + 1}`"
+            @click.stop
+            @blur="finishRenameWhTab"
+            @keydown.enter.prevent="finishRenameWhTab"
+            @keydown.esc.prevent="finishRenameWhTab"
+          />
+          <span
+            v-else
+            class="wh-tab-title"
+            @dblclick.stop="startRenameWhTab(tab.id)"
+          >{{ getWhTabLabel(tab, idx) }}</span>
+          <span v-if="tab.loading" class="wh-tab-spinner" title="Mengirim request..."></span>
+          <button
+            v-if="whTabs.length > 1"
+            type="button"
+            class="wh-tab-close"
+            title="Tutup tab"
+            aria-label="Tutup tab"
+            @click.stop="closeWhTab(tab.id)"
+          >✕</button>
+        </div>
+      </div>
+
+      <div class="wh-tabs-actions">
+        <button
+          type="button"
+          class="wh-tab-add-btn"
+          title="Tambah tab HTTP request baru"
+          @click="addWhTab()"
+        >+ Tab</button>
+        <button
+          type="button"
+          class="wh-tab-add-btn wh-tab-add-curl"
+          title="Buat tab baru &amp; langsung import cURL"
+          @click="addWhTab({ openCurl: true })"
+        >+ cURL</button>
+        <button
+          type="button"
+          class="wh-tab-add-btn wh-tab-add-grpc"
+          title="Buat tab gRPC baru (Unary RPC + .proto / Server Reflection)"
+          @click="addWhTab({ protocol: 'grpc' })"
+        >+ gRPC</button>
+      </div>
+    </div>
+
     <div class="tool-toolbar" style="padding-bottom:0.65rem;margin-bottom:0.65rem">
       <div class="toolbar-group">
         <div class="segmented-control">
-          <button type="button" class="seg-btn" :class="{ active: whMode === 'proxy' }" @click="whMode = 'proxy'">
-            Proxy (Bypass CORS)
+          <button type="button" class="seg-btn" :class="{ active: activeWhTab.protocol === 'http' }" @click="activeWhTab.protocol = 'http'">
+            HTTP
           </button>
-          <button type="button" class="seg-btn" :class="{ active: whMode === 'direct' }" @click="whMode = 'direct'">
-            Direct (Browser)
+          <button type="button" class="seg-btn" :class="{ active: activeWhTab.protocol === 'grpc' }" @click="activeWhTab.protocol = 'grpc'">
+            gRPC
           </button>
         </div>
-        <label v-if="whMode === 'proxy'" class="checkbox-label" style="margin-left:0.35rem">
-          <input v-model="whFollowRedirects" type="checkbox" /> Follow Redirects
-        </label>
+
+        <template v-if="activeWhTab.protocol === 'http'">
+          <div class="segmented-control">
+            <button type="button" class="seg-btn" :class="{ active: activeWhTab.mode === 'proxy' }" @click="activeWhTab.mode = 'proxy'">
+              Proxy (Bypass CORS)
+            </button>
+            <button type="button" class="seg-btn" :class="{ active: activeWhTab.mode === 'direct' }" @click="activeWhTab.mode = 'direct'">
+              Direct (Browser)
+            </button>
+          </div>
+          <label v-if="activeWhTab.mode === 'proxy'" class="checkbox-label" style="margin-left:0.35rem">
+            <input v-model="activeWhTab.followRedirects" type="checkbox" /> Follow Redirects
+          </label>
+        </template>
+
+        <template v-else>
+          <label class="checkbox-label" style="margin-left:0.35rem">
+            <input v-model="activeWhTab.grpcTls" type="checkbox" /> TLS (HTTPS / h2)
+          </label>
+        </template>
       </div>
       <span class="pane-meta">
-        {{ whMode === 'proxy' ? 'Via api.idebox.my.id/v1/proxy • Tanpa simpan data' : 'Langsung dari browser • Zero proxy' }}
+        <template v-if="activeWhTab.protocol === 'grpc'">
+          Via api.idebox.my.id/v1/grpc • Unary RPC (HTTP/2) • Tanpa simpan data
+        </template>
+        <template v-else>
+          {{ activeWhTab.mode === 'proxy' ? 'Via api.idebox.my.id/v1/proxy • Tanpa simpan data' : 'Langsung dari browser • Zero proxy' }}
+        </template>
       </span>
     </div>
 
-    <div class="tool-alert" :class="{ 'tool-alert-warn': whMode === 'direct' }" style="margin-bottom:0.85rem">
-      <template v-if="whMode === 'proxy'">
-        Mode <strong>Proxy</strong> mengirim request lewat <code>api.idebox.my.id/v1/proxy</code> untuk melewati batasan CORS (seperti Postman/cURL) tanpa menyimpan header/body. Hanya untuk endpoint publik (IP privat/localhost diblokir). Paste perintah <code>curl ...</code> langsung ke kolom URL atau klik <strong>Import cURL</strong>.
+    <!-- ==================== gRPC WORKSPACE ==================== -->
+    <template v-if="activeWhTab.protocol === 'grpc'">
+      <div class="tool-alert" style="margin-bottom:0.85rem">
+        Mode <strong>gRPC (Unary RPC)</strong> mengirim request HTTP/2 lewat <code>api.idebox.my.id/v1/grpc</code>.
+        Klik <strong>Load Methods</strong> untuk mengambil daftar service via <strong>Server Reflection</strong>, atau paste/upload file <code>.proto</code> di tab <strong>Proto</strong>.
+        Hanya untuk endpoint gRPC publik (IP privat/localhost diblokir).
+      </div>
+
+      <!-- gRPC Target & Method Bar -->
+      <div class="tool-toolbar">
+        <div class="toolbar-group" style="flex:1">
+          <input
+            v-model="activeWhTab.grpcTarget"
+            class="tool-input mono"
+            style="flex:1;min-width:210px"
+            placeholder="grpcb.in:9001 (host:port)"
+            @keydown.enter.prevent="sendGrpc"
+          />
+          <button
+            type="button"
+            class="tool-btn"
+            :disabled="activeWhTab.grpcReflecting || (!activeWhTab.grpcTarget.trim() && !activeWhTab.grpcProto.trim())"
+            @click="reflectGrpc()"
+          >
+            {{ activeWhTab.grpcReflecting ? 'Memuat...' : 'Load Methods' }}
+          </button>
+          <select
+            v-model="activeWhTab.grpcSelectedMethod"
+            class="tool-select mono"
+            style="flex:1.1;min-width:220px"
+            @change="onGrpcMethodChange"
+          >
+            <option value="">{{ activeWhTab.grpcServices.length ? '-- Pilih gRPC Method --' : '-- Klik Load Methods atau Parse .proto --' }}</option>
+            <optgroup v-for="svc in activeWhTab.grpcServices" :key="svc.name" :label="svc.name">
+              <option
+                v-for="m in svc.methods"
+                :key="m.full_method"
+                :value="`${svc.name}::${m.name}`"
+                :disabled="m.client_streaming || m.server_streaming"
+              >
+                {{ m.name }}{{ (m.client_streaming || m.server_streaming) ? ' (streaming - belum didukung)' : '' }}
+              </option>
+            </optgroup>
+          </select>
+          <button
+            type="button"
+            class="tool-btn tool-btn-primary"
+            :disabled="activeWhTab.loading || !activeWhTab.grpcTarget.trim() || !activeWhTab.grpcSelectedMethod"
+            @click="sendGrpc"
+          >
+            {{ activeWhTab.loading ? 'Memanggil...' : 'Invoke' }}
+          </button>
+          <button
+            v-if="activeWhTab.loading && activeWhTab.canCancel"
+            type="button"
+            class="tool-btn tool-btn-danger"
+            @click="cancelWebhook(activeWhTab)"
+          >
+            Cancel
+          </button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="tool-btn" title="Duplikat tab ini ke tab baru" @click="duplicateWhTab(activeWhTab)">Duplikat</button>
+          <button type="button" class="tool-btn" @click="clearWebhook">Clear</button>
+        </div>
+      </div>
+
+      <!-- gRPC Request & Response Split -->
+      <div class="split-editor">
+        <!-- gRPC Request Pane -->
+        <div class="editor-pane">
+          <div class="pane-header">
+            <div class="segmented-control">
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.grpcReqTab === 'message' }" @click="activeWhTab.grpcReqTab = 'message'">Message (JSON)</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.grpcReqTab === 'proto' }" @click="activeWhTab.grpcReqTab = 'proto'">Proto</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.grpcReqTab === 'metadata' }" @click="activeWhTab.grpcReqTab = 'metadata'">Metadata ({{ grpcActiveMetaCount }})</button>
+            </div>
+            <div v-if="activeWhTab.grpcReqTab === 'message'" class="pane-actions">
+              <button type="button" class="mini-link-btn" @click="beautifyGrpcBody">Beautify JSON</button>
+            </div>
+            <div v-else-if="activeWhTab.grpcReqTab === 'proto'" class="pane-actions">
+              <label class="mini-link-btn" style="cursor:pointer">
+                Upload .proto
+                <input type="file" accept=".proto,text/plain" style="display:none" @change="onGrpcProtoFileUpload" />
+              </label>
+              <button
+                type="button"
+                class="mini-link-btn"
+                :disabled="activeWhTab.grpcReflecting || !activeWhTab.grpcProto.trim()"
+                @click="reflectGrpc({ useProto: true })"
+              >Parse .proto</button>
+            </div>
+            <div v-else class="pane-actions">
+              <button type="button" class="mini-link-btn" @click="addGrpcMetaRow">+ Metadata</button>
+            </div>
+          </div>
+
+          <!-- gRPC Message Tab -->
+          <JsonCodeEditor
+            v-if="activeWhTab.grpcReqTab === 'message'"
+            v-model="activeWhTab.grpcBody"
+            highlight="always"
+            style="height:clamp(460px, 58vh, 640px)"
+            placeholder='{"greeting": "Hello gRPC"}'
+          />
+
+          <!-- gRPC Proto Definition Tab -->
+          <div v-else-if="activeWhTab.grpcReqTab === 'proto'" class="kv-bulk-wrap">
+            <div class="kv-subbar" style="justify-content:space-between">
+              <span class="pane-meta">Opsional jika server mendukung Server Reflection. Paste isi file <code>.proto</code> atau upload.</span>
+              <button
+                type="button"
+                class="mini-link-btn"
+                :disabled="activeWhTab.grpcReflecting || !activeWhTab.grpcTarget.trim()"
+                @click="reflectGrpc({ useProto: false })"
+              >Load via Reflection</button>
+            </div>
+            <textarea
+              v-model="activeWhTab.grpcProto"
+              class="code-textarea"
+              style="min-height:440px;max-height:620px;border:none"
+              spellcheck="false"
+              placeholder='syntax = "proto3";&#10;package hello;&#10;&#10;service HelloService {&#10;  rpc SayHello (HelloRequest) returns (HelloResponse);&#10;}&#10;&#10;message HelloRequest {&#10;  string greeting = 1;&#10;}&#10;message HelloResponse {&#10;  string reply = 1;&#10;}'
+            ></textarea>
+          </div>
+
+          <!-- gRPC Metadata Tab -->
+          <div v-else class="kv-editor" style="min-height:460px;max-height:640px">
+            <div class="kv-head">
+              <span></span>
+              <span>Metadata Key</span>
+              <span>Value</span>
+              <span></span>
+            </div>
+            <div v-for="(m, idx) in activeWhTab.grpcMetadataRows" :key="idx" class="kv-row" :class="{ disabled: !m.enabled }">
+              <input v-model="m.enabled" type="checkbox" title="Aktifkan/nonaktifkan metadata" />
+              <input v-model="m.key" class="tool-input mono kv-input" placeholder="Key (e.g. authorization)" />
+              <input v-model="m.value" class="tool-input mono kv-input" placeholder="Value" />
+              <button type="button" class="kv-del-btn" title="Hapus metadata" @click="removeGrpcMetaRow(idx)">✕</button>
+            </div>
+            <button type="button" class="tool-btn kv-add-btn" @click="addGrpcMetaRow">+ Tambah Metadata</button>
+          </div>
+        </div>
+
+        <!-- gRPC Response Pane -->
+        <div class="editor-pane">
+          <div class="pane-header">
+            <div class="toolbar-group">
+              <div class="segmented-control">
+                <button type="button" class="seg-btn" :class="{ active: activeWhTab.resTab === 'body' }" @click="activeWhTab.resTab = 'body'">Response Message</button>
+                <button type="button" class="seg-btn" :class="{ active: activeWhTab.resTab === 'headers' }" @click="activeWhTab.resTab = 'headers'">Headers &amp; Trailers ({{ activeWhTab.resHeaders.length + activeWhTab.grpcResTrailers.length }})</button>
+              </div>
+              <span v-if="activeWhTab.status" class="mono" :style="whStatusBadgeStyle">
+                {{ activeWhTab.status }} • {{ activeWhTab.duration }}ms • {{ activeWhTab.resSize }}
+              </span>
+            </div>
+            <button type="button" class="mini-link-btn" :disabled="!activeWhTab.response" @click="copyText(activeWhTab.response, 'Response disalin!')">Copy</button>
+          </div>
+
+          <JsonCodeView
+            v-if="activeWhTab.resTab === 'body'"
+            :value="activeWhTab.response"
+            highlight="auto"
+            style="min-height:clamp(460px, 58vh, 640px);max-height:700px"
+            placeholder="Response JSON dari gRPC akan tampil di sini..."
+          />
+          <div v-else style="padding:0.85rem;overflow:auto;min-height:460px;max-height:640px;display:flex;flex-direction:column;gap:1rem">
+            <div>
+              <div class="pane-meta" style="margin-bottom:0.4rem;font-weight:700">RESPONSE HEADERS ({{ activeWhTab.resHeaders.length }})</div>
+              <table v-if="activeWhTab.resHeaders.length" class="tool-table">
+                <thead><tr><th>Header</th><th>Value</th></tr></thead>
+                <tbody>
+                  <tr v-for="(h, i) in activeWhTab.resHeaders" :key="`gh-${i}`">
+                    <td class="mono" style="color:var(--accent-cyan);white-space:nowrap">{{ h[0] }}</td>
+                    <td class="mono" style="word-break:break-all">{{ h[1] }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span v-else class="pane-meta">Belum ada response headers.</span>
+            </div>
+            <div>
+              <div class="pane-meta" style="margin-bottom:0.4rem;font-weight:700">GRPC TRAILERS ({{ activeWhTab.grpcResTrailers.length }})</div>
+              <table v-if="activeWhTab.grpcResTrailers.length" class="tool-table">
+                <thead><tr><th>Trailer</th><th>Value</th></tr></thead>
+                <tbody>
+                  <tr v-for="(t, i) in activeWhTab.grpcResTrailers" :key="`gt-${i}`">
+                    <td class="mono" style="color:#c084fc;white-space:nowrap">{{ t[0] }}</td>
+                    <td class="mono" style="word-break:break-all">{{ t[1] }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span v-else class="pane-meta">Belum ada gRPC trailers.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ==================== HTTP WORKSPACE ==================== -->
+    <template v-else>
+
+    <div class="tool-alert" :class="{ 'tool-alert-warn': activeWhTab.mode === 'direct' }" style="margin-bottom:0.85rem">
+      <template v-if="activeWhTab.mode === 'proxy'">
+        Mode <strong>Proxy</strong> mengirim request lewat <code>api.idebox.my.id/v1/proxy</code> untuk melewati batasan CORS (seperti Postman/cURL) tanpa menyimpan header/body. Hanya untuk endpoint publik (IP privat/localhost diblokir). Paste perintah <code>curl ...</code> langsung ke kolom URL, klik <strong>Import cURL</strong>, atau tambah tab baru lewat <strong>+ cURL</strong>.
       </template>
       <template v-else>
-        Mode <strong>Direct</strong> mengirim request langsung dari browser (tanpa proxy &amp; zero storage). Cocok untuk <code>localhost</code> atau endpoint yang mengizinkan CORS. Paste perintah <code>curl ...</code> langsung ke kolom URL atau klik <strong>Import cURL</strong>.
+        Mode <strong>Direct</strong> mengirim request langsung dari browser (tanpa proxy &amp; zero storage). Cocok untuk <code>localhost</code> atau endpoint yang mengizinkan CORS. Paste perintah <code>curl ...</code> langsung ke kolom URL, klik <strong>Import cURL</strong>, atau tambah tab baru lewat <strong>+ cURL</strong>.
       </template>
     </div>
 
     <!-- URL & Method Bar -->
     <div class="tool-toolbar">
       <div class="toolbar-group" style="flex:1">
-        <select v-model="whMethod" class="tool-select mono" style="font-weight:700">
+        <select v-model="activeWhTab.method" class="tool-select mono" style="font-weight:700" :style="{ color: whMethodColor(activeWhTab.method) }">
           <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
         </select>
         <input
-          v-model="whUrl"
+          v-model="activeWhTab.url"
           class="tool-input mono"
           style="flex:1;min-width:260px"
           placeholder="https://api.example.com/v1/users — atau paste perintah curl langsung di sini..."
+          @input="onWhUrlInput"
           @paste="onWhUrlPaste"
+          @keydown.enter.prevent="sendWebhook"
         />
-        <button type="button" class="tool-btn tool-btn-primary" :disabled="whLoading || !whUrl" @click="sendWebhook">
-          {{ whLoading ? 'Mengirim...' : 'Send' }}
+        <button type="button" class="tool-btn tool-btn-primary" :disabled="activeWhTab.loading || !activeWhTab.url" @click="sendWebhook">
+          {{ activeWhTab.loading ? 'Mengirim...' : 'Send' }}
+        </button>
+        <button
+          v-if="activeWhTab.loading && activeWhTab.canCancel"
+          type="button"
+          class="tool-btn tool-btn-danger"
+          @click="cancelWebhook(activeWhTab)"
+        >
+          Cancel
         </button>
       </div>
       <div class="toolbar-group">
-        <button type="button" class="tool-btn" @click="showCurlImport = !showCurlImport">
-          {{ showCurlImport ? 'Tutup Import cURL' : 'Import cURL' }}
+        <button type="button" class="tool-btn" @click="activeWhTab.showCurlImport = !activeWhTab.showCurlImport">
+          {{ activeWhTab.showCurlImport ? 'Tutup Import cURL' : 'Import cURL' }}
         </button>
-        <button type="button" class="tool-btn" :disabled="!whUrl" @click="copyAsCurl">Copy cURL</button>
+        <button type="button" class="tool-btn" :disabled="!activeWhTab.url" @click="copyAsCurl">Copy cURL</button>
+        <button type="button" class="tool-btn" title="Duplikat tab ini ke tab baru" @click="duplicateWhTab(activeWhTab)">Duplikat</button>
         <button type="button" class="tool-btn" @click="clearWebhook">Clear</button>
       </div>
     </div>
 
     <!-- Collapsible Multi-line cURL Import Box -->
-    <div v-if="showCurlImport" class="editor-pane" style="margin-bottom:1rem">
+    <div v-if="activeWhTab.showCurlImport" class="editor-pane" style="margin-bottom:1rem">
       <div class="pane-header">
         <span>Paste Multi-line cURL Command (otomatis terisi ke Method, URL, Headers &amp; Body)</span>
-        <button type="button" class="tool-btn tool-btn-primary" style="padding:0.3rem 0.75rem;font-size:0.8rem" @click="importCurlCommand(whCurlPaste)">Parse &amp; Isi Request</button>
+        <button type="button" class="tool-btn tool-btn-primary" style="padding:0.3rem 0.75rem;font-size:0.8rem" @click="importCurlCommand(activeWhTab.curlPaste)">Parse &amp; Isi Request</button>
       </div>
       <textarea
-        v-model="whCurlPaste"
+        ref="whCurlTextareaRef"
+        v-model="activeWhTab.curlPaste"
         class="code-textarea compact"
         style="min-height:110px"
         spellcheck="false"
@@ -355,32 +661,35 @@
       <div class="editor-pane">
         <div class="pane-header">
           <div class="segmented-control">
-            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'params' }" @click="whReqTab = 'params'">Params ({{ whActiveParamCount }})</button>
-            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'headers' }" @click="whReqTab = 'headers'">Headers ({{ whActiveHeaderCount }})</button>
-            <button type="button" class="seg-btn" :class="{ active: whReqTab === 'body' }" @click="whReqTab = 'body'">Body</button>
+            <button type="button" class="seg-btn" :class="{ active: activeWhTab.reqTab === 'params' }" @click="activeWhTab.reqTab = 'params'">Params ({{ whActiveParamCount }})</button>
+            <button type="button" class="seg-btn" :class="{ active: activeWhTab.reqTab === 'headers' }" @click="activeWhTab.reqTab = 'headers'">Headers ({{ whActiveHeaderCount }})</button>
+            <button type="button" class="seg-btn" :class="{ active: activeWhTab.reqTab === 'body' }" @click="activeWhTab.reqTab = 'body'">Body</button>
           </div>
-          <div v-if="whReqTab === 'params'" class="pane-actions">
-            <button type="button" class="mini-link-btn" @click="toggleWhParamsBulk">{{ whParamsBulk ? 'Key-Value' : 'Bulk Edit' }}</button>
-            <button v-if="!whParamsBulk" type="button" class="mini-link-btn" @click="addWhParam">+ Param</button>
+          <div v-if="activeWhTab.reqTab === 'params'" class="pane-actions">
+            <button type="button" class="mini-link-btn" @click="toggleWhParamsBulk">{{ activeWhTab.paramsBulk ? 'Key-Value' : 'Bulk Edit' }}</button>
+            <button v-if="!activeWhTab.paramsBulk" type="button" class="mini-link-btn" @click="addWhParam">+ Param</button>
           </div>
-          <div v-else-if="whReqTab === 'headers'" class="pane-actions">
-            <button type="button" class="mini-link-btn" @click="toggleWhHeadersBulk">{{ whHeadersBulk ? 'Key-Value' : 'Bulk Edit' }}</button>
-            <button v-if="!whHeadersBulk" type="button" class="mini-link-btn" @click="addWhHeader">+ Header</button>
+          <div v-else-if="activeWhTab.reqTab === 'headers'" class="pane-actions">
+            <button type="button" class="mini-link-btn" @click="toggleWhHeadersBulk">{{ activeWhTab.headersBulk ? 'Key-Value' : 'Bulk Edit' }}</button>
+            <button v-if="!activeWhTab.headersBulk" type="button" class="mini-link-btn" @click="addWhHeader">+ Header</button>
           </div>
           <div v-else class="pane-actions">
-            <button v-if="whBodyMode === 'raw'" type="button" class="mini-link-btn" @click="beautifyWhBody">Beautify JSON</button>
-            <button v-else type="button" class="mini-link-btn" @click="addWhFormRow">+ Field</button>
+            <button v-if="activeWhTab.bodyMode === 'raw'" type="button" class="mini-link-btn" @click="beautifyWhBody">Beautify JSON</button>
+            <button v-else-if="activeWhTab.bodyMode === 'urlencoded'" type="button" class="mini-link-btn" @click="addWhFormRow">+ Field</button>
+            <button v-else-if="activeWhTab.bodyMode === 'formdata'" type="button" class="mini-link-btn" @click="addWhFormDataRow">+ Field</button>
+            <button v-else-if="activeWhTab.bodyMode === 'graphql'" type="button" class="mini-link-btn" @click="beautifyWhGraphqlVars">Beautify Vars</button>
+            <button v-else-if="activeWhTab.bodyMode === 'binary' && activeWhTab.binaryFile" type="button" class="mini-link-btn" @click="clearWhBinaryFile">Hapus File</button>
           </div>
         </div>
 
         <!-- Params Tab (Editable Postman-style, synced 2-way with URL) -->
-        <template v-if="whReqTab === 'params'">
-          <div v-if="whParamsBulk" class="kv-bulk-wrap">
+        <template v-if="activeWhTab.reqTab === 'params'">
+          <div v-if="activeWhTab.paramsBulk" class="kv-bulk-wrap">
             <div class="kv-subbar">
               <span class="pane-meta">Format: <code>key=value</code> per baris (awali <code>//</code> untuk nonaktif). Otomatis encode ke URL.</span>
             </div>
             <textarea
-              v-model="whParamsBulkText"
+              v-model="activeWhTab.paramsBulkText"
               class="code-textarea"
               style="min-height:440px;max-height:620px;border:none"
               spellcheck="false"
@@ -398,7 +707,7 @@
               <span>Value (Decoded)</span>
               <span></span>
             </div>
-            <div v-for="(p, idx) in whParamRows" :key="idx" class="kv-row" :class="{ disabled: !p.enabled }">
+            <div v-for="(p, idx) in activeWhTab.paramRows" :key="idx" class="kv-row" :class="{ disabled: !p.enabled }">
               <input v-model="p.enabled" type="checkbox" title="Aktifkan/nonaktifkan param" @change="syncWhUrlFromParams" />
               <input v-model="p.key" class="tool-input mono kv-input" placeholder="Param Key (e.g. search)" @input="syncWhUrlFromParams" />
               <input v-model="p.value" class="tool-input mono kv-input" placeholder="Value (tanpa perlu URL-encode)" @input="syncWhUrlFromParams" />
@@ -409,13 +718,13 @@
         </template>
 
         <!-- Headers Tab (Editable Postman-style + Bulk Edit) -->
-        <template v-else-if="whReqTab === 'headers'">
-          <div v-if="whHeadersBulk" class="kv-bulk-wrap">
+        <template v-else-if="activeWhTab.reqTab === 'headers'">
+          <div v-if="activeWhTab.headersBulk" class="kv-bulk-wrap">
             <div class="kv-subbar">
               <span class="pane-meta">Format: <code>Key: Value</code> per baris (awali <code>//</code> untuk nonaktif).</span>
             </div>
             <textarea
-              v-model="whHeadersBulkText"
+              v-model="activeWhTab.headersBulkText"
               class="code-textarea"
               style="min-height:440px;max-height:620px;border:none"
               spellcheck="false"
@@ -430,7 +739,7 @@
               <span>Value</span>
               <span></span>
             </div>
-            <div v-for="(h, idx) in whHeaderRows" :key="idx" class="kv-row" :class="{ disabled: !h.enabled }">
+            <div v-for="(h, idx) in activeWhTab.headerRows" :key="idx" class="kv-row" :class="{ disabled: !h.enabled }">
               <input v-model="h.enabled" type="checkbox" title="Aktifkan/nonaktifkan header" />
               <input v-model="h.key" class="tool-input mono kv-input" placeholder="Header Key (e.g. Authorization)" />
               <input v-model="h.value" class="tool-input mono kv-input" placeholder="Value" />
@@ -440,38 +749,145 @@
           </div>
         </template>
 
-        <!-- Body Tab (Raw JSON/Text & Editable x-www-form-urlencoded) -->
+        <!-- Body Tab (Raw, x-www-form-urlencoded, form-data, Binary, GraphQL) -->
         <template v-else>
           <div class="kv-subbar" style="justify-content:space-between">
-            <div class="segmented-control">
-              <button type="button" class="seg-btn" :class="{ active: whBodyMode === 'raw' }" @click="switchWhBodyMode('raw')">Raw (JSON / Text)</button>
-              <button type="button" class="seg-btn" :class="{ active: whBodyMode === 'urlencoded' }" @click="switchWhBodyMode('urlencoded')">x-www-form-urlencoded ({{ whActiveFormCount }})</button>
+            <div class="segmented-control wh-body-modes">
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.bodyMode === 'raw' }" @click="switchWhBodyMode('raw')">Raw</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.bodyMode === 'urlencoded' }" @click="switchWhBodyMode('urlencoded')">urlencoded ({{ whActiveFormCount }})</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.bodyMode === 'formdata' }" @click="switchWhBodyMode('formdata')">form-data ({{ whActiveFormDataCount }})</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.bodyMode === 'binary' }" @click="switchWhBodyMode('binary')">Binary</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.bodyMode === 'graphql' }" @click="switchWhBodyMode('graphql')">GraphQL</button>
             </div>
-            <span v-if="['GET', 'HEAD'].includes(whMethod)" class="pane-meta" style="color:var(--accent-amber)">
-              {{ whMethod }} tidak mengirim body saat Send
+            <span v-if="['GET', 'HEAD'].includes(activeWhTab.method)" class="pane-meta" style="color:var(--accent-amber)">
+              {{ activeWhTab.method }} tidak mengirim body saat Send
             </span>
           </div>
+
+          <!-- Proxy file size limit hint (> 10 MB) -->
+          <div
+            v-if="activeWhTab.mode === 'proxy' && whProxyFileTooLarge"
+            class="wh-proxy-file-hint"
+          >
+            <span>Ukuran file melebihi batas Proxy (maks 10 MB). Gunakan mode Direct untuk file besar.</span>
+            <button type="button" class="mini-link-btn" @click="activeWhTab.mode = 'direct'">Pindah ke Direct</button>
+          </div>
+
+          <!-- 1. Raw (JSON / Text) -->
           <JsonCodeEditor
-            v-if="whBodyMode === 'raw'"
-            v-model="whBody"
+            v-if="activeWhTab.bodyMode === 'raw'"
+            v-model="activeWhTab.body"
             highlight="auto"
             style="height:clamp(436px, 55vh, 616px)"
             placeholder='{"key":"value"}'
           />
-          <div v-else class="kv-editor" style="min-height:436px;max-height:616px">
+
+          <!-- 2. x-www-form-urlencoded -->
+          <div v-else-if="activeWhTab.bodyMode === 'urlencoded'" class="kv-editor" style="min-height:436px;max-height:616px">
             <div class="kv-head">
               <span></span>
               <span>Key</span>
               <span>Value (Decoded)</span>
               <span></span>
             </div>
-            <div v-for="(f, idx) in whFormRows" :key="idx" class="kv-row" :class="{ disabled: !f.enabled }">
+            <div v-for="(f, idx) in activeWhTab.formRows" :key="idx" class="kv-row" :class="{ disabled: !f.enabled }">
               <input v-model="f.enabled" type="checkbox" title="Aktifkan/nonaktifkan field" />
               <input v-model="f.key" class="tool-input mono kv-input" placeholder="Field Key (e.g. grant_type)" />
               <input v-model="f.value" class="tool-input mono kv-input" placeholder="Value (otomatis URL-encode saat dikirim)" />
               <button type="button" class="kv-del-btn" title="Hapus field" @click="removeWhFormRow(idx)">✕</button>
             </div>
             <button type="button" class="tool-btn kv-add-btn" @click="addWhFormRow">+ Tambah Field</button>
+          </div>
+
+          <!-- 3. multipart/form-data (Text & File) -->
+          <div v-else-if="activeWhTab.bodyMode === 'formdata'" class="kv-editor" style="min-height:436px;max-height:616px">
+            <div class="kv-head kv-head-formdata">
+              <span></span>
+              <span>Key</span>
+              <span>Tipe</span>
+              <span>Value / File</span>
+              <span></span>
+            </div>
+            <div v-for="(f, idx) in activeWhTab.formDataRows" :key="idx" class="kv-row kv-row-formdata" :class="{ disabled: !f.enabled }">
+              <input v-model="f.enabled" type="checkbox" title="Aktifkan/nonaktifkan field" />
+              <input v-model="f.key" class="tool-input mono kv-input" placeholder="Field Key (e.g. avatar)" />
+              <select v-model="f.type" class="tool-select kv-type-select" @change="onWhFormDataTypeChange(f)">
+                <option value="text">Text</option>
+                <option value="file">File</option>
+              </select>
+              <input
+                v-if="f.type === 'text'"
+                v-model="f.value"
+                class="tool-input mono kv-input"
+                placeholder="Value"
+              />
+              <div v-else class="wh-file-cell">
+                <label class="wh-file-pick-btn">
+                  <span>{{ f.file ? f.file.name : 'Pilih File...' }}</span>
+                  <input type="file" style="display:none" @change="onWhFormDataFileChange(f, $event)" />
+                </label>
+                <span v-if="f.file" class="pane-meta">{{ formatByteSize(f.file.size) }}</span>
+                <button v-if="f.file" type="button" class="kv-del-btn" title="Hapus file" @click="f.file = null">✕</button>
+              </div>
+              <button type="button" class="kv-del-btn" title="Hapus field" @click="removeWhFormDataRow(idx)">✕</button>
+            </div>
+            <button type="button" class="tool-btn kv-add-btn" @click="addWhFormDataRow">+ Tambah Field</button>
+          </div>
+
+          <!-- 4. Binary File -->
+          <div v-else-if="activeWhTab.bodyMode === 'binary'" class="wh-binary-wrap">
+            <label
+              class="dropzone-box wh-binary-drop"
+              :class="{ dragging: whBinaryDragging }"
+              @dragover.prevent="whBinaryDragging = true"
+              @dragleave.prevent="whBinaryDragging = false"
+              @drop.prevent="onWhBinaryDrop"
+            >
+              <input ref="whBinaryInputRef" type="file" style="display:none" @change="onWhBinaryChange" />
+              <template v-if="activeWhTab.binaryFile">
+                <div class="wh-binary-badge mono">BINARY FILE</div>
+                <strong class="mono" style="font-size:0.95rem;word-break:break-all">{{ activeWhTab.binaryFile.name }}</strong>
+                <span class="pane-meta">
+                  {{ activeWhTab.binaryFile.type || 'application/octet-stream' }} • {{ formatByteSize(activeWhTab.binaryFile.size) }}
+                </span>
+                <div class="toolbar-group" style="margin-top:0.4rem">
+                  <span class="tool-btn" style="padding:0.35rem 0.75rem;font-size:0.8rem">Ganti File</span>
+                  <button type="button" class="tool-btn tool-btn-danger" style="padding:0.35rem 0.75rem;font-size:0.8rem" @click.prevent.stop="clearWhBinaryFile">Hapus</button>
+                </div>
+              </template>
+              <template v-else>
+                <strong>Klik atau seret file ke sini untuk Binary Body</strong>
+                <span class="pane-meta">File dikirim langsung sebagai raw binary stream (Content-Type otomatis dari MIME file).</span>
+              </template>
+            </label>
+          </div>
+
+          <!-- 5. GraphQL (Query + Variables) -->
+          <div v-else class="wh-graphql-wrap">
+            <div class="wh-graphql-section">
+              <div class="wh-graphql-label">
+                <span>QUERY / MUTATION</span>
+                <span class="pane-meta">Dikirim sebagai JSON <code>{ query, variables }</code></span>
+              </div>
+              <textarea
+                v-model="activeWhTab.graphqlQuery"
+                class="code-textarea wh-graphql-query"
+                spellcheck="false"
+                placeholder="query GetUser($id: ID!) {&#10;  user(id: $id) {&#10;    id&#10;    name&#10;  }&#10;}"
+              ></textarea>
+            </div>
+            <div class="wh-graphql-section wh-graphql-vars">
+              <div class="wh-graphql-label">
+                <span>GRAPHQL VARIABLES (JSON)</span>
+                <span class="pane-meta">Opsional</span>
+              </div>
+              <JsonCodeEditor
+                v-model="activeWhTab.graphqlVariables"
+                highlight="always"
+                style="height:170px"
+                placeholder='{"id": "123"}'
+              />
+            </div>
           </div>
         </template>
       </div>
@@ -481,28 +897,28 @@
         <div class="pane-header">
           <div class="toolbar-group">
             <div class="segmented-control">
-              <button type="button" class="seg-btn" :class="{ active: whResTab === 'body' }" @click="whResTab = 'body'">Response Body</button>
-              <button type="button" class="seg-btn" :class="{ active: whResTab === 'headers' }" @click="whResTab = 'headers'">Headers ({{ whResHeaders.length }})</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.resTab === 'body' }" @click="activeWhTab.resTab = 'body'">Response Body</button>
+              <button type="button" class="seg-btn" :class="{ active: activeWhTab.resTab === 'headers' }" @click="activeWhTab.resTab = 'headers'">Headers ({{ activeWhTab.resHeaders.length }})</button>
             </div>
-            <span v-if="whStatus" class="mono" :style="whStatusBadgeStyle">
-              {{ whStatus }} • {{ whDuration }}ms • {{ whResSize }}
+            <span v-if="activeWhTab.status" class="mono" :style="whStatusBadgeStyle">
+              {{ activeWhTab.status }} • {{ activeWhTab.duration }}ms • {{ activeWhTab.resSize }}
             </span>
           </div>
-          <button type="button" class="mini-link-btn" :disabled="!whResponse" @click="copyText(whResponse, 'Response disalin!')">Copy</button>
+          <button type="button" class="mini-link-btn" :disabled="!activeWhTab.response" @click="copyText(activeWhTab.response, 'Response disalin!')">Copy</button>
         </div>
 
         <JsonCodeView
-          v-if="whResTab === 'body'"
-          :value="whResponse"
+          v-if="activeWhTab.resTab === 'body'"
+          :value="activeWhTab.response"
           highlight="auto"
           style="min-height:clamp(480px, 60vh, 660px);max-height:700px"
           placeholder="Response body akan tampil di sini..."
         />
         <div v-else style="padding:0.85rem;overflow:auto;min-height:480px;max-height:660px">
-          <table v-if="whResHeaders.length" class="tool-table">
+          <table v-if="activeWhTab.resHeaders.length" class="tool-table">
             <thead><tr><th>Header</th><th>Value</th></tr></thead>
             <tbody>
-              <tr v-for="(h, i) in whResHeaders" :key="i">
+              <tr v-for="(h, i) in activeWhTab.resHeaders" :key="i">
                 <td class="mono" style="color:var(--accent-cyan);white-space:nowrap">{{ h[0] }}</td>
                 <td class="mono" style="word-break:break-all">{{ h[1] }}</td>
               </tr>
@@ -512,6 +928,7 @@
         </div>
       </div>
     </div>
+    </template>
   </section>
 </template>
 
@@ -533,7 +950,14 @@ const nowSec = ref(Math.floor(Date.now() / 1000));
 let tickTimer = null;
 
 onMounted(() => { tickTimer = setInterval(() => { nowSec.value = Math.floor(Date.now() / 1000); }, 1000); });
-onUnmounted(() => { if (tickTimer) clearInterval(tickTimer); });
+onUnmounted(() => {
+  if (tickTimer) clearInterval(tickTimer);
+  whAbortMap.forEach(({ controller, slowTimer }) => {
+    clearTimeout(slowTimer);
+    controller.abort();
+  });
+  whAbortMap.clear();
+});
 
 const b64UrlDecode = (str) => {
   const pad = str.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(str.length / 4) * 4, '=');
@@ -866,82 +1290,347 @@ const filteredPorts = computed(() => {
   return PORT_LIST.filter((p) => `${p.port} ${p.proto} ${p.service} ${p.desc}`.toLowerCase().includes(q));
 });
 
-/* ---- 9. HTTP Client / Webhook Tester (Postman-style + Auto Import cURL) ---- */
+/* ---- 9. HTTP Client / Webhook Tester (Postman-style Multi-Tab + Auto Import cURL + gRPC) ---- */
 const API_PROXY_URL = 'https://api.idebox.my.id/v1/proxy';
-const whMode = ref('proxy');
-const whFollowRedirects = ref(true);
-const whMethod = ref('GET');
-const whUrl = ref('');
-const whParamRows = ref([{ enabled: true, key: '', value: '' }]);
-const whParamsBulk = ref(false);
-const whParamsBulkText = ref('');
-const whHeaderRows = ref([{ enabled: true, key: '', value: '' }]);
-const whHeadersBulk = ref(false);
-const whHeadersBulkText = ref('');
-const whBodyMode = ref('raw');
-const whBody = ref('');
-const whFormRows = ref([{ enabled: true, key: '', value: '' }]);
-const whReqTab = ref('params');
-const whResTab = ref('body');
-const whResponse = ref('');
-const whResHeaders = ref([]);
-const whStatus = ref('');
-const whStatusCode = ref(0);
-const whDuration = ref(0);
-const whResSize = ref('');
-const whLoading = ref(false);
-const showCurlImport = ref(false);
-const whCurlPaste = ref('');
-let isSyncingWhUrl = false;
+const API_GRPC_REFLECT_URL = 'https://api.idebox.my.id/v1/grpc/reflect';
+const API_GRPC_INVOKE_URL = 'https://api.idebox.my.id/v1/grpc/invoke';
+const MAX_PROXY_BODY_BYTES = 10 * 1024 * 1024; // 10 MB
+let whTabSeq = 1;
 
-const whActiveParamCount = computed(() =>
-  whParamRows.value.filter((p) => p.enabled && (p.key !== '' || p.value !== '')).length
-);
-const whActiveHeaderCount = computed(() =>
-  whHeaderRows.value.filter((h) => h.enabled && h.key.trim() !== '').length
-);
-const whActiveFormCount = computed(() =>
-  whFormRows.value.filter((f) => f.enabled && (f.key !== '' || f.value !== '')).length
-);
+const createWhTab = (overrides = {}) => ({
+  id: whTabSeq++,
+  name: '',
+  protocol: 'http',
+  mode: 'proxy',
+  followRedirects: true,
+  method: 'GET',
+  url: '',
+  paramRows: [{ enabled: true, key: '', value: '' }],
+  paramsBulk: false,
+  paramsBulkText: '',
+  headerRows: [{ enabled: true, key: '', value: '' }],
+  headersBulk: false,
+  headersBulkText: '',
+  bodyMode: 'raw',
+  body: '',
+  formRows: [{ enabled: true, key: '', value: '' }],
+  formDataRows: [{ enabled: true, key: '', type: 'text', value: '', file: null }],
+  binaryFile: null,
+  graphqlQuery: '',
+  graphqlVariables: '',
+  grpcTarget: '',
+  grpcTls: true,
+  grpcProto: '',
+  grpcServices: [],
+  grpcSelectedMethod: '',
+  grpcBody: '{}',
+  grpcMetadataRows: [{ enabled: true, key: '', value: '' }],
+  grpcReqTab: 'message',
+  grpcResTrailers: [],
+  grpcReflecting: false,
+  reqTab: 'params',
+  resTab: 'body',
+  response: '',
+  resHeaders: [],
+  status: '',
+  statusCode: 0,
+  duration: 0,
+  resSize: '',
+  loading: false,
+  canCancel: false,
+  showCurlImport: false,
+  curlPaste: '',
+  ...overrides,
+});
 
-const effectiveWhBody = computed(() => {
-  if (whBodyMode.value === 'urlencoded') {
+const whAbortMap = new Map();
+
+const whTabs = ref([createWhTab()]);
+const activeWhTabId = ref(whTabs.value[0].id);
+const activeWhTab = computed(() =>
+  whTabs.value.find((t) => t.id === activeWhTabId.value) || whTabs.value[0]
+);
+const editingWhTabId = ref(null);
+const whTabRenameInput = ref(null);
+const whCurlTextareaRef = ref(null);
+const whBinaryInputRef = ref(null);
+const whBinaryDragging = ref(false);
+
+const whMethodColor = (method) => {
+  switch ((method || '').toUpperCase()) {
+    case 'GET': return '#10b981';
+    case 'POST': return '#f59e0b';
+    case 'PUT': return '#38bdf8';
+    case 'PATCH': return '#a78bfa';
+    case 'DELETE': return '#f87171';
+    default: return '#94a3b8';
+  }
+};
+
+const getWhTabLabel = (tab, idx) => {
+  if (tab.name && tab.name.trim()) return tab.name.trim();
+  if (tab.protocol === 'grpc') {
+    if (tab.grpcSelectedMethod) {
+      const [, method] = tab.grpcSelectedMethod.split('::');
+      if (method) return method;
+    }
+    if (tab.grpcTarget.trim()) return tab.grpcTarget.trim();
+    return `gRPC ${idx + 1}`;
+  }
+  const raw = (tab.url || '').trim();
+  if (raw) {
+    try {
+      const u = new URL(raw);
+      return u.pathname && u.pathname !== '/' ? `${u.hostname}${u.pathname}` : u.hostname;
+    } catch {
+      return raw.replace(/^https?:\/\//i, '');
+    }
+  }
+  return `Request ${idx + 1}`;
+};
+
+const getWhTabTooltip = (tab, idx) => {
+  const title = getWhTabLabel(tab, idx);
+  if (tab.protocol === 'grpc') {
+    return `gRPC ${tab.grpcTarget.trim() || title} — klik ganda untuk ubah nama tab`;
+  }
+  return `${tab.method} ${tab.url.trim() || title} — klik ganda untuk ubah nama tab`;
+};
+
+const selectWhTab = (id) => {
+  if (editingWhTabId.value && editingWhTabId.value !== id) {
+    editingWhTabId.value = null;
+  }
+  activeWhTabId.value = id;
+};
+
+const addWhTab = ({ openCurl = false, protocol = 'http' } = {}) => {
+  const cur = activeWhTab.value;
+  const next = createWhTab({
+    protocol,
+    mode: cur.mode,
+    followRedirects: cur.followRedirects,
+    showCurlImport: protocol === 'http' ? openCurl : false,
+  });
+  whTabs.value.push(next);
+  activeWhTabId.value = next.id;
+  if (protocol === 'http' && openCurl) {
+    nextTick(() => {
+      whCurlTextareaRef.value?.focus();
+    });
+  }
+};
+
+const duplicateWhTab = (tab) => {
+  const cloneRows = (rows) => rows.map((r) => ({ ...r }));
+  const dup = createWhTab({
+    name: tab.name ? `${tab.name} (copy)` : '',
+    protocol: tab.protocol,
+    mode: tab.mode,
+    followRedirects: tab.followRedirects,
+    method: tab.method,
+    url: tab.url,
+    paramRows: cloneRows(tab.paramRows),
+    paramsBulk: tab.paramsBulk,
+    paramsBulkText: tab.paramsBulkText,
+    headerRows: cloneRows(tab.headerRows),
+    headersBulk: tab.headersBulk,
+    headersBulkText: tab.headersBulkText,
+    bodyMode: tab.bodyMode,
+    body: tab.body,
+    formRows: cloneRows(tab.formRows),
+    formDataRows: tab.formDataRows.map((r) => ({ ...r })),
+    binaryFile: tab.binaryFile,
+    graphqlQuery: tab.graphqlQuery,
+    graphqlVariables: tab.graphqlVariables,
+    grpcTarget: tab.grpcTarget,
+    grpcTls: tab.grpcTls,
+    grpcProto: tab.grpcProto,
+    grpcServices: JSON.parse(JSON.stringify(tab.grpcServices || [])),
+    grpcSelectedMethod: tab.grpcSelectedMethod,
+    grpcBody: tab.grpcBody,
+    grpcMetadataRows: cloneRows(tab.grpcMetadataRows),
+    grpcReqTab: tab.grpcReqTab,
+    reqTab: tab.reqTab,
+  });
+  const idx = whTabs.value.findIndex((t) => t.id === tab.id);
+  whTabs.value.splice(idx + 1, 0, dup);
+  activeWhTabId.value = dup.id;
+  toastStore.showToast('Tab request diduplikasi!');
+};
+
+const closeWhTab = (id) => {
+  const inflight = whAbortMap.get(id);
+  if (inflight) {
+    clearTimeout(inflight.slowTimer);
+    inflight.controller.abort();
+    whAbortMap.delete(id);
+  }
+  if (whTabs.value.length <= 1) {
+    clearWebhook();
+    return;
+  }
+  const idx = whTabs.value.findIndex((t) => t.id === id);
+  if (idx === -1) return;
+  whTabs.value.splice(idx, 1);
+  if (activeWhTabId.value === id) {
+    activeWhTabId.value = whTabs.value[Math.max(0, idx - 1)].id;
+  }
+  if (editingWhTabId.value === id) {
+    editingWhTabId.value = null;
+  }
+};
+
+const startRenameWhTab = (id) => {
+  activeWhTabId.value = id;
+  editingWhTabId.value = id;
+  nextTick(() => {
+    const el = Array.isArray(whTabRenameInput.value) ? whTabRenameInput.value[0] : whTabRenameInput.value;
+    el?.focus();
+    el?.select();
+  });
+};
+
+const finishRenameWhTab = () => {
+  editingWhTabId.value = null;
+};
+
+const buildGraphqlPayload = (tab) => {
+  const query = tab.graphqlQuery || '';
+  const varsRaw = (tab.graphqlVariables || '').trim();
+  if (!query.trim() && !varsRaw) return { ok: true, body: '' };
+  const payload = { query };
+  if (varsRaw) {
+    try {
+      payload.variables = JSON.parse(varsRaw);
+    } catch (err) {
+      return { ok: false, error: `GraphQL Variables bukan JSON valid: ${err.message}` };
+    }
+  }
+  return { ok: true, body: JSON.stringify(payload) };
+};
+
+const getEffectiveBody = (tab) => {
+  if (tab.bodyMode === 'urlencoded') {
     const sp = new URLSearchParams();
-    whFormRows.value.forEach((f) => {
+    tab.formRows.forEach((f) => {
       if (f.enabled && (f.key !== '' || f.value !== '')) sp.append(f.key, f.value);
     });
     return sp.toString();
   }
-  return whBody.value;
+  if (tab.bodyMode === 'graphql') {
+    const res = buildGraphqlPayload(tab);
+    return res.ok ? res.body : '';
+  }
+  return tab.body;
+};
+
+const whActiveParamCount = computed(() =>
+  activeWhTab.value.paramRows.filter((p) => p.enabled && (p.key !== '' || p.value !== '')).length
+);
+const whActiveHeaderCount = computed(() =>
+  activeWhTab.value.headerRows.filter((h) => h.enabled && h.key.trim() !== '').length
+);
+const whActiveFormCount = computed(() =>
+  activeWhTab.value.formRows.filter((f) => f.enabled && (f.key !== '' || f.value !== '')).length
+);
+const whActiveFormDataCount = computed(() =>
+  activeWhTab.value.formDataRows.filter((f) => f.enabled && f.key.trim() !== '').length
+);
+const grpcActiveMetaCount = computed(() =>
+  activeWhTab.value.grpcMetadataRows.filter((m) => m.enabled && m.key.trim() !== '').length
+);
+const whProxyFileTooLarge = computed(() => {
+  const tab = activeWhTab.value;
+  if (tab.bodyMode === 'binary') {
+    return Boolean(tab.binaryFile && tab.binaryFile.size > MAX_PROXY_BODY_BYTES);
+  }
+  if (tab.bodyMode === 'formdata') {
+    const totalBytes = tab.formDataRows.reduce((sum, r) => {
+      if (!r.enabled || !r.key.trim()) return sum;
+      return sum + (r.type === 'file' && r.file ? r.file.size : r.value.length);
+    }, 0);
+    return totalBytes > MAX_PROXY_BODY_BYTES;
+  }
+  return false;
 });
 
-watch(whUrl, (newUrl) => {
-  if (isSyncingWhUrl) return;
-  const entries = extractQueryEntries(newUrl);
-  const disabledRows = whParamRows.value.filter((r) => !r.enabled && (r.key !== '' || r.value !== ''));
+const uint8ToBase64 = (bytes) => {
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+};
+
+const buildMultipartBytes = async (activeRows) => {
+  const boundary = `----ideboxFormBoundary${Math.random().toString(36).slice(2, 12)}`;
+  const enc = new TextEncoder();
+  const chunks = [];
+  let totalLength = 0;
+  const pushBytes = (arr) => {
+    chunks.push(arr);
+    totalLength += arr.length;
+  };
+
+  for (const r of activeRows) {
+    const safeName = r.key.trim().replace(/"/g, '\\"');
+    if (r.type === 'file') {
+      if (!r.file) continue;
+      const safeFile = r.file.name.replace(/"/g, '\\"');
+      const mime = r.file.type || 'application/octet-stream';
+      pushBytes(
+        enc.encode(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${safeName}"; filename="${safeFile}"\r\nContent-Type: ${mime}\r\n\r\n`
+        )
+      );
+      pushBytes(new Uint8Array(await r.file.arrayBuffer()));
+      pushBytes(enc.encode('\r\n'));
+    } else {
+      pushBytes(
+        enc.encode(`--${boundary}\r\nContent-Disposition: form-data; name="${safeName}"\r\n\r\n${r.value}\r\n`)
+      );
+    }
+  }
+  pushBytes(enc.encode(`--${boundary}--\r\n`));
+
+  const merged = new Uint8Array(totalLength);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.length;
+  }
+  return { boundary, bytes: merged };
+};
+
+const onWhUrlInput = () => {
+  const tab = activeWhTab.value;
+  const entries = extractQueryEntries(tab.url);
+  const disabledRows = tab.paramRows.filter((r) => !r.enabled && (r.key !== '' || r.value !== ''));
   const nextRows = [
     ...entries.map(([key, value]) => ({ enabled: true, key, value })),
     ...disabledRows,
   ];
-  whParamRows.value = nextRows.length ? nextRows : [{ enabled: true, key: '', value: '' }];
-  if (whParamsBulk.value) {
-    whParamsBulkText.value = serializeKvBulk(whParamRows.value, '=');
+  tab.paramRows = nextRows.length ? nextRows : [{ enabled: true, key: '', value: '' }];
+  if (tab.paramsBulk) {
+    tab.paramsBulkText = serializeKvBulk(tab.paramRows, '=');
   }
-});
+};
 
 const syncWhUrlFromParams = () => {
-  isSyncingWhUrl = true;
-  whUrl.value = buildUrlWithParams(whUrl.value, whParamRows.value);
-  nextTick(() => { isSyncingWhUrl = false; });
+  const tab = activeWhTab.value;
+  tab.url = buildUrlWithParams(tab.url, tab.paramRows);
 };
 
 const addWhParam = () => {
-  whParamRows.value.push({ enabled: true, key: '', value: '' });
+  activeWhTab.value.paramRows.push({ enabled: true, key: '', value: '' });
 };
 
 const removeWhParam = (idx) => {
-  whParamRows.value.splice(idx, 1);
-  if (!whParamRows.value.length) whParamRows.value.push({ enabled: true, key: '', value: '' });
+  const tab = activeWhTab.value;
+  tab.paramRows.splice(idx, 1);
+  if (!tab.paramRows.length) tab.paramRows.push({ enabled: true, key: '', value: '' });
   syncWhUrlFromParams();
 };
 
@@ -976,66 +1665,114 @@ const parseKvBulk = (text, sep) => {
 };
 
 const toggleWhParamsBulk = () => {
-  if (!whParamsBulk.value) {
-    whParamsBulkText.value = serializeKvBulk(whParamRows.value, '=');
+  const tab = activeWhTab.value;
+  if (!tab.paramsBulk) {
+    tab.paramsBulkText = serializeKvBulk(tab.paramRows, '=');
   }
-  whParamsBulk.value = !whParamsBulk.value;
+  tab.paramsBulk = !tab.paramsBulk;
 };
 
 const applyWhParamsBulk = () => {
-  whParamRows.value = parseKvBulk(whParamsBulkText.value, '=');
+  const tab = activeWhTab.value;
+  tab.paramRows = parseKvBulk(tab.paramsBulkText, '=');
   syncWhUrlFromParams();
 };
 
 const toggleWhHeadersBulk = () => {
-  if (!whHeadersBulk.value) {
-    whHeadersBulkText.value = serializeKvBulk(whHeaderRows.value, ': ');
+  const tab = activeWhTab.value;
+  if (!tab.headersBulk) {
+    tab.headersBulkText = serializeKvBulk(tab.headerRows, ': ');
   }
-  whHeadersBulk.value = !whHeadersBulk.value;
+  tab.headersBulk = !tab.headersBulk;
 };
 
 const applyWhHeadersBulk = () => {
-  whHeaderRows.value = parseKvBulk(whHeadersBulkText.value, ':');
+  const tab = activeWhTab.value;
+  tab.headerRows = parseKvBulk(tab.headersBulkText, ':');
 };
 
 const addWhHeader = () => {
-  whHeaderRows.value.push({ enabled: true, key: '', value: '' });
+  activeWhTab.value.headerRows.push({ enabled: true, key: '', value: '' });
 };
 
 const removeWhHeader = (idx) => {
-  whHeaderRows.value.splice(idx, 1);
-  if (!whHeaderRows.value.length) whHeaderRows.value.push({ enabled: true, key: '', value: '' });
+  const tab = activeWhTab.value;
+  tab.headerRows.splice(idx, 1);
+  if (!tab.headerRows.length) tab.headerRows.push({ enabled: true, key: '', value: '' });
 };
 
 const addWhFormRow = () => {
-  whFormRows.value.push({ enabled: true, key: '', value: '' });
+  activeWhTab.value.formRows.push({ enabled: true, key: '', value: '' });
 };
 
 const removeWhFormRow = (idx) => {
-  whFormRows.value.splice(idx, 1);
-  if (!whFormRows.value.length) whFormRows.value.push({ enabled: true, key: '', value: '' });
+  const tab = activeWhTab.value;
+  tab.formRows.splice(idx, 1);
+  if (!tab.formRows.length) tab.formRows.push({ enabled: true, key: '', value: '' });
+};
+
+const addWhFormDataRow = () => {
+  activeWhTab.value.formDataRows.push({ enabled: true, key: '', type: 'text', value: '', file: null });
+};
+
+const removeWhFormDataRow = (idx) => {
+  const tab = activeWhTab.value;
+  tab.formDataRows.splice(idx, 1);
+  if (!tab.formDataRows.length) {
+    tab.formDataRows.push({ enabled: true, key: '', type: 'text', value: '', file: null });
+  }
+};
+
+const onWhFormDataTypeChange = (row) => {
+  if (row.type === 'text') row.file = null;
+  else row.value = '';
+};
+
+const onWhFormDataFileChange = (row, e) => {
+  const file = e.target.files?.[0] || null;
+  row.file = file;
+  e.target.value = '';
+};
+
+const onWhBinaryChange = (e) => {
+  const file = e.target.files?.[0] || null;
+  if (file) activeWhTab.value.binaryFile = file;
+  e.target.value = '';
+};
+
+const onWhBinaryDrop = (e) => {
+  whBinaryDragging.value = false;
+  const file = e.dataTransfer?.files?.[0] || null;
+  if (file) activeWhTab.value.binaryFile = file;
+};
+
+const clearWhBinaryFile = () => {
+  activeWhTab.value.binaryFile = null;
+  if (whBinaryInputRef.value) whBinaryInputRef.value.value = '';
 };
 
 const switchWhBodyMode = (mode) => {
-  if (whBodyMode.value === mode) return;
-  if (mode === 'urlencoded') {
-    const raw = whBody.value.trim();
+  const tab = activeWhTab.value;
+  if (tab.bodyMode === mode) return;
+  if (mode === 'urlencoded' && tab.bodyMode === 'raw') {
+    const raw = tab.body.trim();
     if (raw && !raw.startsWith('{') && !raw.startsWith('[')) {
       const entries = [...new URLSearchParams(raw).entries()];
       if (entries.length) {
-        whFormRows.value = entries.map(([key, value]) => ({ enabled: true, key, value }));
+        tab.formRows = entries.map(([key, value]) => ({ enabled: true, key, value }));
       }
     }
-  } else {
-    const serialized = effectiveWhBody.value;
-    if (serialized) whBody.value = serialized;
+  } else if (mode === 'raw' && tab.bodyMode === 'urlencoded') {
+    const serialized = getEffectiveBody(tab);
+    if (serialized) tab.body = serialized;
   }
-  whBodyMode.value = mode;
+  tab.bodyMode = mode;
 };
 
 const whStatusBadgeStyle = computed(() => {
-  const isSuccess = whStatusCode.value >= 200 && whStatusCode.value < 300;
-  const isRedirect = whStatusCode.value >= 300 && whStatusCode.value < 400;
+  const code = activeWhTab.value.statusCode;
+  const isSuccess = code >= 200 && code < 300;
+  const isRedirect = code >= 300 && code < 400;
   const base = {
     fontWeight: 700,
     fontSize: '0.78rem',
@@ -1053,26 +1790,275 @@ const whStatusBadgeStyle = computed(() => {
 });
 
 const beautifyWhBody = () => {
-  try { whBody.value = JSON.stringify(JSON.parse(whBody.value), null, 2); }
+  const tab = activeWhTab.value;
+  try { tab.body = JSON.stringify(JSON.parse(tab.body), null, 2); }
   catch { toastStore.showToast('Body bukan JSON valid.'); }
 };
 
+const beautifyWhGraphqlVars = () => {
+  const tab = activeWhTab.value;
+  if (!tab.graphqlVariables.trim()) return;
+  try { tab.graphqlVariables = JSON.stringify(JSON.parse(tab.graphqlVariables), null, 2); }
+  catch { toastStore.showToast('GraphQL Variables bukan JSON valid.'); }
+};
+
 const clearWebhook = () => {
-  whMethod.value = 'GET';
-  whParamRows.value = [{ enabled: true, key: '', value: '' }];
-  whParamsBulkText.value = '';
-  whUrl.value = '';
-  whHeaderRows.value = [{ enabled: true, key: '', value: '' }];
-  whHeadersBulkText.value = '';
-  whBodyMode.value = 'raw';
-  whBody.value = '';
-  whFormRows.value = [{ enabled: true, key: '', value: '' }];
-  whResponse.value = '';
-  whResHeaders.value = [];
-  whStatus.value = '';
-  whStatusCode.value = 0;
-  whResSize.value = '';
-  whCurlPaste.value = '';
+  const tab = activeWhTab.value;
+  tab.name = '';
+  tab.method = 'GET';
+  tab.paramRows = [{ enabled: true, key: '', value: '' }];
+  tab.paramsBulkText = '';
+  tab.url = '';
+  tab.headerRows = [{ enabled: true, key: '', value: '' }];
+  tab.headersBulkText = '';
+  tab.bodyMode = 'raw';
+  tab.body = '';
+  tab.formRows = [{ enabled: true, key: '', value: '' }];
+  tab.formDataRows = [{ enabled: true, key: '', type: 'text', value: '', file: null }];
+  tab.binaryFile = null;
+  tab.graphqlQuery = '';
+  tab.graphqlVariables = '';
+  tab.grpcTarget = '';
+  tab.grpcProto = '';
+  tab.grpcServices = [];
+  tab.grpcSelectedMethod = '';
+  tab.grpcBody = '{}';
+  tab.grpcMetadataRows = [{ enabled: true, key: '', value: '' }];
+  tab.grpcResTrailers = [];
+  tab.response = '';
+  tab.resHeaders = [];
+  tab.status = '';
+  tab.statusCode = 0;
+  tab.duration = 0;
+  tab.resSize = '';
+  tab.curlPaste = '';
+};
+
+const addGrpcMetaRow = () => {
+  activeWhTab.value.grpcMetadataRows.push({ enabled: true, key: '', value: '' });
+};
+
+const removeGrpcMetaRow = (idx) => {
+  const tab = activeWhTab.value;
+  tab.grpcMetadataRows.splice(idx, 1);
+  if (!tab.grpcMetadataRows.length) {
+    tab.grpcMetadataRows.push({ enabled: true, key: '', value: '' });
+  }
+};
+
+const beautifyGrpcBody = () => {
+  const tab = activeWhTab.value;
+  if (!tab.grpcBody.trim()) return;
+  try { tab.grpcBody = JSON.stringify(JSON.parse(tab.grpcBody), null, 2); }
+  catch { toastStore.showToast('gRPC Message bukan JSON valid.'); }
+};
+
+const onGrpcProtoFileUpload = async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  activeWhTab.value.grpcProto = await file.text();
+  await reflectGrpc({ useProto: true });
+};
+
+const onGrpcMethodChange = () => {
+  const tab = activeWhTab.value;
+  if (!tab.grpcSelectedMethod) return;
+  const [svcName, methodName] = tab.grpcSelectedMethod.split('::');
+  const svc = tab.grpcServices.find((s) => s.name === svcName);
+  const method = svc?.methods?.find((m) => m.name === methodName);
+  if (method?.sample_request) {
+    tab.grpcBody = JSON.stringify(method.sample_request, null, 2);
+  }
+};
+
+const collectGrpcMetadata = (tab) => {
+  const meta = {};
+  tab.grpcMetadataRows.forEach((m) => {
+    if (m.enabled && m.key.trim()) meta[m.key.trim()] = m.value;
+  });
+  return meta;
+};
+
+const reflectGrpc = async ({ useProto = null } = {}) => {
+  const tab = activeWhTab.value;
+  const shouldUseProto = useProto === null ? Boolean(tab.grpcProto.trim()) : useProto;
+  if (shouldUseProto && !tab.grpcProto.trim()) {
+    toastStore.showToast('Isi atau upload file .proto terlebih dahulu.');
+    return;
+  }
+  if (!shouldUseProto && !tab.grpcTarget.trim()) {
+    toastStore.showToast('Isi target host:port gRPC terlebih dahulu.');
+    return;
+  }
+
+  tab.grpcReflecting = true;
+  try {
+    const payload = {
+      target: tab.grpcTarget.trim(),
+      tls: tab.grpcTls,
+      metadata: collectGrpcMetadata(tab),
+    };
+    if (shouldUseProto) {
+      payload.proto = tab.grpcProto;
+    }
+
+    const res = await fetch(API_GRPC_REFLECT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      tab.statusCode = res.status;
+      tab.status = `Reflect Error (${res.status})`;
+      tab.response = data.error || `Gagal memuat gRPC schema (HTTP ${res.status})`;
+      toastStore.showToast('Gagal memuat gRPC methods.');
+      return;
+    }
+
+    tab.grpcServices = Array.isArray(data.services) ? data.services : [];
+    const firstUnary = tab.grpcServices
+      .flatMap((s) => s.methods.map((m) => ({ svc: s.name, m })))
+      .find(({ m }) => !m.client_streaming && !m.server_streaming);
+
+    if (firstUnary) {
+      tab.grpcSelectedMethod = `${firstUnary.svc}::${firstUnary.m.name}`;
+      tab.grpcBody = JSON.stringify(firstUnary.m.sample_request || {}, null, 2);
+    } else {
+      tab.grpcSelectedMethod = '';
+    }
+
+    const totalMethods = tab.grpcServices.reduce((n, s) => n + s.methods.length, 0);
+    toastStore.showToast(
+      `Berhasil memuat ${totalMethods} method dari ${data.source === 'proto' ? '.proto' : 'Server Reflection'}!`
+    );
+  } catch (e) {
+    tab.statusCode = 0;
+    tab.status = 'Network Error';
+    tab.response = `Gagal menghubungi ${API_GRPC_REFLECT_URL}: ${e.message}`;
+  } finally {
+    tab.grpcReflecting = false;
+  }
+};
+
+const sendGrpc = async () => {
+  const tab = activeWhTab.value;
+  if (tab.loading) return;
+  if (!tab.grpcTarget.trim()) {
+    toastStore.showToast('Isi target host:port gRPC terlebih dahulu.');
+    return;
+  }
+  if (!tab.grpcSelectedMethod) {
+    toastStore.showToast('Pilih gRPC method terlebih dahulu (klik Load Methods).');
+    return;
+  }
+
+  let parsedBody = {};
+  const rawBody = (tab.grpcBody || '').trim();
+  if (rawBody) {
+    try {
+      parsedBody = JSON.parse(rawBody);
+    } catch (err) {
+      tab.statusCode = 0;
+      tab.status = 'Invalid JSON';
+      tab.duration = 0;
+      tab.resSize = '0 B';
+      tab.response = `Request Message bukan JSON valid: ${err.message}`;
+      toastStore.showToast('Request Message bukan JSON valid.');
+      return;
+    }
+  }
+
+  const [service, method] = tab.grpcSelectedMethod.split('::');
+  tab.loading = true;
+  tab.canCancel = false;
+  tab.response = '';
+  tab.resHeaders = [];
+  tab.grpcResTrailers = [];
+  const start = performance.now();
+  const controller = new AbortController();
+  const slowTimer = setTimeout(() => {
+    if (tab.loading) tab.canCancel = true;
+  }, 3000);
+  whAbortMap.set(tab.id, { controller, slowTimer });
+
+  try {
+    const payload = {
+      target: tab.grpcTarget.trim(),
+      tls: tab.grpcTls,
+      service,
+      method,
+      metadata: collectGrpcMetadata(tab),
+      body: parsedBody,
+    };
+    if (tab.grpcProto.trim()) {
+      payload.proto = tab.grpcProto;
+    }
+
+    const res = await fetch(API_GRPC_INVOKE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      tab.statusCode = res.status;
+      tab.status = `gRPC Proxy Error (${res.status})`;
+      tab.duration = Math.round(performance.now() - start);
+      tab.resSize = '0 B';
+      tab.response = data.error || `Gagal memanggil gRPC (HTTP ${res.status})`;
+      return;
+    }
+
+    const ok = data.grpc_status === 0;
+    tab.statusCode = ok ? 200 : 500;
+    tab.status = `${data.grpc_status} ${data.grpc_status_name || ''}`.trim();
+    tab.duration = data.duration_ms ?? Math.round(performance.now() - start);
+    tab.resSize = formatByteSize(data.size_bytes ?? 0);
+    tab.resHeaders = Array.isArray(data.headers) ? data.headers : [];
+    tab.grpcResTrailers = Array.isArray(data.trailers) ? data.trailers : [];
+
+    if (!ok && data.grpc_message) {
+      tab.response = JSON.stringify(
+        {
+          grpc_status: data.grpc_status,
+          grpc_status_name: data.grpc_status_name,
+          grpc_message: data.grpc_message,
+          body: data.body,
+        },
+        null,
+        2
+      );
+    } else if (typeof data.body === 'string') {
+      tab.response = data.body;
+    } else {
+      tab.response = JSON.stringify(data.body ?? {}, null, 2);
+    }
+  } catch (e) {
+    if (e?.name === 'AbortError') {
+      tab.statusCode = 0;
+      tab.status = 'Cancelled';
+      tab.duration = Math.round(performance.now() - start);
+      tab.resSize = '0 B';
+      tab.response = 'Request gRPC dibatalkan oleh pengguna.';
+      toastStore.showToast('Request dibatalkan.');
+      return;
+    }
+    tab.statusCode = 0;
+    tab.status = 'gRPC Network Error';
+    tab.duration = Math.round(performance.now() - start);
+    tab.resSize = '0 B';
+    tab.response = `Gagal menghubungi ${API_GRPC_INVOKE_URL}: ${e.message}`;
+  } finally {
+    clearTimeout(slowTimer);
+    if (whAbortMap.get(tab.id)?.controller === controller) {
+      whAbortMap.delete(tab.id);
+    }
+    tab.canCancel = false;
+    tab.loading = false;
+  }
 };
 
 const tokenizeShell = (cmd) => {
@@ -1098,6 +2084,7 @@ const tokenizeShell = (cmd) => {
 };
 
 const importCurlCommand = (rawCmd) => {
+  const tab = activeWhTab.value;
   const txt = (rawCmd || '').trim();
   if (!txt) return;
   const tokens = tokenizeShell(txt);
@@ -1105,7 +2092,9 @@ const importCurlCommand = (rawCmd) => {
   let url = '';
   const headers = [];
   const dataParts = [];
+  const formDataParts = [];
   let hasUrlencodeFlag = false;
+  let hasBinaryFileFlag = false;
 
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
@@ -1121,11 +2110,31 @@ const importCurlCommand = (rawCmd) => {
       headers.push({ enabled: true, key: 'Authorization', value: `Basic ${btoa(creds)}` });
     } else if (t === '-A' || t === '--user-agent') {
       headers.push({ enabled: true, key: 'User-Agent', value: tokens[++i] || '' });
+    } else if (t === '-F' || t === '--form') {
+      const part = tokens[++i] || '';
+      const eqIdx = part.indexOf('=');
+      if (eqIdx > 0) {
+        const key = part.slice(0, eqIdx).trim();
+        const rawVal = part.slice(eqIdx + 1);
+        const isFile = rawVal.startsWith('@');
+        formDataParts.push({
+          enabled: true,
+          key,
+          type: isFile ? 'file' : 'text',
+          value: isFile ? '' : rawVal,
+          file: null,
+        });
+      }
     } else if (['-d', '--data', '--data-raw', '--data-binary', '--data-urlencode'].includes(t)) {
-      if (t === '--data-urlencode') hasUrlencodeFlag = true;
-      dataParts.push(tokens[++i] || '');
+      const val = tokens[++i] || '';
+      if (t === '--data-binary' && val.startsWith('@')) {
+        hasBinaryFileFlag = true;
+      } else {
+        if (t === '--data-urlencode') hasUrlencodeFlag = true;
+        dataParts.push(val);
+      }
     } else if (t === '-L' || t === '--location') {
-      whFollowRedirects.value = true;
+      tab.followRedirects = true;
     } else if (t === '--url') {
       url = tokens[++i] || '';
     } else if (/^https?:\/\//i.test(t)) {
@@ -1138,44 +2147,66 @@ const importCurlCommand = (rawCmd) => {
     return;
   }
 
-  whMethod.value = method || (dataParts.length ? 'POST' : 'GET');
-  whParamRows.value = [];
-  whUrl.value = url;
+  const hasAnyBody = Boolean(dataParts.length || formDataParts.length || hasBinaryFileFlag);
+  tab.method = method || (hasAnyBody ? 'POST' : 'GET');
+  tab.url = url;
   const parsedUrlEntries = extractQueryEntries(url);
-  whParamRows.value = parsedUrlEntries.length
+  tab.paramRows = parsedUrlEntries.length
     ? parsedUrlEntries.map(([key, value]) => ({ enabled: true, key, value }))
     : [{ enabled: true, key: '', value: '' }];
-  whHeaderRows.value = headers.length ? headers : [{ enabled: true, key: '', value: '' }];
-  if (whParamsBulk.value) whParamsBulkText.value = serializeKvBulk(whParamRows.value, '=');
-  if (whHeadersBulk.value) whHeadersBulkText.value = serializeKvBulk(whHeaderRows.value, ': ');
+  tab.headerRows = headers.length ? headers : [{ enabled: true, key: '', value: '' }];
+  if (tab.paramsBulk) tab.paramsBulkText = serializeKvBulk(tab.paramRows, '=');
+  if (tab.headersBulk) tab.headersBulkText = serializeKvBulk(tab.headerRows, ': ');
 
   const combinedBody = dataParts.join('&');
   const ctHeader = headers.find((h) => h.key.toLowerCase() === 'content-type')?.value?.toLowerCase() || '';
   const isUrlencodedBody = combinedBody && (ctHeader.includes('application/x-www-form-urlencoded') || hasUrlencodeFlag);
 
-  if (isUrlencodedBody) {
-    whBodyMode.value = 'urlencoded';
+  tab.binaryFile = null;
+  tab.graphqlQuery = '';
+  tab.graphqlVariables = '';
+
+  if (formDataParts.length) {
+    tab.bodyMode = 'formdata';
+    tab.formDataRows = formDataParts;
+    tab.formRows = [{ enabled: true, key: '', value: '' }];
+    tab.body = '';
+  } else if (hasBinaryFileFlag) {
+    tab.bodyMode = 'binary';
+    tab.formDataRows = [{ enabled: true, key: '', type: 'text', value: '', file: null }];
+    tab.formRows = [{ enabled: true, key: '', value: '' }];
+    tab.body = '';
+  } else if (isUrlencodedBody) {
+    tab.bodyMode = 'urlencoded';
     const formEntries = [...new URLSearchParams(combinedBody).entries()];
-    whFormRows.value = formEntries.length
+    tab.formRows = formEntries.length
       ? formEntries.map(([key, value]) => ({ enabled: true, key, value }))
       : [{ enabled: true, key: '', value: '' }];
-    whBody.value = combinedBody;
+    tab.formDataRows = [{ enabled: true, key: '', type: 'text', value: '', file: null }];
+    tab.body = combinedBody;
   } else {
-    whBodyMode.value = 'raw';
-    whFormRows.value = [{ enabled: true, key: '', value: '' }];
+    tab.bodyMode = 'raw';
+    tab.formRows = [{ enabled: true, key: '', value: '' }];
+    tab.formDataRows = [{ enabled: true, key: '', type: 'text', value: '', file: null }];
     try {
-      whBody.value = combinedBody ? JSON.stringify(JSON.parse(combinedBody), null, 2) : '';
+      tab.body = combinedBody ? JSON.stringify(JSON.parse(combinedBody), null, 2) : '';
     } catch {
-      whBody.value = combinedBody;
+      tab.body = combinedBody;
     }
   }
 
-  whReqTab.value = combinedBody ? 'body' : (parsedUrlEntries.length ? 'params' : 'headers');
-  showCurlImport.value = false;
+  tab.reqTab = hasAnyBody ? 'body' : (parsedUrlEntries.length ? 'params' : 'headers');
+  tab.showCurlImport = false;
+  tab.curlPaste = '';
+  const hasFileHint = formDataParts.some((p) => p.type === 'file') || hasBinaryFileFlag;
   try {
-    toastStore.showToast(`cURL di-import: ${whMethod.value} ${new URL(url).hostname}`);
+    toastStore.showToast(
+      hasFileHint
+        ? `cURL di-import (${tab.method} ${new URL(url).hostname}) — pilih ulang file lokal pada tab Body.`
+        : `cURL di-import: ${tab.method} ${new URL(url).hostname}`
+    );
   } catch {
-    toastStore.showToast(`cURL di-import: ${whMethod.value}`);
+    toastStore.showToast(`cURL di-import: ${tab.method}`);
   }
 };
 
@@ -1190,26 +2221,49 @@ const onWhUrlPaste = (e) => {
 const onCurlBoxPaste = (e) => {
   const pasted = e.clipboardData?.getData('text') || '';
   if (/^\s*curl\s+/i.test(pasted)) {
-    setTimeout(() => importCurlCommand(whCurlPaste.value || pasted), 20);
+    setTimeout(() => importCurlCommand(activeWhTab.value.curlPaste || pasted), 20);
   }
 };
 
 const copyAsCurl = () => {
-  if (!whUrl.value.trim()) return;
-  const parts = [`curl -X ${whMethod.value} '${whUrl.value.trim()}'`];
+  const tab = activeWhTab.value;
+  if (!tab.url.trim()) return;
+  const parts = [`curl -X ${tab.method} '${tab.url.trim()}'`];
   let hasContentType = false;
-  whHeaderRows.value.forEach((h) => {
+  tab.headerRows.forEach((h) => {
     if (h.enabled && h.key.trim()) {
       if (h.key.trim().toLowerCase() === 'content-type') hasContentType = true;
       parts.push(`-H '${h.key.trim()}: ${h.value}'`);
     }
   });
-  const bodyStr = effectiveWhBody.value;
-  if (!['GET', 'HEAD'].includes(whMethod.value) && bodyStr.trim()) {
-    if (whBodyMode.value === 'urlencoded' && !hasContentType) {
-      parts.push(`-H 'Content-Type: application/x-www-form-urlencoded'`);
+  const allowBody = !['GET', 'HEAD'].includes(tab.method);
+  if (allowBody && tab.bodyMode === 'formdata') {
+    tab.formDataRows.forEach((f) => {
+      if (!f.enabled || !f.key.trim()) return;
+      if (f.type === 'file') {
+        const fname = f.file?.name || 'path/to/file';
+        parts.push(`-F '${f.key.trim()}=@${fname.replace(/'/g, "'\\''")}'`);
+      } else {
+        parts.push(`-F '${f.key.trim()}=${f.value.replace(/'/g, "'\\''")}'`);
+      }
+    });
+  } else if (allowBody && tab.bodyMode === 'binary') {
+    if (tab.binaryFile) {
+      if (!hasContentType) {
+        parts.push(`-H 'Content-Type: ${tab.binaryFile.type || 'application/octet-stream'}'`);
+      }
+      parts.push(`--data-binary '@${tab.binaryFile.name.replace(/'/g, "'\\''")}'`);
     }
-    parts.push(`-d '${bodyStr.replace(/'/g, "'\\''")}'`);
+  } else if (allowBody) {
+    const bodyStr = getEffectiveBody(tab);
+    if (bodyStr.trim()) {
+      if (tab.bodyMode === 'urlencoded' && !hasContentType) {
+        parts.push(`-H 'Content-Type: application/x-www-form-urlencoded'`);
+      } else if (tab.bodyMode === 'graphql' && !hasContentType) {
+        parts.push(`-H 'Content-Type: application/json'`);
+      }
+      parts.push(`-d '${bodyStr.replace(/'/g, "'\\''")}'`);
+    }
   }
   copyText(parts.join(' \\\n  '), 'Perintah cURL disalin!');
 };
@@ -1220,87 +2274,248 @@ const formatByteSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-const sendWebhook = async () => {
-  whLoading.value = true;
-  whResponse.value = '';
-  whResHeaders.value = [];
-  const start = performance.now();
+const validateWhUrl = (rawUrl) => {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) {
+    return { ok: false, error: 'URL tidak boleh kosong.' };
+  }
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return {
+      ok: false,
+      error: `URL tidak valid: "${trimmed}"\n\nURL harus lengkap diawali http:// atau https:// (contoh: https://api.example.com/v1/users atau http://localhost:3000/api).\nTanpa protokol, browser akan menganggapnya path relatif ke halaman web ini (SPA) dan mengembalikan HTML.`,
+    };
+  }
   try {
-    const targetUrl = whUrl.value.trim();
+    const parsed = new URL(trimmed);
+    if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname) {
+      return {
+        ok: false,
+        error: `URL tidak valid: "${trimmed}"\n\nPastikan protokol http:// atau https:// dan hostname terisi dengan benar.`,
+      };
+    }
+    return { ok: true, url: trimmed };
+  } catch {
+    return {
+      ok: false,
+      error: `Format URL tidak valid: "${trimmed}"\n\nPeriksa kembali penulisan URL (pastikan tidak ada spasi atau karakter ilegal).`,
+    };
+  }
+};
+
+const cancelWebhook = (tab = activeWhTab.value) => {
+  const inflight = whAbortMap.get(tab.id);
+  if (inflight) {
+    clearTimeout(inflight.slowTimer);
+    inflight.controller.abort();
+  }
+};
+
+const sendWebhook = async () => {
+  const tab = activeWhTab.value;
+  if (tab.loading) return;
+  const urlCheck = validateWhUrl(tab.url);
+  if (!urlCheck.ok) {
+    tab.statusCode = 0;
+    tab.status = 'Invalid URL';
+    tab.duration = 0;
+    tab.resSize = '0 B';
+    tab.resHeaders = [];
+    tab.response = urlCheck.error;
+    toastStore.showToast('URL tidak valid — harus diawali http:// atau https://');
+    return;
+  }
+
+  tab.loading = true;
+  tab.canCancel = false;
+  tab.response = '';
+  tab.resHeaders = [];
+  const start = performance.now();
+  const controller = new AbortController();
+  const slowTimer = setTimeout(() => {
+    if (tab.loading) tab.canCancel = true;
+  }, 3000);
+  whAbortMap.set(tab.id, { controller, slowTimer });
+
+  try {
+    const targetUrl = urlCheck.url;
     const hdrs = {};
     let hasContentType = false;
-    whHeaderRows.value.forEach((h) => {
+    tab.headerRows.forEach((h) => {
       if (h.enabled && h.key.trim()) {
         if (h.key.trim().toLowerCase() === 'content-type') hasContentType = true;
         hdrs[h.key.trim()] = h.value;
       }
     });
 
-    const bodyStr = effectiveWhBody.value;
-    const includeBody = !['GET', 'HEAD'].includes(whMethod.value) && Boolean(bodyStr);
-    if (includeBody && whBodyMode.value === 'urlencoded' && !hasContentType) {
-      hdrs['Content-Type'] = 'application/x-www-form-urlencoded';
+    const allowBody = !['GET', 'HEAD'].includes(tab.method);
+    let directBody = null;
+    let proxyBodyStr = '';
+    let proxyBodyBase64 = '';
+    let includeBody = false;
+
+    if (allowBody) {
+      if (tab.bodyMode === 'graphql') {
+        const gql = buildGraphqlPayload(tab);
+        if (!gql.ok) {
+          tab.statusCode = 0;
+          tab.status = 'Invalid GraphQL';
+          tab.duration = 0;
+          tab.resSize = '0 B';
+          tab.response = gql.error;
+          toastStore.showToast('GraphQL Variables bukan JSON valid.');
+          return;
+        }
+        if (gql.body) {
+          includeBody = true;
+          directBody = gql.body;
+          proxyBodyStr = gql.body;
+          if (!hasContentType) hdrs['Content-Type'] = 'application/json';
+        }
+      } else if (tab.bodyMode === 'formdata') {
+        const activeRows = tab.formDataRows.filter((r) => r.enabled && r.key.trim() !== '');
+        if (activeRows.length) {
+          includeBody = true;
+          if (tab.mode === 'proxy') {
+            const { boundary, bytes } = await buildMultipartBytes(activeRows);
+            if (bytes.length > MAX_PROXY_BODY_BYTES) {
+              tab.statusCode = 0;
+              tab.status = 'Payload Too Large';
+              tab.duration = 0;
+              tab.resSize = '0 B';
+              tab.response = `Ukuran total form-data (${formatByteSize(bytes.length)}) melebihi batas Proxy (10 MB).\n\nSolusi: Kecilkan ukuran file atau pindah ke mode "Direct (Browser)".`;
+              toastStore.showToast('Ukuran form-data melebihi batas Proxy (10 MB).');
+              return;
+            }
+            proxyBodyBase64 = uint8ToBase64(bytes);
+            Object.keys(hdrs).forEach((k) => {
+              if (k.toLowerCase() === 'content-type') delete hdrs[k];
+            });
+            hdrs['Content-Type'] = `multipart/form-data; boundary=${boundary}`;
+          } else {
+            const fd = new FormData();
+            activeRows.forEach((r) => {
+              if (r.type === 'file') {
+                if (r.file) fd.append(r.key.trim(), r.file, r.file.name);
+              } else {
+                fd.append(r.key.trim(), r.value);
+              }
+            });
+            Object.keys(hdrs).forEach((k) => {
+              if (k.toLowerCase() === 'content-type') delete hdrs[k];
+            });
+            directBody = fd;
+          }
+        }
+      } else if (tab.bodyMode === 'binary') {
+        if (tab.binaryFile) {
+          if (tab.mode === 'proxy') {
+            if (tab.binaryFile.size > MAX_PROXY_BODY_BYTES) {
+              tab.statusCode = 0;
+              tab.status = 'Payload Too Large';
+              tab.duration = 0;
+              tab.resSize = '0 B';
+              tab.response = `Ukuran file binary (${formatByteSize(tab.binaryFile.size)}) melebihi batas Proxy (10 MB).\n\nSolusi: Kecilkan ukuran file atau pindah ke mode "Direct (Browser)".`;
+              toastStore.showToast('Ukuran file melebihi batas Proxy (10 MB).');
+              return;
+            }
+            const bytes = new Uint8Array(await tab.binaryFile.arrayBuffer());
+            proxyBodyBase64 = uint8ToBase64(bytes);
+          } else {
+            directBody = tab.binaryFile;
+          }
+          includeBody = true;
+          if (!hasContentType) {
+            hdrs['Content-Type'] = tab.binaryFile.type || 'application/octet-stream';
+          }
+        }
+      } else {
+        const bodyStr = getEffectiveBody(tab);
+        if (bodyStr) {
+          includeBody = true;
+          directBody = bodyStr;
+          proxyBodyStr = bodyStr;
+          if (tab.bodyMode === 'urlencoded' && !hasContentType) {
+            hdrs['Content-Type'] = 'application/x-www-form-urlencoded';
+          }
+        }
+      }
     }
 
-    if (whMode.value === 'proxy') {
+    if (tab.mode === 'proxy') {
       const proxyPayload = {
-        method: whMethod.value,
+        method: tab.method,
         url: targetUrl,
         headers: hdrs,
-        follow_redirects: whFollowRedirects.value,
+        follow_redirects: tab.followRedirects,
       };
       if (includeBody) {
-        proxyPayload.body = bodyStr;
+        if (proxyBodyBase64) proxyPayload.body_base64 = proxyBodyBase64;
+        else proxyPayload.body = proxyBodyStr;
       }
 
       const proxyRes = await fetch(API_PROXY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(proxyPayload),
+        signal: controller.signal,
       });
       const data = await proxyRes.json().catch(() => ({}));
       if (!proxyRes.ok) {
-        whStatusCode.value = proxyRes.status;
-        whStatus.value = `Proxy Error (${proxyRes.status})`;
-        whDuration.value = Math.round(performance.now() - start);
-        whResSize.value = '0 B';
-        whResponse.value = data.error || `Gagal menghubungi proxy (HTTP ${proxyRes.status})`;
+        tab.statusCode = proxyRes.status;
+        tab.status = `Proxy Error (${proxyRes.status})`;
+        tab.duration = Math.round(performance.now() - start);
+        tab.resSize = '0 B';
+        tab.response = data.error || `Gagal menghubungi proxy (HTTP ${proxyRes.status})`;
         return;
       }
 
-      whStatusCode.value = data.status || 0;
+      tab.statusCode = data.status || 0;
       const redirectNote = data.redirects > 0 ? ` (${data.redirects} redirect)` : '';
-      whStatus.value = `${data.status}${data.status_text ? ` ${data.status_text}` : ''}${redirectNote}`;
-      whDuration.value = data.duration_ms ?? Math.round(performance.now() - start);
-      whResHeaders.value = Array.isArray(data.headers) ? data.headers : [];
+      tab.status = `${data.status}${data.status_text ? ` ${data.status_text}` : ''}${redirectNote}`;
+      tab.duration = data.duration_ms ?? Math.round(performance.now() - start);
+      tab.resHeaders = Array.isArray(data.headers) ? data.headers : [];
       const text = data.body || '';
-      whResSize.value = `${formatByteSize(data.size_bytes ?? text.length)}${data.truncated ? ' (truncated)' : ''}`;
-      try { whResponse.value = JSON.stringify(JSON.parse(text), null, 2); }
-      catch { whResponse.value = text; }
+      tab.resSize = `${formatByteSize(data.size_bytes ?? text.length)}${data.truncated ? ' (truncated)' : ''}`;
+      try { tab.response = JSON.stringify(JSON.parse(text), null, 2); }
+      catch { tab.response = text; }
       return;
     }
 
-    const opts = { method: whMethod.value, headers: hdrs };
-    if (includeBody) opts.body = bodyStr;
+    const opts = { method: tab.method, headers: hdrs, signal: controller.signal };
+    if (includeBody) opts.body = directBody;
     const res = await fetch(targetUrl, opts);
-    whStatusCode.value = res.status;
-    whStatus.value = `${res.status} ${res.statusText}`;
-    whDuration.value = Math.round(performance.now() - start);
-    whResHeaders.value = [...res.headers.entries()];
+    tab.statusCode = res.status;
+    tab.status = `${res.status} ${res.statusText}`;
+    tab.duration = Math.round(performance.now() - start);
+    tab.resHeaders = [...res.headers.entries()];
     const text = await res.text();
-    whResSize.value = formatByteSize(text.length);
-    try { whResponse.value = JSON.stringify(JSON.parse(text), null, 2); }
-    catch { whResponse.value = text; }
+    tab.resSize = formatByteSize(text.length);
+    try { tab.response = JSON.stringify(JSON.parse(text), null, 2); }
+    catch { tab.response = text; }
   } catch (e) {
-    whStatusCode.value = 0;
-    whStatus.value = whMode.value === 'direct' ? 'Error / CORS' : 'Proxy Network Error';
-    whDuration.value = Math.round(performance.now() - start);
-    whResSize.value = '0 B';
-    whResponse.value = whMode.value === 'direct'
+    if (e?.name === 'AbortError') {
+      tab.statusCode = 0;
+      tab.status = 'Cancelled';
+      tab.duration = Math.round(performance.now() - start);
+      tab.resSize = '0 B';
+      tab.response = 'Request dibatalkan oleh pengguna.';
+      toastStore.showToast('Request dibatalkan.');
+      return;
+    }
+    tab.statusCode = 0;
+    tab.status = tab.mode === 'direct' ? 'Error / CORS' : 'Proxy Network Error';
+    tab.duration = Math.round(performance.now() - start);
+    tab.resSize = '0 B';
+    tab.response = tab.mode === 'direct'
       ? `Gagal mengirim request: ${e.message}\n\nTips: Jika terblokir CORS, coba ubah mode ke "Proxy (Bypass CORS)" di atas.`
       : `Gagal menghubungi proxy (${API_PROXY_URL}): ${e.message}`;
   } finally {
-    whLoading.value = false;
+    clearTimeout(slowTimer);
+    if (whAbortMap.get(tab.id)?.controller === controller) {
+      whAbortMap.delete(tab.id);
+    }
+    tab.canCancel = false;
+    tab.loading = false;
   }
 };
 </script>
@@ -1392,5 +2607,304 @@ const sendWebhook = async () => {
   margin-top: 0.25rem;
   padding: 0.35rem 0.72rem;
   font-size: 0.8rem;
+}
+
+/* Postman-style Multi-Tab Bar */
+.wh-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wh-tabs-list {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+}
+
+.wh-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  max-width: 230px;
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+}
+
+.wh-tab:hover {
+  border-color: var(--border-hover);
+  color: var(--text-main);
+}
+
+.wh-tab.active {
+  background: var(--bg-surface-elevated);
+  border-color: var(--accent-cyan);
+  color: var(--text-main);
+  box-shadow: inset 0 -2px 0 var(--accent-cyan);
+}
+
+.wh-tab-method {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.wh-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.wh-tab-rename-input {
+  width: 120px;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  border: 1px solid var(--accent-cyan);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.wh-tab-spinner {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-cyan);
+  flex-shrink: 0;
+  animation: wh-pulse 1s ease-in-out infinite;
+}
+
+@keyframes wh-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.wh-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 0.1rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.wh-tab-close:hover {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+}
+
+.wh-tabs-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.wh-tab-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.42rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  border: 1px dashed var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.wh-tab-add-btn:hover {
+  border-style: solid;
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.wh-tab-add-curl {
+  background: rgba(14, 165, 233, 0.1);
+  border-color: rgba(14, 165, 233, 0.35);
+  color: var(--accent-cyan);
+}
+
+.wh-tab-add-curl:hover {
+  background: rgba(14, 165, 233, 0.2);
+}
+
+.wh-tab-add-grpc {
+  background: rgba(192, 132, 252, 0.12);
+  border-color: rgba(192, 132, 252, 0.38);
+  color: #c084fc;
+}
+
+.wh-tab-add-grpc:hover {
+  background: rgba(192, 132, 252, 0.22);
+  border-color: #c084fc;
+  color: #c084fc;
+}
+
+@media (max-width: 640px) {
+  .wh-tabs-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wh-tabs-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* Body Mode Extensions (form-data, Binary, GraphQL) */
+.wh-body-modes {
+  flex-wrap: wrap;
+}
+
+.wh-body-modes .seg-btn {
+  padding: 0.3rem 0.62rem;
+  font-size: 0.78rem;
+}
+
+.wh-proxy-file-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.1);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.kv-head-formdata,
+.kv-row-formdata {
+  grid-template-columns: 22px minmax(0, 0.9fr) 82px minmax(0, 1.4fr) auto;
+}
+
+.kv-type-select {
+  width: 100%;
+  padding: 0.36rem 0.4rem;
+  font-size: 0.78rem;
+}
+
+.wh-file-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.wh-file-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0.36rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--transition-fast);
+}
+
+.wh-file-pick-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wh-file-pick-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.wh-binary-wrap {
+  padding: 1rem;
+  min-height: 436px;
+  display: flex;
+  flex-direction: column;
+}
+
+.wh-binary-drop {
+  flex: 1;
+  min-height: 360px;
+}
+
+.wh-binary-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+}
+
+.wh-graphql-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(436px, 55vh, 616px);
+}
+
+.wh-graphql-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.wh-graphql-vars {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.wh-graphql-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  background: var(--bg-surface-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wh-graphql-query {
+  min-height: 240px;
+  max-height: 360px;
+  border: none;
+  resize: vertical;
 }
 </style>
