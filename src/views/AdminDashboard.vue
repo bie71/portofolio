@@ -1605,8 +1605,20 @@
                         <div class="adm-msg-title-row">
                           <h3 class="adm-item-title">{{ post.author?.name }}</h3>
                           <span class="adm-pill adm-pill-cyan">{{ post.post_type }}</span>
+                          <span
+                            class="adm-pill"
+                            :class="
+                              post.visibility === 'private'
+                                ? 'adm-pill-red'
+                                : post.visibility === 'friends'
+                                  ? 'adm-pill-amber'
+                                  : 'adm-pill-emerald'
+                            "
+                          >
+                            {{ post.visibility || 'public' }}
+                          </span>
                           <span v-if="post.style_preset" class="adm-pill adm-pill-emerald">
-                            style: {{ post.style_preset }}
+                            {{ post.style_preset }} · {{ post.text_style || 'classic' }} · {{ post.text_align || 'center' }}
                           </span>
                         </div>
                         <p class="adm-muted text-xs">
@@ -1630,11 +1642,13 @@
 
                   <div v-if="post.media_url" class="mt-3">
                     <img
-                      :src="post.media_url"
+                      v-if="resolveAdminPgMediaSrc(post)"
+                      :src="resolveAdminPgMediaSrc(post)"
                       alt="Media Playground"
                       style="max-height:240px;border-radius:10px;border:1px solid var(--border-subtle)"
                       loading="lazy"
                     />
+                    <span v-else class="adm-muted text-xs">🔒 Memuat gambar private...</span>
                   </div>
 
                   <div class="adm-pg-stats-bar">
@@ -2292,7 +2306,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -2406,6 +2420,54 @@ const PG_USERS_PER_PAGE = 8;
 
 const pgPostPage = ref(1);
 const PG_POSTS_PER_PAGE = 10;
+
+const pgPrivateMediaUrls = reactive({});
+const pgPrivateMediaLoading = reactive({});
+
+const isAdminPgPrivateMedia = (url) => Boolean(url && url.includes('/v1/playground/media/'));
+
+const resolveAdminPgMediaSrc = (post) => {
+  if (!post?.media_url) return '';
+  if (isAdminPgPrivateMedia(post.media_url)) {
+    return pgPrivateMediaUrls[post.media_file_id] || '';
+  }
+  return post.media_url;
+};
+
+const clearAdminPgMediaCache = () => {
+  Object.keys(pgPrivateMediaUrls).forEach((fid) => {
+    URL.revokeObjectURL(pgPrivateMediaUrls[fid]);
+    delete pgPrivateMediaUrls[fid];
+  });
+  Object.keys(pgPrivateMediaLoading).forEach((fid) => {
+    delete pgPrivateMediaLoading[fid];
+  });
+};
+
+const ensureAdminPgPrivateMedia = (items) => {
+  const token = getToken();
+  if (!token || !Array.isArray(items)) return;
+  for (const post of items) {
+    if (!post?.media_url || !post.media_file_id || !isAdminPgPrivateMedia(post.media_url)) continue;
+    const fid = post.media_file_id;
+    if (pgPrivateMediaUrls[fid] || pgPrivateMediaLoading[fid]) continue;
+    pgPrivateMediaLoading[fid] = true;
+    fetch(post.media_url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        pgPrivateMediaUrls[fid] = URL.createObjectURL(blob);
+      })
+      .catch(() => {})
+      .finally(() => {
+        pgPrivateMediaLoading[fid] = false;
+      });
+  }
+};
+
+onUnmounted(() => {
+  clearAdminPgMediaCache();
+});
 
 const vpsStatus = ref(null);
 const vpsLoading = ref(false);
@@ -2543,6 +2605,7 @@ const fetchPlaygroundPostsAdmin = async () => {
   const data = await res.json();
   playgroundPosts.value = data.items || [];
   pgPostPage.value = 1;
+  ensureAdminPgPrivateMedia(playgroundPosts.value);
 };
 
 const fetchPlaygroundAdmin = async () => {
