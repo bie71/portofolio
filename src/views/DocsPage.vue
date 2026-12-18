@@ -820,6 +820,11 @@ onUnmounted(() => {
   color: var(--text-main);
 }
 
+.docs-markdown :deep(p),
+.docs-markdown :deep(li) {
+  overflow-wrap: anywhere;
+}
+
 .docs-markdown :deep(code) {
   font-family: var(--font-mono);
   font-size: 0.84em;
@@ -828,6 +833,9 @@ onUnmounted(() => {
   background: var(--bg-surface-elevated);
   color: var(--accent-cyan);
   border: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .docs-markdown :deep(.docs-code-block) {
