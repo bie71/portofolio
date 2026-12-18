@@ -366,7 +366,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useThemeStore } from '../stores/theme';
 import { hasText, useSiteStore } from '../stores/site';
@@ -469,7 +469,16 @@ const handleKeyDown = (event) => {
 const navigateSection = async (sectionId, fromMobile = false) => {
   if (fromMobile) closeMobileMenu();
   if (route.path !== '/') {
-    await router.push({ path: '/', hash: `#${sectionId}` });
+    await router.push('/');
+    await nextTick();
+    for (let i = 0; i < 20; i += 1) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
     return;
   }
   const el = document.getElementById(sectionId);

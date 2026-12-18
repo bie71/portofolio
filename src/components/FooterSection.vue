@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { hasText, useSiteStore } from '../stores/site';
 
@@ -125,7 +125,16 @@ const hasFooterBottom = computed(
 
 const navigateSection = async (sectionId) => {
   if (route.path !== '/') {
-    await router.push({ path: '/', hash: `#${sectionId}` });
+    await router.push('/');
+    await nextTick();
+    for (let i = 0; i < 20; i += 1) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
     return;
   }
   const el = document.getElementById(sectionId);
