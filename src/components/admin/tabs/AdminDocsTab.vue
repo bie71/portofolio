@@ -153,6 +153,17 @@
                     </div>
                   </div>
                 </div>
+
+                <div v-if="docsHasMore" style="display:flex;justify-content:center;margin-top:1rem">
+                  <button
+                    type="button"
+                    class="adm-btn adm-btn-ghost adm-btn-xs"
+                    :disabled="docsLoadingMore"
+                    @click="loadMoreDocsAdmin"
+                  >
+                    {{ docsLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Section' }}
+                  </button>
+                </div>
               </div>
             </section>
 </div>
@@ -165,6 +176,8 @@ import { formatDate } from '../../../composables/admin/adminFormat';
 const {
   docsList,
   docsLoading,
+  docsLoadingMore,
+  docsHasMore,
   docsSaving,
   docsError,
   docFormOpen,
@@ -173,6 +186,7 @@ const {
   docForm,
   renderDocPreview,
   fetchDocsAdmin,
+  loadMoreDocsAdmin,
   openNewDocForm,
   openEditDocForm,
   closeDocForm,

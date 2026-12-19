@@ -7,6 +7,9 @@ import { useAdminLogs } from './useAdminLogs';
 
 const docsList = ref([]);
 const docsLoading = ref(false);
+const docsLoadingMore = ref(false);
+const docsHasMore = ref(false);
+const docsNextCursor = ref(null);
 const docsSaving = ref(false);
 const docsError = ref('');
 const docFormOpen = ref(false);
@@ -37,24 +40,45 @@ export function useAdminDocs() {
   const toast = useToastStore();
   const { fetchActivityLogs } = useAdminLogs();
 
-  const fetchDocsAdmin = async () => {
+  const DOCS_PAGE_LIMIT = 50;
+
+  const fetchDocsPage = async (append = false) => {
     const token = getToken();
     if (!token) return;
-    docsLoading.value = true;
+    if (append && (!docsNextCursor.value || docsLoadingMore.value || docsLoading.value)) return;
+    if (append) {
+      docsLoadingMore.value = true;
+    } else {
+      docsLoading.value = true;
+    }
     docsError.value = '';
     try {
-      const res = await fetch(`${API_BASE}/v1/docs?all=true`, {
+      const params = new URLSearchParams({ all: 'true', limit: String(DOCS_PAGE_LIMIT) });
+      if (append && docsNextCursor.value) params.set('cursor', String(docsNextCursor.value));
+      const res = await fetch(`${API_BASE}/v1/docs?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      docsList.value = Array.isArray(data.items) ? data.items : [];
+      const incoming = Array.isArray(data.items) ? data.items : [];
+      if (append) {
+        const seen = new Set(docsList.value.map((d) => d.id));
+        docsList.value = [...docsList.value, ...incoming.filter((d) => !seen.has(d.id))];
+      } else {
+        docsList.value = incoming;
+      }
+      docsNextCursor.value = data.next_cursor || null;
+      docsHasMore.value = Boolean(data.has_more && data.next_cursor);
     } catch (err) {
       docsError.value = err.message || 'Gagal memuat daftar dokumentasi.';
     } finally {
       docsLoading.value = false;
+      docsLoadingMore.value = false;
     }
   };
+
+  const fetchDocsAdmin = () => fetchDocsPage(false);
+  const loadMoreDocsAdmin = () => fetchDocsPage(true);
 
   const openNewDocForm = () => {
     const maxOrder = docsList.value.reduce((acc, d) => Math.max(acc, d.sort_order || 0), 0);
@@ -217,6 +241,8 @@ export function useAdminDocs() {
   return {
     docsList,
     docsLoading,
+    docsLoadingMore,
+    docsHasMore,
     docsSaving,
     docsError,
     docFormOpen,
@@ -226,6 +252,7 @@ export function useAdminDocs() {
     slugifyDoc,
     renderDocPreview,
     fetchDocsAdmin,
+    loadMoreDocsAdmin,
     openNewDocForm,
     openEditDocForm,
     closeDocForm,

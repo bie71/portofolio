@@ -58,6 +58,17 @@
                 </div>
                 <p class="adm-msg-body">{{ msg.pesan }}</p>
               </article>
+
+              <div v-if="messagesHasMore" style="display:flex;justify-content:center;margin-top:1rem">
+                <button
+                  type="button"
+                  class="adm-btn adm-btn-ghost adm-btn-xs"
+                  :disabled="messagesLoadingMore"
+                  @click="loadMoreContactMessages"
+                >
+                  {{ messagesLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Pesan' }}
+                </button>
+              </div>
             </div>
           </section>
 </template>
@@ -66,5 +77,14 @@
 import { useAdminInbox } from '../../../composables/admin/useAdminInbox';
 import { formatDate } from '../../../composables/admin/adminFormat';
 
-const { contactMessages, messagesLoading, messagesError, fetchContactMessages, deleteMessage } = useAdminInbox();
+const {
+  contactMessages,
+  messagesLoading,
+  messagesLoadingMore,
+  messagesHasMore,
+  messagesError,
+  fetchContactMessages,
+  loadMoreContactMessages,
+  deleteMessage,
+} = useAdminInbox();
 </script>

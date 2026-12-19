@@ -176,6 +176,17 @@
                 <span>{{ formatDate(item.updated_at) }}</span>
               </footer>
             </article>
+
+            <div v-if="docsHasMore" style="display:flex;justify-content:center;margin-top:1.5rem">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                :disabled="docsLoadingMore"
+                @click="loadMoreDocs"
+              >
+                {{ docsLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Section' }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -203,7 +214,11 @@ const toast = useToastStore();
 
 const docs = ref([]);
 const loading = ref(false);
+const docsLoadingMore = ref(false);
+const docsHasMore = ref(false);
+const docsNextCursor = ref(null);
 const error = ref('');
+let docsRequestSeq = 0;
 const searchQuery = ref('');
 const selectedCategory = ref('Semua');
 const activeSlug = ref('');
@@ -336,30 +351,58 @@ const handleScrollSpy = () => {
   activeSlug.value = current;
 };
 
-const fetchDocs = async () => {
-  loading.value = true;
+const DOCS_PAGE_LIMIT = 50;
+
+const fetchDocsPage = async (append = false) => {
+  if (append && (!docsNextCursor.value || docsLoadingMore.value || loading.value)) return;
+  const seq = ++docsRequestSeq;
+  if (append) {
+    docsLoadingMore.value = true;
+  } else {
+    loading.value = true;
+  }
   error.value = '';
   try {
-    const res = await fetch(`${API_BASE}/v1/docs`);
+    const params = new URLSearchParams({ limit: String(DOCS_PAGE_LIMIT) });
+    if (append && docsNextCursor.value) params.set('cursor', String(docsNextCursor.value));
+    const res = await fetch(`${API_BASE}/v1/docs?${params.toString()}`);
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
     const payload = await res.json();
-    docs.value = Array.isArray(payload.items) ? payload.items : [];
+    if (seq !== docsRequestSeq) return;
+    const incoming = Array.isArray(payload.items) ? payload.items : [];
+    if (append) {
+      const seen = new Set(docs.value.map((d) => d.id));
+      docs.value = [...docs.value, ...incoming.filter((d) => !seen.has(d.id))];
+    } else {
+      docs.value = incoming;
+    }
+    docsNextCursor.value = payload.next_cursor || null;
+    docsHasMore.value = Boolean(payload.has_more && payload.next_cursor);
     if (docs.value.length && !activeSlug.value) {
       activeSlug.value = docs.value[0].slug;
     }
-    await nextTick();
-    if (route.hash) {
-      const target = route.hash.replace(/^#/, '');
-      if (target) scrollToSection(target);
+    if (!append) {
+      await nextTick();
+      if (route.hash) {
+        const target = route.hash.replace(/^#/, '');
+        if (target) scrollToSection(target);
+      }
     }
   } catch (err) {
+    if (seq !== docsRequestSeq) return;
     error.value = err.message || 'Tidak dapat terhubung ke server dokumentasi.';
   } finally {
-    loading.value = false;
+    if (seq === docsRequestSeq) {
+      loading.value = false;
+      docsLoadingMore.value = false;
+    }
   }
 };
+
+const fetchDocs = () => fetchDocsPage(false);
+const loadMoreDocs = () => fetchDocsPage(true);
 
 onMounted(() => {
   fetchDocs();

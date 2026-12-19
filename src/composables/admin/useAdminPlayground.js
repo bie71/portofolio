@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useToastStore } from '../../stores/toast';
 import { API_BASE, getToken } from './adminApi';
 import { useAdminLogs } from './useAdminLogs';
@@ -15,11 +15,19 @@ const expandedComments = reactive({});
 const pgUserSearch = ref('');
 const pgUserStatusFilter = ref('all');
 const pgUserSort = ref('recent');
-const pgUserPage = ref(1);
-const PG_USERS_PER_PAGE = 8;
+const playgroundUsersLoadingMore = ref(false);
+const playgroundUsersHasMore = ref(false);
+const playgroundUsersNextCursor = ref(null);
 
-const pgPostPage = ref(1);
-const PG_POSTS_PER_PAGE = 10;
+const playgroundPostsLoadingMore = ref(false);
+const playgroundPostsHasMore = ref(false);
+const playgroundPostsNextCursor = ref(null);
+
+const PG_USERS_PAGE_LIMIT = 8;
+const PG_POSTS_PAGE_LIMIT = 10;
+
+let pgUsersRequestSeq = 0;
+let pgPostsRequestSeq = 0;
 
 const pgPrivateMediaUrls = reactive({});
 const pgPrivateMediaLoading = reactive({});
@@ -105,61 +113,106 @@ const filteredPlaygroundUsers = computed(() => {
   return list;
 });
 
-const pgUserTotalPages = computed(() =>
-  Math.max(1, Math.ceil(filteredPlaygroundUsers.value.length / PG_USERS_PER_PAGE))
-);
-
-const paginatedPlaygroundUsers = computed(() => {
-  const safePage = Math.min(pgUserPage.value, pgUserTotalPages.value);
-  const start = (safePage - 1) * PG_USERS_PER_PAGE;
-  return filteredPlaygroundUsers.value.slice(start, start + PG_USERS_PER_PAGE);
-});
-
-const pgPostTotalPages = computed(() =>
-  Math.max(1, Math.ceil(playgroundPosts.value.length / PG_POSTS_PER_PAGE))
-);
-
-const paginatedPlaygroundPosts = computed(() => {
-  const safePage = Math.min(pgPostPage.value, pgPostTotalPages.value);
-  const start = (safePage - 1) * PG_POSTS_PER_PAGE;
-  return playgroundPosts.value.slice(start, start + PG_POSTS_PER_PAGE);
-});
-
-watch([pgUserSearch, pgUserStatusFilter, pgUserSort], () => {
-  pgUserPage.value = 1;
-});
-
 export function useAdminPlayground() {
   const toast = useToastStore();
   const { fetchActivityLogs } = useAdminLogs();
 
-  const fetchPlaygroundUsersAdmin = async () => {
+  const fetchPlaygroundUsersPage = async (append = false) => {
     const token = getToken();
     if (!token) return;
-    const res = await fetch(`${API_BASE}/v1/playground/admin/users`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    playgroundUsers.value = data.users || [];
+    if (
+      append &&
+      (!playgroundUsersNextCursor.value ||
+        playgroundUsersLoadingMore.value ||
+        playgroundLoading.value)
+    ) {
+      return;
+    }
+    const seq = ++pgUsersRequestSeq;
+    if (append) {
+      playgroundUsersLoadingMore.value = true;
+    } else {
+      playgroundUsersLoadingMore.value = false;
+    }
+    try {
+      const params = new URLSearchParams({ limit: String(PG_USERS_PAGE_LIMIT) });
+      if (append && playgroundUsersNextCursor.value) {
+        params.set('cursor', String(playgroundUsersNextCursor.value));
+      }
+      const res = await fetch(`${API_BASE}/v1/playground/admin/users?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (seq !== pgUsersRequestSeq) return;
+      const incoming = data.users || [];
+      if (append) {
+        const seen = new Set(playgroundUsers.value.map((u) => u.id));
+        playgroundUsers.value = [...playgroundUsers.value, ...incoming.filter((u) => !seen.has(u.id))];
+      } else {
+        playgroundUsers.value = incoming;
+      }
+      playgroundUsersNextCursor.value = data.next_cursor || null;
+      playgroundUsersHasMore.value = Boolean(data.has_more && data.next_cursor);
+    } finally {
+      if (seq === pgUsersRequestSeq) {
+        playgroundUsersLoadingMore.value = false;
+      }
+    }
   };
 
-  const fetchPlaygroundPostsAdmin = async () => {
+  const fetchPlaygroundUsersAdmin = () => fetchPlaygroundUsersPage(false);
+  const loadMorePlaygroundUsers = () => fetchPlaygroundUsersPage(true);
+
+  const fetchPlaygroundPostsPage = async (append = false) => {
     const token = getToken();
     if (!token) return;
-    const params = new URLSearchParams();
-    if (playgroundFilterUserId.value) params.set('user_id', String(playgroundFilterUserId.value));
-    if (playgroundSearch.value.trim()) params.set('q', playgroundSearch.value.trim());
-    const qs = params.toString() ? `?${params.toString()}` : '';
-    const res = await fetch(`${API_BASE}/v1/playground/admin/posts${qs}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    playgroundPosts.value = data.items || [];
-    pgPostPage.value = 1;
-    ensureAdminPgPrivateMedia(playgroundPosts.value);
+    if (
+      append &&
+      (!playgroundPostsNextCursor.value ||
+        playgroundPostsLoadingMore.value ||
+        playgroundLoading.value)
+    ) {
+      return;
+    }
+    const seq = ++pgPostsRequestSeq;
+    if (append) {
+      playgroundPostsLoadingMore.value = true;
+    } else {
+      playgroundPostsLoadingMore.value = false;
+    }
+    try {
+      const params = new URLSearchParams({ limit: String(PG_POSTS_PAGE_LIMIT) });
+      if (playgroundFilterUserId.value) params.set('user_id', String(playgroundFilterUserId.value));
+      if (playgroundSearch.value.trim()) params.set('q', playgroundSearch.value.trim());
+      if (append && playgroundPostsNextCursor.value) {
+        params.set('cursor', String(playgroundPostsNextCursor.value));
+      }
+      const res = await fetch(`${API_BASE}/v1/playground/admin/posts?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (seq !== pgPostsRequestSeq) return;
+      const incoming = data.items || [];
+      if (append) {
+        const seen = new Set(playgroundPosts.value.map((p) => p.id));
+        playgroundPosts.value = [...playgroundPosts.value, ...incoming.filter((p) => !seen.has(p.id))];
+      } else {
+        playgroundPosts.value = incoming;
+      }
+      playgroundPostsNextCursor.value = data.next_cursor || null;
+      playgroundPostsHasMore.value = Boolean(data.has_more && data.next_cursor);
+      ensureAdminPgPrivateMedia(playgroundPosts.value);
+    } finally {
+      if (seq === pgPostsRequestSeq) {
+        playgroundPostsLoadingMore.value = false;
+      }
+    }
   };
+
+  const fetchPlaygroundPostsAdmin = () => fetchPlaygroundPostsPage(false);
+  const loadMorePlaygroundPosts = () => fetchPlaygroundPostsPage(true);
 
   const fetchPlaygroundAdmin = async () => {
     playgroundLoading.value = true;
@@ -244,6 +297,10 @@ export function useAdminPlayground() {
     playgroundUsers,
     playgroundPosts,
     playgroundLoading,
+    playgroundUsersLoadingMore,
+    playgroundUsersHasMore,
+    playgroundPostsLoadingMore,
+    playgroundPostsHasMore,
     playgroundError,
     playgroundFilterUserId,
     playgroundSearch,
@@ -252,13 +309,7 @@ export function useAdminPlayground() {
     pgUserSearch,
     pgUserStatusFilter,
     pgUserSort,
-    pgUserPage,
-    pgPostPage,
     filteredPlaygroundUsers,
-    pgUserTotalPages,
-    paginatedPlaygroundUsers,
-    pgPostTotalPages,
-    paginatedPlaygroundPosts,
     reactionEmoji,
     formatReactionSummary,
     toggleExpandReactions,
@@ -266,7 +317,9 @@ export function useAdminPlayground() {
     resolveAdminPgMediaSrc,
     clearAdminPgMediaCache,
     fetchPlaygroundUsersAdmin,
+    loadMorePlaygroundUsers,
     fetchPlaygroundPostsAdmin,
+    loadMorePlaygroundPosts,
     fetchPlaygroundAdmin,
     filterPlaygroundByUser,
     togglePlaygroundUserStatus,

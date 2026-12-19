@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue';
 import { useToastStore } from '../../stores/toast';
-import { API_BASE, adminUsername, getToken } from './adminApi';
+import { API_BASE, adminUsername, clearAdminSession, getToken } from './adminApi';
 import { useAdminLogs } from './useAdminLogs';
 
 const MOCK_PERMISSIONS = [
@@ -13,6 +13,9 @@ const MOCK_PERMISSIONS = [
 
 const usersList = ref([]);
 const usersLoading = ref(false);
+const usersLoadingMore = ref(false);
+const usersHasMore = ref(false);
+const usersNextCursor = ref(null);
 const userCreating = ref(false);
 const userFormError = ref('');
 const newUser = reactive({
@@ -27,35 +30,68 @@ const newUser = reactive({
     mock_logs: true,
   },
 });
+let usersRequestSeq = 0;
+
+const USERS_PAGE_LIMIT = 50;
+
+const mapUser = (u) => ({
+  ...u,
+  permissions: {
+    mock_read: Boolean(u.permissions?.mock_read),
+    mock_edit: Boolean(u.permissions?.mock_edit),
+    mock_delete: Boolean(u.permissions?.mock_delete),
+    mock_restart: Boolean(u.permissions?.mock_restart),
+    mock_logs: Boolean(u.permissions?.mock_logs),
+  },
+});
 
 export function useAdminUsers() {
   const toast = useToastStore();
   const { fetchActivityLogs } = useAdminLogs();
 
-  const fetchUsers = async () => {
+  const fetchUsersPage = async (append = false) => {
     const token = getToken();
     if (!token) return;
-    usersLoading.value = true;
+    if (append && (!usersNextCursor.value || usersLoadingMore.value || usersLoading.value)) return;
+
+    const seq = ++usersRequestSeq;
+    if (append) {
+      usersLoadingMore.value = true;
+    } else {
+      usersLoading.value = true;
+    }
     try {
-      const res = await fetch(`${API_BASE}/v1/users`, {
+      const params = new URLSearchParams({ limit: String(USERS_PAGE_LIMIT) });
+      if (append && usersNextCursor.value) params.set('cursor', String(usersNextCursor.value));
+      const res = await fetch(`${API_BASE}/v1/users?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (res.status === 401) {
+        clearAdminSession();
+        return;
+      }
       if (!res.ok) return;
       const data = await res.json();
-      usersList.value = (data.users || []).map((u) => ({
-        ...u,
-        permissions: {
-          mock_read: Boolean(u.permissions?.mock_read),
-          mock_edit: Boolean(u.permissions?.mock_edit),
-          mock_delete: Boolean(u.permissions?.mock_delete),
-          mock_restart: Boolean(u.permissions?.mock_restart),
-          mock_logs: Boolean(u.permissions?.mock_logs),
-        },
-      }));
+      if (seq !== usersRequestSeq) return;
+      const incoming = (data.users || []).map(mapUser);
+      if (append) {
+        const seen = new Set(usersList.value.map((u) => u.id));
+        usersList.value = [...usersList.value, ...incoming.filter((u) => !seen.has(u.id))];
+      } else {
+        usersList.value = incoming;
+      }
+      usersNextCursor.value = data.next_cursor || null;
+      usersHasMore.value = Boolean(data.has_more && data.next_cursor);
     } finally {
-      usersLoading.value = false;
+      if (seq === usersRequestSeq) {
+        usersLoading.value = false;
+        usersLoadingMore.value = false;
+      }
     }
   };
+
+  const fetchUsers = () => fetchUsersPage(false);
+  const loadMoreUsers = () => fetchUsersPage(true);
 
   const createNewUser = async () => {
     const token = getToken();
@@ -148,11 +184,14 @@ export function useAdminUsers() {
     MOCK_PERMISSIONS,
     usersList,
     usersLoading,
+    usersLoadingMore,
+    usersHasMore,
     userCreating,
     userFormError,
     newUser,
     adminUsername,
     fetchUsers,
+    loadMoreUsers,
     createNewUser,
     saveUserPermissions,
     deleteUserItem,

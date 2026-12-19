@@ -60,6 +60,17 @@
                   <span>{{ formatDate(log.created_at) }}</span>
                 </div>
               </div>
+
+              <div v-if="logsHasMore" style="display:flex;justify-content:center;margin-top:1rem">
+                <button
+                  type="button"
+                  class="adm-btn adm-btn-ghost adm-btn-xs"
+                  :disabled="logsLoadingMore"
+                  @click="loadMoreActivityLogs"
+                >
+                  {{ logsLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Log' }}
+                </button>
+              </div>
             </div>
           </section>
 </template>
@@ -68,5 +79,16 @@
 import { useAdminLogs } from '../../../composables/admin/useAdminLogs';
 import { formatDate } from '../../../composables/admin/adminFormat';
 
-const { activityLogs, logsLoading, logsError, logFilter, logBadgeClass, fetchActivityLogs, clearActivityLogs } = useAdminLogs();
+const {
+  activityLogs,
+  logsLoading,
+  logsLoadingMore,
+  logsHasMore,
+  logsError,
+  logFilter,
+  logBadgeClass,
+  fetchActivityLogs,
+  loadMoreActivityLogs,
+  clearActivityLogs,
+} = useAdminLogs();
 </script>

@@ -139,6 +139,17 @@
                     </div>
                   </div>
                 </article>
+
+                <div v-if="usersHasMore" style="display:flex;justify-content:center;margin-top:1rem">
+                  <button
+                    type="button"
+                    class="adm-btn adm-btn-ghost adm-btn-xs"
+                    :disabled="usersLoadingMore"
+                    @click="loadMoreUsers"
+                  >
+                    {{ usersLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak User' }}
+                  </button>
+                </div>
               </div>
             </section>
 </div>
@@ -152,11 +163,14 @@ const {
   MOCK_PERMISSIONS,
   usersList,
   usersLoading,
+  usersLoadingMore,
+  usersHasMore,
   userCreating,
   userFormError,
   newUser,
   adminUsername,
   fetchUsers,
+  loadMoreUsers,
   createNewUser,
   saveUserPermissions,
   deleteUserItem,

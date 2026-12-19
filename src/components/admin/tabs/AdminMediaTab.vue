@@ -135,6 +135,17 @@
                   </div>
                 </article>
               </div>
+
+              <div v-if="mediaHasMore" style="display:flex;justify-content:center;margin-top:1rem">
+                <button
+                  type="button"
+                  class="adm-btn adm-btn-ghost adm-btn-xs"
+                  :disabled="mediaLoadingMore"
+                  @click="loadMoreMedia"
+                >
+                  {{ mediaLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak File' }}
+                </button>
+              </div>
             </section>
 </div>
 </template>
@@ -148,6 +159,8 @@ const {
   mediaConfigured,
   mediaMaxUploadMb,
   mediaLoading,
+  mediaLoadingMore,
+  mediaHasMore,
   mediaUploading,
   mediaError,
   mediaSearch,
@@ -156,6 +169,7 @@ const {
   selectedMediaFile,
   mediaFileInputRef,
   fetchMedia,
+  loadMoreMedia,
   onMediaFileSelected,
   uploadMediaFile,
   copyMediaUrl,

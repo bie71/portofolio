@@ -7,6 +7,9 @@ const mediaList = ref([]);
 const mediaConfigured = ref(false);
 const mediaMaxUploadMb = ref(25);
 const mediaLoading = ref(false);
+const mediaLoadingMore = ref(false);
+const mediaHasMore = ref(false);
+const mediaNextPageToken = ref(null);
 const mediaUploading = ref(false);
 const mediaError = ref('');
 const mediaSearch = ref('');
@@ -23,29 +26,57 @@ export function useAdminMedia() {
   const toast = useToastStore();
   const { fetchActivityLogs } = useAdminLogs();
 
-  const fetchMedia = async () => {
+  const MEDIA_PAGE_LIMIT = 50;
+  let mediaRequestSeq = 0;
+
+  const fetchMediaPage = async (append = false) => {
     const token = getToken();
     if (!token) return;
-    mediaLoading.value = true;
+    if (append && (!mediaNextPageToken.value || mediaLoadingMore.value || mediaLoading.value)) return;
+    const seq = ++mediaRequestSeq;
+    if (append) {
+      mediaLoadingMore.value = true;
+    } else {
+      mediaLoading.value = true;
+    }
     mediaError.value = '';
     try {
-      const qs = mediaSearch.value.trim()
-        ? `?q=${encodeURIComponent(mediaSearch.value.trim())}`
-        : '';
-      const res = await fetch(`${API_BASE}/v1/media${qs}`, {
+      const params = new URLSearchParams({ limit: String(MEDIA_PAGE_LIMIT) });
+      if (mediaSearch.value.trim()) params.set('q', mediaSearch.value.trim());
+      if (append && mediaNextPageToken.value) {
+        params.set('page_token', String(mediaNextPageToken.value));
+      }
+      const res = await fetch(`${API_BASE}/v1/media?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (seq !== mediaRequestSeq) return;
       mediaConfigured.value = Boolean(data.configured);
       if (data.max_upload_mb) mediaMaxUploadMb.value = Number(data.max_upload_mb);
-      mediaList.value = Array.isArray(data.items) ? data.items : [];
+      const incoming = Array.isArray(data.items) ? data.items : [];
+      if (append) {
+        const seen = new Set(mediaList.value.map((m) => m.id));
+        mediaList.value = [...mediaList.value, ...incoming.filter((m) => !seen.has(m.id))];
+      } else {
+        mediaList.value = incoming;
+      }
+      const tokenNext = data.next_page_token || null;
+      mediaNextPageToken.value = tokenNext;
+      mediaHasMore.value = Boolean((data.has_more ?? Boolean(tokenNext)) && tokenNext);
     } catch (err) {
+      if (seq !== mediaRequestSeq) return;
       mediaError.value = err.message || 'Gagal memuat file dari Google Drive.';
     } finally {
-      mediaLoading.value = false;
+      if (seq === mediaRequestSeq) {
+        mediaLoading.value = false;
+        mediaLoadingMore.value = false;
+      }
     }
   };
+
+  const fetchMedia = () => fetchMediaPage(false);
+  const loadMoreMedia = () => fetchMediaPage(true);
 
   const onMediaFileSelected = (e) => {
     const file = e.target.files?.[0] || null;
@@ -184,6 +215,8 @@ export function useAdminMedia() {
     mediaConfigured,
     mediaMaxUploadMb,
     mediaLoading,
+    mediaLoadingMore,
+    mediaHasMore,
     mediaUploading,
     mediaError,
     mediaSearch,
@@ -194,6 +227,7 @@ export function useAdminMedia() {
     quickUploadInputRef,
     quickUploading,
     fetchMedia,
+    loadMoreMedia,
     onMediaFileSelected,
     uploadFileToDrive,
     uploadMediaFile,

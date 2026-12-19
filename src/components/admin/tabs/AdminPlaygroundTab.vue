@@ -42,12 +42,24 @@
               </div>
 
               <div v-if="!playgroundLoading && filteredPlaygroundUsers.length === 0" class="adm-empty">
-                {{ playgroundUsers.length === 0 ? 'Belum ada user Google yang login ke Playground.' : 'Tidak ada user yang cocok dengan filter.' }}
+                <p>
+                  {{ playgroundUsers.length === 0 ? 'Belum ada user Google yang login ke Playground.' : 'Tidak ada user yang cocok dengan filter.' }}
+                </p>
+                <button
+                  v-if="playgroundUsersHasMore"
+                  type="button"
+                  class="adm-btn adm-btn-accent adm-btn-xs"
+                  style="margin-top:0.75rem"
+                  :disabled="playgroundUsersLoadingMore"
+                  @click="loadMorePlaygroundUsers"
+                >
+                  {{ playgroundUsersLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak User' }}
+                </button>
               </div>
 
               <template v-else>
                 <div class="adm-pg-users-grid">
-                  <article v-for="pu in paginatedPlaygroundUsers" :key="pu.id" class="adm-subcard">
+                  <article v-for="pu in filteredPlaygroundUsers" :key="pu.id" class="adm-subcard">
                     <div class="adm-msg-top">
                       <div class="adm-pg-user-row" style="min-width:0;flex:1">
                         <img
@@ -103,25 +115,16 @@
 
                 <div class="adm-pg-pagination">
                   <span class="adm-muted text-xs">
-                    Menampilkan {{ paginatedPlaygroundUsers.length }} dari {{ filteredPlaygroundUsers.length }} user
-                    (Halaman {{ pgUserPage }} / {{ pgUserTotalPages }})
+                    Menampilkan {{ filteredPlaygroundUsers.length }} user dari {{ playgroundUsers.length }} yang dimuat
                   </span>
                   <div class="adm-inline-actions">
                     <button
                       type="button"
-                      class="adm-btn adm-btn-ghost adm-btn-xs"
-                      :disabled="pgUserPage <= 1"
-                      @click="pgUserPage--"
+                      class="adm-btn adm-btn-accent adm-btn-xs"
+                      :disabled="playgroundUsersLoadingMore || !playgroundUsersHasMore"
+                      @click="loadMorePlaygroundUsers"
                     >
-                      ‹ Sebelumnya
-                    </button>
-                    <button
-                      type="button"
-                      class="adm-btn adm-btn-ghost adm-btn-xs"
-                      :disabled="pgUserPage >= pgUserTotalPages"
-                      @click="pgUserPage++"
-                    >
-                      Berikutnya ›
+                      {{ playgroundUsersLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak User' }}
                     </button>
                   </div>
                 </div>
@@ -158,12 +161,22 @@
               </div>
 
               <div v-if="!playgroundLoading && playgroundPosts.length === 0" class="adm-empty">
-                Tidak ada postingan Playground yang cocok.
+                <p>Tidak ada postingan Playground yang cocok.</p>
+                <button
+                  v-if="playgroundPostsHasMore"
+                  type="button"
+                  class="adm-btn adm-btn-accent adm-btn-xs"
+                  style="margin-top:0.75rem"
+                  :disabled="playgroundPostsLoadingMore"
+                  @click="loadMorePlaygroundPosts"
+                >
+                  {{ playgroundPostsLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Post' }}
+                </button>
               </div>
 
               <template v-else>
                 <div class="adm-stack">
-                  <article v-for="post in paginatedPlaygroundPosts" :key="post.id" class="adm-subcard">
+                  <article v-for="post in playgroundPosts" :key="post.id" class="adm-subcard">
                   <div class="adm-msg-top">
                     <div class="adm-pg-user-row">
                       <img
@@ -309,25 +322,16 @@
 
                 <div class="adm-pg-pagination">
                   <span class="adm-muted text-xs">
-                    Menampilkan {{ paginatedPlaygroundPosts.length }} dari {{ playgroundPosts.length }} post
-                    (Halaman {{ pgPostPage }} / {{ pgPostTotalPages }})
+                    Menampilkan {{ playgroundPosts.length }} post yang dimuat
                   </span>
                   <div class="adm-inline-actions">
                     <button
                       type="button"
-                      class="adm-btn adm-btn-ghost adm-btn-xs"
-                      :disabled="pgPostPage <= 1"
-                      @click="pgPostPage--"
+                      class="adm-btn adm-btn-accent adm-btn-xs"
+                      :disabled="playgroundPostsLoadingMore || !playgroundPostsHasMore"
+                      @click="loadMorePlaygroundPosts"
                     >
-                      ‹ Sebelumnya
-                    </button>
-                    <button
-                      type="button"
-                      class="adm-btn adm-btn-ghost adm-btn-xs"
-                      :disabled="pgPostPage >= pgPostTotalPages"
-                      @click="pgPostPage++"
-                    >
-                      Berikutnya ›
+                      {{ playgroundPostsLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Post' }}
                     </button>
                   </div>
                 </div>
@@ -352,20 +356,20 @@ const {
   pgUserSearch,
   pgUserStatusFilter,
   pgUserSort,
-  pgUserPage,
-  pgPostPage,
+  playgroundUsersLoadingMore,
+  playgroundUsersHasMore,
+  playgroundPostsLoadingMore,
+  playgroundPostsHasMore,
   filteredPlaygroundUsers,
-  pgUserTotalPages,
-  paginatedPlaygroundUsers,
-  pgPostTotalPages,
-  paginatedPlaygroundPosts,
   reactionEmoji,
   formatReactionSummary,
   toggleExpandReactions,
   toggleExpandComments,
   resolveAdminPgMediaSrc,
   fetchPlaygroundAdmin,
+  loadMorePlaygroundUsers,
   fetchPlaygroundPostsAdmin,
+  loadMorePlaygroundPosts,
   filterPlaygroundByUser,
   togglePlaygroundUserStatus,
   deletePlaygroundPostAdmin,

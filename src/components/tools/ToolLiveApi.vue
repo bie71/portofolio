@@ -204,6 +204,17 @@
             </span>
             <span class="pane-meta">{{ req.created_at.slice(11, 19) }} UTC</span>
           </button>
+
+          <button
+            v-if="binHasMore"
+            type="button"
+            class="tool-btn"
+            style="justify-content:center"
+            :disabled="binLoadingMore"
+            @click="loadMoreBinRequests"
+          >
+            {{ binLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak Request' }}
+          </button>
         </div>
       </div>
 
@@ -418,9 +429,14 @@ const activeBinId = ref('');
 const binRequests = ref([]);
 const selectedReqId = ref('');
 const binLoading = ref(false);
+const binLoadingMore = ref(false);
+const binHasMore = ref(false);
+const binNextCursor = ref(null);
 const binError = ref('');
 const autoPoll = ref(false);
 let pollTimer = null;
+let binRequestSeq = 0;
+const BIN_REQUESTS_PAGE_LIMIT = 100;
 
 const activeHookUrl = computed(() =>
   activeBinId.value ? `${API_BASE}/v1/hook/${activeBinId.value}` : ''
@@ -443,6 +459,8 @@ async function createNewBin() {
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     activeBinId.value = data.id;
     binRequests.value = [];
+    binNextCursor.value = null;
+    binHasMore.value = false;
     selectedReqId.value = '';
     toastStore.show('Webhook Bin baru siap dipakai!', 'success');
   } catch (err) {
@@ -452,19 +470,51 @@ async function createNewBin() {
   }
 }
 
-async function fetchBinRequests() {
+async function fetchBinRequestsPage(append = false) {
   if (!activeBinId.value) return;
+  if (append && (!binNextCursor.value || binLoadingMore.value || binLoading.value)) return;
+  const seq = ++binRequestSeq;
+  if (append) {
+    binLoadingMore.value = true;
+  } else {
+    binLoading.value = true;
+  }
   try {
-    const res = await fetch(`${API_BASE}/v1/bins/${activeBinId.value}/requests`);
+    const params = new URLSearchParams({ limit: String(BIN_REQUESTS_PAGE_LIMIT) });
+    if (append && binNextCursor.value) params.set('cursor', String(binNextCursor.value));
+    const res = await fetch(`${API_BASE}/v1/bins/${activeBinId.value}/requests?${params.toString()}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    binRequests.value = data.requests || [];
+    if (seq !== binRequestSeq) return;
+    const incoming = data.requests || [];
+    if (append) {
+      const seen = new Set(binRequests.value.map((r) => r.id));
+      binRequests.value = [...binRequests.value, ...incoming.filter((r) => !seen.has(r.id))];
+    } else {
+      binRequests.value = incoming;
+    }
+    binNextCursor.value = data.next_cursor || null;
+    binHasMore.value = Boolean(data.has_more && data.next_cursor);
     if (!selectedReqId.value && binRequests.value.length) {
       selectedReqId.value = binRequests.value[0].id;
     }
   } catch (err) {
+    if (seq !== binRequestSeq) return;
     binError.value = err.message || 'Gagal memuat request';
+  } finally {
+    if (seq === binRequestSeq) {
+      binLoading.value = false;
+      binLoadingMore.value = false;
+    }
   }
+}
+
+function fetchBinRequests() {
+  return fetchBinRequestsPage(false);
+}
+
+function loadMoreBinRequests() {
+  return fetchBinRequestsPage(true);
 }
 
 async function sendTestWebhook() {
@@ -486,6 +536,8 @@ async function clearBin() {
   if (!activeBinId.value) return;
   await fetch(`${API_BASE}/v1/bins/${activeBinId.value}/requests`, { method: 'DELETE' });
   binRequests.value = [];
+  binNextCursor.value = null;
+  binHasMore.value = false;
   selectedReqId.value = '';
 }
 
