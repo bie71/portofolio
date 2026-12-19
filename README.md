@@ -64,7 +64,7 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
 
 9. **Idebox Playground ([`playground.idebox.my.id`](https://playground.idebox.my.id/)):**
    - Aplikasi sosial media terpisah berbasis **Bun + Vue 3** yang mewarisi sistem desain & sinkronisasi menu dari portofolio (`GET /v1/site/config`).
-   - Pengunjung publik dapat membaca feed (*read-only*), sedangkan akun **Google Sign-In** dapat membuat post teks, *styled text* (kartu warna ala Facebook), upload gambar ke Google Drive / MinIO, memberi 5 jenis reaction, serta membuat, mengedit, dan menghapus komentar.
+   - Pengunjung publik dapat membaca feed (*read-only*), sedangkan akun **Google Sign-In** dapat membuat post teks, *styled text* (kartu warna ala Facebook), upload gambar ke Google Drive / MinIO, memberi 5 jenis reaction, membuat/mengedit/menghapus komentar, serta memakai **Inbox chat pribadi khusus teman mutual** (teks, gambar, foto sekali lihat/view-once, notifikasi pesan baru + suara).
 
 10. **Default 404 Page Not Found (`/:pathMatch(.*)*`):**
    - Menampilkan halaman 404 yang serasi (dark/light mode) saat pengunjung membuka URL yang tidak tersedia, lengkap dengan info path yang diminta serta tombol kembali ke Beranda, Dev Tools, dan Tech News (kompatibel dengan GitHub Pages `404.html` & SPA fallback VPS).
@@ -73,7 +73,7 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
    - **Full Section CMS & Menu Dropdown Editor:** Seluruh konten halaman (Hero, Tentang Saya & kartu Bento, Keahlian Teknis, Portofolio & filter kategori, Blog, Kontak, Menu Navigasi termasuk **sub-menu dropdown & urutan**, Brand/Favicon, dan Footer) dapat diedit langsung dari Dashboard dan tersimpan ke PostgreSQL (`idebox-api`).
    - **Tab Monitoring Playground:** Melihat daftar user Google yang terdaftar (foto profil, nama, email, status), filter & lihat seluruh postingan user, melihat jumlah & **siapa saja yang memberi like/reaction**, melihat daftar komentar, memblokir/mengaktifkan akun user, serta menghapus post/komentar bermasalah.
    - **Auto-Hide Saat Kosong:** Jika seluruh isi suatu section dihapus/dikosongkan, tampilan section maupun menu navigasinya di Header & Footer otomatis ikut disembunyikan.
-   - **Media Storage & CRUD (Google Drive / MinIO):** Tab **Media Storage** untuk melihat status konfigurasi aktif serta mengubah konfigurasi MinIO/Google Drive langsung dari dashboard (tersimpan terenkripsi di `idebox-api`, fallback ke env lewat tombol Reset ke ENV), lalu mengunggah file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks 25 MB) ke Google Drive atau MinIO melalui `idebox-api` (label backend mengikuti `storage` dari `/v1/media/status`), lengkap dengan preview, pencarian, *rename*, salin URL proxy (`https://api.idebox.my.id/v1/media/{id}`), hapus, serta tombol **Upload** cepat pada field Gambar Hero, Proyek, Blog, dan Favicon dinamis (tanpa mengganggu file aset existing).
+   - **Media Storage & CRUD (Google Drive / MinIO):** Tab **Media Storage** untuk melihat status konfigurasi aktif serta mengubah konfigurasi MinIO/Google Drive langsung dari dashboard—termasuk **Inbox Prefix** (MinIO) dan **Inbox Folder ID** (Google Drive) untuk folder media Inbox chat pribadi Playground—(tersimpan terenkripsi di `idebox-api`, fallback ke env lewat tombol Reset ke ENV), lalu mengunggah file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks 25 MB) ke Google Drive atau MinIO melalui `idebox-api` (label backend mengikuti `storage` dari `/v1/media/status`), lengkap dengan preview, pencarian, *rename*, salin URL proxy (`https://api.idebox.my.id/v1/media/{id}`), hapus, serta tombol **Upload** cepat pada field Gambar Hero, Proyek, Blog, dan Favicon dinamis (tanpa mengganggu file aset existing).
 
 ---
 
@@ -104,19 +104,35 @@ portofolio/
 ├── public/
 │   ├── data/
 │   │   └── news.json           # Fallback statis feed berita hasil scripts/fetch-news.mjs
-│   └── img/                    # Aset statis lokal (boy.png, avatar.png, logo.png)
+│   └── img/                    # Aset statis lokal (boy.png, avatar.png, logo.png, bg.png, profile.png)
+│       ├── clients/            # Logo klien (SVG)
 │       ├── favicon/            # Favicon & Web Manifest icons
-│       ├── foto/               # Screenshot & preview gambar proyek (10+ berkas)
-│       └── icon/               # SVG icon (gmail, wa, location, dark/light mode)
+│       ├── foto/               # Screenshot & preview gambar proyek
+│       ├── icon/               # SVG icon (gmail, wa, location, dark/light mode)
+│       └── loading/            # Aset loading
 ├── scripts/
 │   └── fetch-news.mjs          # Script Node.js fetcher RSS & Hacker News API
 ├── src/
 │   ├── assets/
+│   │   ├── admin.css           # Stylesheet Dashboard Admin (/_manage-data)
 │   │   ├── main.css            # Tailwind directives
 │   │   ├── styles.css          # CSS Tokens, Ambient Gradient & Grid, Dark/Light Themes
 │   │   └── tools.css           # Shared stylesheet untuk seluruh modul /tools
 │   ├── components/
-│   │   ├── tools/              # 9 modul kategori lazy-loaded (termasuk ToolLiveApi.vue) + ToolRegistry.js
+│   │   ├── admin/
+│   │   │   ├── AdminHeader.vue     # Header Dashboard Admin
+│   │   │   ├── AdminLogin.vue      # Form login admin
+│   │   │   ├── AdminSidebar.vue    # Sidebar navigasi tab admin
+│   │   │   ├── adminTabs.js        # Daftar & konfigurasi tab admin
+│   │   │   └── tabs/               # 11 tab admin (Docs, Inbox, Logs, Media, Playground, Portfolio, Profile, Settings, Skills, Users, Vps)
+│   │   ├── tools/
+│   │   │   ├── ToolRegistry.js     # Registry & kategori tools lazy-loaded
+│   │   │   ├── JsonCodeEditor.vue  # Editor JSON tools
+│   │   │   ├── JsonCodeView.vue    # Viewer JSON tools
+│   │   │   ├── JsonTreeNode.vue    # Node tree JSON tools
+│   │   │   ├── jsonHighlight.js    # Syntax highlight JSON
+│   │   │   ├── useToolCopy.js      # Composable copy-to-clipboard tools
+│   │   │   └── Tool*.vue           # Modul tool (CalcReference, DataFormat, DevDaily, FormatConvert, GenerativeHelper, ImageMedia, LiveApi, SecurityLocal, WebNetwork)
 │   │   ├── AmbientBackground.vue   # Ambient glow (3 layer) & blueprint grid canvas
 │   │   ├── HeaderNav.vue           # Navbar, scroll progress, theme toggle, mobile drawer
 │   │   ├── HeroSection.vue         # Parallax hero, 3D tilt avatar, code particles, typing
@@ -128,6 +144,12 @@ portofolio/
 │   │   ├── ContactSection.vue      # Direct channels (Serang - Banten), copy email & contact form
 │   │   ├── FooterSection.vue       # Site footer, location badge, back to top button
 │   │   └── ToastNotification.vue   # Reactive toast notifications
+│   ├── composables/
+│   │   └── admin/                  # Composables Dashboard Admin (adminApi, adminFormat, useAdminAuth, Config, Docs, Inbox, Logs, Media, Playground, Users, Vps)
+│   ├── config/
+│   │   └── api.js              # Konfigurasi base URL & helper API backend
+│   ├── constants/
+│   │   └── navigation.js       # Konstanta item & grup navigasi
 │   ├── router/
 │   │   └── index.js            # Vue Router (/, /tools, /news, /docs, /_manage-data, /secret/:id, 404 fallback)
 │   ├── stores/
@@ -148,7 +170,9 @@ portofolio/
 │   ├── App.vue                 # Root Vue component
 │   └── main.js                 # Entrypoint aplikasi Vue & Pinia
 ├── index.html                  # HTML template dengan Google Fonts, Open Graph, & Umami Analytics
+├── LICENSE                     # Lisensi proyek
 ├── package.json                # Dependencies & script run commands
+├── postcss.config.js           # Konfigurasi PostCSS/Tailwind
 ├── tailwind.config.js          # Konfigurasi Tailwind CSS
 └── vite.config.js              # Konfigurasi Vite (base: '/')
 ```

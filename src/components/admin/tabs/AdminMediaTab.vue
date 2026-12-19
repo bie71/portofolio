@@ -45,6 +45,7 @@
                     <p v-if="mediaStatus.minio?.configured" class="adm-muted text-xs">
                       Endpoint: <code>{{ mediaStatus.minio.endpoint }}</code><br />
                       Bucket: <code>{{ mediaStatus.minio.bucket }}</code> · Region: <code>{{ mediaStatus.minio.region }}</code><br />
+                      Prefix inbox: <code>{{ mediaStatus.minio.inbox_prefix || 'inbox/' }}</code><br />
                       Access key: {{ mediaStatus.minio.access_key_set ? 'tersimpan' : 'kosong' }} · Secret key: {{ mediaStatus.minio.secret_key_set ? 'tersimpan' : 'kosong' }}
                     </p>
                   </div>
@@ -55,7 +56,8 @@
                     <p v-if="mediaStatus.google_drive?.configured" class="adm-muted text-xs">
                       Client ID: <code>{{ mediaStatus.google_drive.client_id }}</code><br />
                       Folder: <code>{{ mediaStatus.google_drive.folder_id || '(root)' }}</code>
-                      · Playground: <code>{{ mediaStatus.google_drive.playground_folder_id || '(fallback folder)' }}</code><br />
+                      · Playground: <code>{{ mediaStatus.google_drive.playground_folder_id || '(fallback folder)' }}</code>
+                      · Inbox: <code>{{ mediaStatus.google_drive.inbox_folder_id || '(fallback folder)' }}</code><br />
                       Client secret: {{ mediaStatus.google_drive.client_secret_set ? 'tersimpan' : 'kosong' }} · Refresh token: {{ mediaStatus.google_drive.refresh_token_set ? 'tersimpan' : 'kosong' }}
                     </p>
                   </div>
@@ -102,6 +104,10 @@
                             <input v-model="configForm.minio.region" type="text" class="form-input" placeholder="us-east-1" />
                           </div>
                         </div>
+                        <div>
+                          <label class="form-label">Inbox Prefix</label>
+                          <input v-model="configForm.minio.inbox_prefix" type="text" class="form-input" placeholder="inbox/" />
+                        </div>
                       </div>
                     </div>
                     <div class="adm-subcard">
@@ -130,6 +136,10 @@
                           <div>
                             <label class="form-label">Playground Folder ID</label>
                             <input v-model="configForm.google_drive.playground_folder_id" type="text" class="form-input" placeholder="Opsional" />
+                          </div>
+                          <div>
+                            <label class="form-label">Inbox Folder ID</label>
+                            <input v-model="configForm.google_drive.inbox_folder_id" type="text" class="form-input" placeholder="Opsional (fallback Folder ID)" />
                           </div>
                         </div>
                       </div>
@@ -332,6 +342,7 @@ const configForm = reactive({
     secret_key: '',
     bucket: 'idebox-media',
     region: 'us-east-1',
+    inbox_prefix: 'inbox/',
   },
   google_drive: {
     enabled: false,
@@ -340,6 +351,7 @@ const configForm = reactive({
     refresh_token: '',
     folder_id: '',
     playground_folder_id: '',
+    inbox_folder_id: '',
   },
 });
 
@@ -351,12 +363,14 @@ const syncConfigForm = (status) => {
   configForm.minio.secret_key = '';
   configForm.minio.bucket = status.minio?.bucket || 'idebox-media';
   configForm.minio.region = status.minio?.region || 'us-east-1';
+  configForm.minio.inbox_prefix = status.minio?.inbox_prefix || 'inbox/';
   configForm.google_drive.enabled = Boolean(status.google_drive?.configured);
   configForm.google_drive.client_id = status.google_drive?.client_id || '';
   configForm.google_drive.client_secret = '';
   configForm.google_drive.refresh_token = '';
   configForm.google_drive.folder_id = status.google_drive?.folder_id || '';
   configForm.google_drive.playground_folder_id = status.google_drive?.playground_folder_id || '';
+  configForm.google_drive.inbox_folder_id = status.google_drive?.inbox_folder_id || '';
 };
 
 const refreshMediaStatus = async () => {
@@ -392,6 +406,7 @@ const submitMediaConfig = async () => {
         secret_key: trim(configForm.minio.secret_key) || null,
         bucket: trim(configForm.minio.bucket),
         region: trim(configForm.minio.region),
+        inbox_prefix: trim(configForm.minio.inbox_prefix) || 'inbox/',
       },
       google_drive: {
         enabled: configForm.google_drive.enabled,
@@ -400,6 +415,7 @@ const submitMediaConfig = async () => {
         refresh_token: trim(configForm.google_drive.refresh_token) || null,
         folder_id: trim(configForm.google_drive.folder_id),
         playground_folder_id: trim(configForm.google_drive.playground_folder_id),
+        inbox_folder_id: trim(configForm.google_drive.inbox_folder_id),
       },
     };
     const status = await saveMediaConfig(payload);
