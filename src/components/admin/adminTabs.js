@@ -71,7 +71,7 @@ export function buildAdminTabGroups(counts) {
       },
       {
         id: 'media',
-        label: 'Media Drive',
+        label: 'Media Storage',
         count: counts.media,
         icon: [
           'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z',

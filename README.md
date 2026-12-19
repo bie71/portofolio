@@ -64,16 +64,16 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Vue 3 (Compositio
 
 9. **Idebox Playground ([`playground.idebox.my.id`](https://playground.idebox.my.id/)):**
    - Aplikasi sosial media terpisah berbasis **Bun + Vue 3** yang mewarisi sistem desain & sinkronisasi menu dari portofolio (`GET /v1/site/config`).
-   - Pengunjung publik dapat membaca feed (*read-only*), sedangkan akun **Google Sign-In** dapat membuat post teks, *styled text* (kartu warna ala Facebook), upload gambar ke Google Drive, memberi 5 jenis reaction, serta membuat, mengedit, dan menghapus komentar.
+   - Pengunjung publik dapat membaca feed (*read-only*), sedangkan akun **Google Sign-In** dapat membuat post teks, *styled text* (kartu warna ala Facebook), upload gambar ke Google Drive / MinIO, memberi 5 jenis reaction, serta membuat, mengedit, dan menghapus komentar.
 
 10. **Default 404 Page Not Found (`/:pathMatch(.*)*`):**
    - Menampilkan halaman 404 yang serasi (dark/light mode) saat pengunjung membuka URL yang tidak tersedia, lengkap dengan info path yang diminta serta tombol kembali ke Beranda, Dev Tools, dan Tech News (kompatibel dengan GitHub Pages `404.html` & SPA fallback VPS).
 
-11. **Dashboard Management CMS (`/_manage-data`) + Monitoring Playground & Google Drive Media CRUD:**
+11. **Dashboard Management CMS (`/_manage-data`) + Monitoring Playground & Media Storage CRUD (Google Drive / MinIO):**
    - **Full Section CMS & Menu Dropdown Editor:** Seluruh konten halaman (Hero, Tentang Saya & kartu Bento, Keahlian Teknis, Portofolio & filter kategori, Blog, Kontak, Menu Navigasi termasuk **sub-menu dropdown & urutan**, Brand/Favicon, dan Footer) dapat diedit langsung dari Dashboard dan tersimpan ke PostgreSQL (`idebox-api`).
    - **Tab Monitoring Playground:** Melihat daftar user Google yang terdaftar (foto profil, nama, email, status), filter & lihat seluruh postingan user, melihat jumlah & **siapa saja yang memberi like/reaction**, melihat daftar komentar, memblokir/mengaktifkan akun user, serta menghapus post/komentar bermasalah.
    - **Auto-Hide Saat Kosong:** Jika seluruh isi suatu section dihapus/dikosongkan, tampilan section maupun menu navigasinya di Header & Footer otomatis ikut disembunyikan.
-   - **Google Drive Media Storage & CRUD:** Tab **Media Drive** untuk mengunggah file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks 25 MB) ke Google Drive melalui `idebox-api`, lengkap dengan preview, pencarian, *rename*, salin URL proxy (`https://api.idebox.my.id/v1/media/{id}`), hapus, serta tombol **Upload** cepat pada field Gambar Hero, Proyek, Blog, dan Favicon dinamis (tanpa mengganggu file aset existing).
+   - **Media Storage & CRUD (Google Drive / MinIO):** Tab **Media Storage** untuk mengunggah file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks 25 MB) ke Google Drive atau MinIO melalui `idebox-api` (label backend mengikuti `storage` dari `/v1/media/status`), lengkap dengan preview, pencarian, *rename*, salin URL proxy (`https://api.idebox.my.id/v1/media/{id}`), hapus, serta tombol **Upload** cepat pada field Gambar Hero, Proyek, Blog, dan Favicon dinamis (tanpa mengganggu file aset existing).
 
 ---
 
@@ -144,7 +144,7 @@ portofolio/
 │   │   ├── DocsPage.vue        # Halaman Dokumentasi Markdown (/docs — live via api.idebox.my.id/v1/docs)
 │   │   ├── SecretViewPage.vue  # Halaman penerima Burn-After-Reading Secret (/secret/:id)
 │   │   ├── NotFoundPage.vue    # Default halaman 404 untuk path yang tidak tersedia
-│   │   └── AdminDashboard.vue  # Dashboard manajemen (/_manage-data — CMS, menu dropdown, Playground monitor, Media Drive, Docs)
+│   │   └── AdminDashboard.vue  # Dashboard manajemen (/_manage-data — CMS, menu dropdown, Playground monitor, Media Storage, Docs)
 │   ├── App.vue                 # Root Vue component
 │   └── main.js                 # Entrypoint aplikasi Vue & Pinia
 ├── index.html                  # HTML template dengan Google Fonts, Open Graph, & Umami Analytics

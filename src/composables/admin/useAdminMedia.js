@@ -5,6 +5,7 @@ import { useAdminLogs } from './useAdminLogs';
 
 const mediaList = ref([]);
 const mediaConfigured = ref(false);
+const mediaStorage = ref('');
 const mediaMaxUploadMb = ref(25);
 const mediaLoading = ref(false);
 const mediaLoadingMore = ref(false);
@@ -53,6 +54,7 @@ export function useAdminMedia() {
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       if (seq !== mediaRequestSeq) return;
       mediaConfigured.value = Boolean(data.configured);
+      mediaStorage.value = data.storage || '';
       if (data.max_upload_mb) mediaMaxUploadMb.value = Number(data.max_upload_mb);
       const incoming = Array.isArray(data.items) ? data.items : [];
       if (append) {
@@ -66,7 +68,7 @@ export function useAdminMedia() {
       mediaHasMore.value = Boolean((data.has_more ?? Boolean(tokenNext)) && tokenNext);
     } catch (err) {
       if (seq !== mediaRequestSeq) return;
-      mediaError.value = err.message || 'Gagal memuat file dari Google Drive.';
+      mediaError.value = err.message || 'Gagal memuat file media.';
     } finally {
       if (seq === mediaRequestSeq) {
         mediaLoading.value = false;
@@ -83,7 +85,7 @@ export function useAdminMedia() {
     selectedMediaFile.value = file;
   };
 
-  const uploadFileToDrive = async (file, customName = '', isPublic = true) => {
+  const uploadMediaToServer = async (file, customName = '', isPublic = true) => {
     const token = getToken();
     if (!token) throw new Error('Sesi login tidak ditemukan.');
     const maxBytes = mediaMaxUploadMb.value * 1024 * 1024;
@@ -110,7 +112,7 @@ export function useAdminMedia() {
     mediaUploading.value = true;
     mediaError.value = '';
     try {
-      const uploaded = await uploadFileToDrive(
+      const uploaded = await uploadMediaToServer(
         selectedMediaFile.value,
         mediaUploadName.value,
         mediaUploadPublic.value
@@ -119,7 +121,7 @@ export function useAdminMedia() {
       selectedMediaFile.value = null;
       mediaUploadName.value = '';
       if (mediaFileInputRef.value) mediaFileInputRef.value.value = '';
-      toast.showToast(`"${uploaded.name}" berhasil diupload ke Google Drive!`);
+      toast.showToast(`"${uploaded.name}" berhasil diupload!`);
       await fetchActivityLogs();
     } catch (err) {
       mediaError.value = err.message || 'Gagal mengunggah file.';
@@ -164,7 +166,7 @@ export function useAdminMedia() {
   const deleteMediaItem = async (item) => {
     const token = getToken();
     if (!token) return;
-    if (!window.confirm(`Hapus permanen "${item.name}" dari Google Drive?`)) return;
+    if (!window.confirm(`Hapus permanen "${item.name}" dari penyimpanan media?`)) return;
     try {
       const res = await fetch(`${API_BASE}/v1/media/${encodeURIComponent(item.id)}`, {
         method: 'DELETE',
@@ -175,7 +177,7 @@ export function useAdminMedia() {
         throw new Error(data.error || `HTTP ${res.status}`);
       }
       mediaList.value = mediaList.value.filter((m) => m.id !== item.id);
-      toast.showToast(`"${item.name}" dihapus dari Google Drive.`);
+      toast.showToast(`"${item.name}" dihapus dari penyimpanan media.`);
       await fetchActivityLogs();
     } catch (err) {
       toast.showToast(err.message || 'Gagal menghapus file.');
@@ -195,7 +197,7 @@ export function useAdminMedia() {
     if (!file) return;
     quickUploading.value = true;
     try {
-      const uploaded = await uploadFileToDrive(file, '', true);
+      const uploaded = await uploadMediaToServer(file, '', true);
       if (typeof quickUploadCallback === 'function') {
         quickUploadCallback(uploaded.proxy_url);
       }
@@ -203,7 +205,7 @@ export function useAdminMedia() {
       toast.showToast(`"${uploaded.name}" diupload! Jangan lupa klik "Simpan Perubahan".`);
       await fetchActivityLogs();
     } catch (err) {
-      toast.showToast(err.message || 'Gagal upload ke Google Drive.');
+      toast.showToast(err.message || 'Gagal upload ke penyimpanan media.');
     } finally {
       quickUploading.value = false;
       quickUploadCallback = null;
@@ -213,6 +215,7 @@ export function useAdminMedia() {
   return {
     mediaList,
     mediaConfigured,
+    mediaStorage,
     mediaMaxUploadMb,
     mediaLoading,
     mediaLoadingMore,
@@ -229,7 +232,7 @@ export function useAdminMedia() {
     fetchMedia,
     loadMoreMedia,
     onMediaFileSelected,
-    uploadFileToDrive,
+    uploadMediaToServer,
     uploadMediaFile,
     copyMediaUrl,
     renameMediaItem,

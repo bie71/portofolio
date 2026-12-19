@@ -239,8 +239,8 @@ export const defaultSiteData = {
         categoryLabel: 'Bun • Vue 3 Social',
         image: 'img/foto/idebox-playground.svg',
         description:
-          'Ruang sosial media ringan berbasis Bun + Vue 3 + Tailwind CSS yang mewarisi sistem desain portofolio dan ditenagai idebox-api. Mendukung akses publik read-only, login wajib akun Google (GIS), posting teks/styled-text/foto ke Google Drive (anti-spam & magic-bytes check), 5 reaction, komentar editable, infinite scroll, serta monitoring & moderasi dari Admin Dashboard.',
-        tags: ['Bun', 'Vue 3', 'Tailwind CSS', 'Google Sign-In', 'Google Drive', 'idebox-api'],
+          'Ruang sosial media ringan berbasis Bun + Vue 3 + Tailwind CSS yang mewarisi sistem desain portofolio dan ditenagai idebox-api. Mendukung akses publik read-only, login wajib akun Google (GIS), posting teks/styled-text/foto ke Google Drive / MinIO (anti-spam & magic-bytes check), 5 reaction, komentar editable, infinite scroll, serta monitoring & moderasi dari Admin Dashboard.',
+        tags: ['Bun', 'Vue 3', 'Tailwind CSS', 'Google Sign-In', 'Google Drive / MinIO', 'idebox-api'],
         link: 'https://github.com/bie71/playground',
       },
       {

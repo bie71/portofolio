@@ -17,7 +17,7 @@
                   <option value="auth.">Auth (Login/Logout)</option>
                   <option value="contact.">Contact &amp; Anti-Spam</option>
                   <option value="secret.">Burn Secret</option>
-                  <option value="media.">Media Drive</option>
+                  <option value="media.">Media Storage</option>
                 </select>
                 <button
                   type="button"

@@ -4,13 +4,13 @@
               <div class="adm-section-head">
                 <div>
                   <div class="adm-msg-title-row">
-                    <h2 class="adm-section-title">Media &amp; File Storage (Google Drive)</h2>
+                    <h2 class="adm-section-title">Media &amp; File Storage ({{ mediaStorageLabel }})</h2>
                     <span class="adm-pill" :class="mediaConfigured ? 'adm-pill-emerald' : 'adm-pill-amber'">
-                      {{ mediaConfigured ? 'Google Drive Tersambung' : 'Belum Dikonfigurasi' }}
+                      {{ mediaStatusLabel }}
                     </span>
                   </div>
                   <p class="adm-section-sub">
-                    Upload file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks {{ mediaMaxUploadMb }} MB) ke Google Drive via <code>idebox-api</code>, lalu salin URL proxy untuk dipakai di situs.
+                    Upload file umum apa saja (gambar, favicon, icon, SVG, PDF, arsip — maks {{ mediaMaxUploadMb }} MB) ke {{ mediaStorageLabel }} via <code>idebox-api</code>, lalu salin URL proxy untuk dipakai di situs.
                   </p>
                 </div>
                 <button
@@ -24,9 +24,12 @@
               </div>
 
               <div v-if="!mediaConfigured && !mediaLoading" class="adm-subcard" style="margin-bottom:1rem;border-color:rgba(245,158,11,0.4)">
-                <p class="adm-item-title" style="margin-bottom:0.35rem">Konfigurasi Google Drive Belum Aktif di VPS</p>
+                <p class="adm-item-title" style="margin-bottom:0.35rem">Konfigurasi Penyimpanan Media Belum Aktif di VPS</p>
                 <p class="adm-muted text-sm">
-                  Set environment variable <code>GDRIVE_CLIENT_ID</code>, <code>GDRIVE_CLIENT_SECRET</code>, <code>GDRIVE_REFRESH_TOKEN</code>, dan opsional <code>GDRIVE_FOLDER_ID</code> pada container <code>idebox-api</code>. Lihat panduan lengkapnya di halaman <RouterLink to="/docs#google-drive-media" class="adm-link">/docs</RouterLink>.
+                  Pilih salah satu backend pada container <code>idebox-api</code>:
+                  <strong>MinIO</strong> (<code>MINIO_ENDPOINT</code>, <code>MINIO_ACCESS_KEY</code>, <code>MINIO_SECRET_KEY</code>, opsional <code>MINIO_BUCKET</code>) atau
+                  <strong>Google Drive</strong> (<code>GDRIVE_CLIENT_ID</code>, <code>GDRIVE_CLIENT_SECRET</code>, <code>GDRIVE_REFRESH_TOKEN</code>, opsional <code>GDRIVE_FOLDER_ID</code>).
+                  Jika keduanya aktif, MinIO diprioritaskan. Lihat panduan lengkapnya di halaman <RouterLink to="/docs#google-drive-media" class="adm-link">/docs</RouterLink>.
                 </p>
               </div>
 
@@ -66,7 +69,7 @@
                     :disabled="mediaUploading || !selectedMediaFile || !mediaConfigured"
                     class="adm-btn adm-btn-primary adm-btn-xs"
                   >
-                    {{ mediaUploading ? 'Mengunggah ke Drive...' : 'Upload ke Google Drive' }}
+                    {{ mediaUploading ? `Mengunggah ke ${mediaStorageLabel}...` : `Upload ke ${mediaStorageLabel}` }}
                   </button>
                 </div>
               </form>
@@ -77,7 +80,7 @@
                   v-model="mediaSearch"
                   type="search"
                   class="form-input flex-1"
-                  placeholder="Cari nama file di Google Drive..."
+                  :placeholder="`Cari nama file di ${mediaStorageLabel}...`"
                   @keyup.enter="fetchMedia"
                 />
                 <button type="button" class="adm-btn adm-btn-ghost adm-btn-xs" :disabled="mediaLoading" @click="fetchMedia">
@@ -86,10 +89,10 @@
               </div>
 
               <div v-if="mediaLoading && !mediaList.length" class="adm-empty">
-                Memuat daftar file dari Google Drive...
+                Memuat daftar file dari {{ mediaStorageLabel }}...
               </div>
               <div v-else-if="!mediaList.length" class="adm-empty">
-                Belum ada file di folder Google Drive ini.
+                Belum ada file di penyimpanan {{ mediaStorageLabel }} ini.
               </div>
               <div v-else class="adm-media-grid">
                 <article v-for="item in mediaList" :key="item.id" class="adm-subcard adm-media-card">
@@ -151,12 +154,14 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useAdminMedia } from '../../../composables/admin/useAdminMedia';
 import { formatBytes, fileExtBadge } from '../../../composables/admin/adminFormat';
 
 const {
   mediaList,
   mediaConfigured,
+  mediaStorage,
   mediaMaxUploadMb,
   mediaLoading,
   mediaLoadingMore,
@@ -176,4 +181,14 @@ const {
   renameMediaItem,
   deleteMediaItem,
 } = useAdminMedia();
+
+const mediaStorageLabel = computed(() => {
+  if (mediaStorage.value === 'minio') return 'MinIO';
+  if (mediaStorage.value === 'google_drive') return 'Google Drive';
+  return 'Google Drive / MinIO';
+});
+const mediaStatusLabel = computed(() => {
+  if (!mediaConfigured.value) return 'Belum Dikonfigurasi';
+  return `${mediaStorageLabel.value} Tersambung`;
+});
 </script>
