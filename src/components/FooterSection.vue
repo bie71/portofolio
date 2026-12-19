@@ -127,19 +127,18 @@ const navigateSection = async (sectionId) => {
   if (route.path !== '/') {
     await router.push('/');
     await nextTick();
-    for (let i = 0; i < 20; i += 1) {
-      const target = document.getElementById(sectionId);
-      if (target) {
-        target.scrollIntoView();
-        return;
-      }
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-    return;
+    // biarkan router menyelesaikan scrollBehavior-nya dulu, baru kita gulir ke section
+    await new Promise((resolve) => setTimeout(resolve, 80));
   }
-  const el = document.getElementById(sectionId);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' });
+  for (let i = 0; i < 30; i += 1) {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      if (Math.abs(target.getBoundingClientRect().top) > 8) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+      return;
+    }
+    await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 };
 
