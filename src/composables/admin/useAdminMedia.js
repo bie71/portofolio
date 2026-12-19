@@ -6,6 +6,7 @@ import { useAdminLogs } from './useAdminLogs';
 const mediaList = ref([]);
 const mediaConfigured = ref(false);
 const mediaStorage = ref('');
+const mediaStatus = ref(null);
 const mediaMaxUploadMb = ref(25);
 const mediaLoading = ref(false);
 const mediaLoadingMore = ref(false);
@@ -79,6 +80,62 @@ export function useAdminMedia() {
 
   const fetchMedia = () => fetchMediaPage(false);
   const loadMoreMedia = () => fetchMediaPage(true);
+
+  const applyStatus = (data) => {
+    mediaStatus.value = data;
+    mediaConfigured.value = Boolean(data.configured);
+    mediaStorage.value = data.storage || '';
+    if (data.max_upload_mb) mediaMaxUploadMb.value = Number(data.max_upload_mb);
+  };
+
+  const fetchMediaStatus = async () => {
+    const token = getToken();
+    if (!token) return null;
+    try {
+      const res = await fetch(`${API_BASE}/v1/media/status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      applyStatus(data);
+      return data;
+    } catch (err) {
+      mediaError.value = err.message || 'Gagal memuat status penyimpanan media.';
+      return null;
+    }
+  };
+
+  const saveMediaConfig = async (payload) => {
+    const token = getToken();
+    if (!token) throw new Error('Sesi login tidak ditemukan.');
+    const res = await fetch(`${API_BASE}/v1/media/config`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    applyStatus(data);
+    await fetchActivityLogs();
+    return data;
+  };
+
+  const resetMediaConfig = async () => {
+    const token = getToken();
+    if (!token) throw new Error('Sesi login tidak ditemukan.');
+    const res = await fetch(`${API_BASE}/v1/media/config`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    applyStatus(data);
+    await fetchActivityLogs();
+    return data;
+  };
 
   const onMediaFileSelected = (e) => {
     const file = e.target.files?.[0] || null;
@@ -216,6 +273,7 @@ export function useAdminMedia() {
     mediaList,
     mediaConfigured,
     mediaStorage,
+    mediaStatus,
     mediaMaxUploadMb,
     mediaLoading,
     mediaLoadingMore,
@@ -230,6 +288,9 @@ export function useAdminMedia() {
     quickUploadInputRef,
     quickUploading,
     fetchMedia,
+    fetchMediaStatus,
+    saveMediaConfig,
+    resetMediaConfig,
     loadMoreMedia,
     onMediaFileSelected,
     uploadMediaToServer,
