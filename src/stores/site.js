@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { resolveAssetUrl } from '../utils/assets';
+import { API_BASE, PLAYGROUND_URL } from '../config/api';
 
 export const hasText = (val) => typeof val === 'string' && val.trim().length > 0;
 
@@ -30,7 +31,7 @@ export const defaultSiteData = {
         { id: 'tools', label: 'Tools', href: '', to: '/tools' },
         { id: 'news', label: 'News', href: '', to: '/news' },
         { id: 'docs', label: 'Docs', href: '', to: '/docs' },
-        { id: 'playground', label: 'Playground', href: 'https://playground.idebox.my.id', to: '' },
+        { id: 'playground', label: 'Playground', href: PLAYGROUND_URL, to: '' },
       ],
     },
     { id: 'contact', label: 'Kontak', href: '#contact', to: '', children: [] },
@@ -453,7 +454,7 @@ export const defaultSiteData = {
   },
 };
 
-const SITE_CONFIG_API = 'https://api.idebox.my.id/v1/site/config';
+const SITE_CONFIG_API = `${API_BASE}/v1/site/config`;
 const SECTION_IDS = new Set(['hero', 'about', 'skills', 'portfolio', 'blog', 'contact']);
 
 function cloneDefaultData() {

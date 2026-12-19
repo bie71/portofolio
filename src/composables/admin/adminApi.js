@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-export const API_BASE = 'https://api.idebox.my.id';
+export { API_BASE } from '../../config/api';
 export const TOKEN_STORAGE_KEY = 'idebox_admin_token';
 
 export const authChecking = ref(true);

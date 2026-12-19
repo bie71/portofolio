@@ -213,6 +213,7 @@ import FooterSection from '../components/FooterSection.vue';
 import ToastNotification from '../components/ToastNotification.vue';
 import { useThemeStore } from '../stores/theme';
 import { useToastStore } from '../stores/toast';
+import { API_BASE } from '../config/api';
 
 const PAGE_SIZE = 18;
 
@@ -236,7 +237,7 @@ const markImageBroken = (id) => {
   brokenImages[id] = true;
 };
 
-const NEWS_API_URL = 'https://api.idebox.my.id/v1/news';
+const NEWS_API_URL = `${API_BASE}/v1/news`;
 
 const loadNews = async (isManual = false) => {
   isLoading.value = true;

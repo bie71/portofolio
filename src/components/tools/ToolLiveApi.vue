@@ -365,12 +365,11 @@ import { ref, computed, onUnmounted } from 'vue';
 import JsonCodeView from './JsonCodeView.vue';
 import { useToolCopy } from './useToolCopy';
 import { encryptSecret } from '../../utils/secretCrypto';
+import { API_BASE } from '../../config/api';
 
 defineProps({
   activeTool: { type: String, required: true },
 });
-
-const API_BASE = 'https://api.idebox.my.id';
 const { copyText, toastStore } = useToolCopy();
 
 // ---- 1. SSL / DNS / HTTP Inspector ----

@@ -27,7 +27,7 @@
                 {{ item.label }}
               </a>
               <a
-                v-else-if="item.href && (item.href.startsWith('/') || item.href.startsWith('https://playground.idebox.my.id'))"
+                v-else-if="item.href && (item.href.startsWith('/') || item.href.startsWith(playgroundUrl))"
                 :href="item.href"
               >
                 {{ item.label }}
@@ -85,7 +85,9 @@
 import { computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { hasText, useSiteStore } from '../stores/site';
+import { PLAYGROUND_URL } from '../config/api';
 
+const playgroundUrl = PLAYGROUND_URL;
 const route = useRoute();
 const router = useRouter();
 const store = useSiteStore();

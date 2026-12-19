@@ -937,6 +937,7 @@ import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from
 import JsonCodeView from './JsonCodeView.vue';
 import JsonCodeEditor from './JsonCodeEditor.vue';
 import { useToolCopy } from './useToolCopy';
+import { API_BASE } from '../../config/api';
 
 defineProps({ activeTool: { type: String, required: true } });
 const { copyText, toastStore } = useToolCopy();
@@ -1291,9 +1292,9 @@ const filteredPorts = computed(() => {
 });
 
 /* ---- 9. HTTP Client / Webhook Tester (Postman-style Multi-Tab + Auto Import cURL + gRPC) ---- */
-const API_PROXY_URL = 'https://api.idebox.my.id/v1/proxy';
-const API_GRPC_REFLECT_URL = 'https://api.idebox.my.id/v1/grpc/reflect';
-const API_GRPC_INVOKE_URL = 'https://api.idebox.my.id/v1/grpc/invoke';
+const API_PROXY_URL = `${API_BASE}/v1/proxy`;
+const API_GRPC_REFLECT_URL = `${API_BASE}/v1/grpc/reflect`;
+const API_GRPC_INVOKE_URL = `${API_BASE}/v1/grpc/invoke`;
 const MAX_PROXY_BODY_BYTES = 10 * 1024 * 1024; // 10 MB
 let whTabSeq = 1;
 

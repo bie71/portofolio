@@ -260,6 +260,7 @@
 import { computed, reactive, ref } from 'vue';
 import { hasText, useSiteStore } from '../stores/site';
 import { useToastStore } from '../stores/toast';
+import { API_BASE } from '../config/api';
 
 const store = useSiteStore();
 const toast = useToastStore();
@@ -381,7 +382,7 @@ const validate = () => {
   return valid;
 };
 
-const CONTACT_API_URL = 'https://api.idebox.my.id/v1/contact';
+const CONTACT_API_URL = `${API_BASE}/v1/contact`;
 
 const forwardToGoogleScriptAsync = (payload) => {
   const scriptUrl = store.data.contact.scriptUrl;

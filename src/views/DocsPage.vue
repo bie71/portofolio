@@ -196,8 +196,8 @@ import HeaderNav from '../components/HeaderNav.vue';
 import FooterSection from '../components/FooterSection.vue';
 import ToastNotification from '../components/ToastNotification.vue';
 import { useToastStore } from '../stores/toast';
+import { API_BASE } from '../config/api';
 
-const API_BASE = 'https://api.idebox.my.id';
 const route = useRoute();
 const toast = useToastStore();
 

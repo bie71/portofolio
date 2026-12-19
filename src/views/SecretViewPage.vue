@@ -111,8 +111,7 @@ import ToastNotification from '../components/ToastNotification.vue';
 import { useThemeStore } from '../stores/theme';
 import { useToastStore } from '../stores/toast';
 import { decryptSecret } from '../utils/secretCrypto';
-
-const API_BASE = 'https://api.idebox.my.id';
+import { API_BASE } from '../config/api';
 
 const route = useRoute();
 const themeStore = useThemeStore();
