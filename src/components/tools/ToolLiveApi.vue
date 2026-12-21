@@ -462,7 +462,7 @@ async function createNewBin() {
     binNextCursor.value = null;
     binHasMore.value = false;
     selectedReqId.value = '';
-    toastStore.show('Webhook Bin baru siap dipakai!', 'success');
+    toastStore.showToast('Webhook Bin baru siap dipakai!');
   } catch (err) {
     binError.value = err.message || 'Gagal membuat bin';
   } finally {
@@ -526,7 +526,7 @@ async function sendTestWebhook() {
       body: JSON.stringify({ event: 'test.webhook', source: 'www.idebox.my.id', ts: new Date().toISOString() }),
     });
     await fetchBinRequests();
-    toastStore.show('Test webhook terkirim!', 'success');
+    toastStore.showToast('Test webhook terkirim!');
   } catch (err) {
     binError.value = err.message || 'Gagal mengirim test webhook';
   }
@@ -583,7 +583,7 @@ async function createShortLink() {
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     createdShort.value = data;
     statsCodeInput.value = data.code;
-    toastStore.show('Shortlink berhasil dibuat!', 'success');
+    toastStore.showToast('Shortlink berhasil dibuat!');
   } catch (err) {
     shortError.value = err.message || 'Gagal membuat shortlink';
   } finally {
@@ -643,7 +643,7 @@ async function createBurnSecret() {
       timeStyle: 'short',
     });
     secretPlaintext.value = '';
-    toastStore.show('Secret terenkripsi & link sekali baca berhasil dibuat!', 'success');
+    toastStore.showToast('Secret terenkripsi & link sekali baca berhasil dibuat!');
   } catch (err) {
     secretError.value = err.message || 'Gagal membuat secret';
   } finally {
