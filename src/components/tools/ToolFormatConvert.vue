@@ -422,7 +422,7 @@
         <span class="info-label">Primary Key</span>
         <input v-model="crud.pk" class="tool-input mono" placeholder="id" />
       </div>
-      <div class="info-card" style="grid-column: span 2">
+      <div class="info-card" style="grid-column: 1 / -1">
         <span class="info-label">Daftar Kolom (pisahkan koma atau baris baru)</span>
         <input v-model="crud.columns" class="tool-input mono" placeholder="id, name, email, role, status, created_at" />
       </div>
@@ -431,7 +431,7 @@
     <!-- Clause Builder (Pilih Preset atau Isi Sendiri) -->
     <div class="info-grid" style="margin-bottom:1rem">
       <div class="info-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.4rem">
           <span class="info-label">WHERE Clause</span>
           <select class="tool-select" style="padding:0.2rem 0.45rem;font-size:0.75rem" @change="applyWherePreset($event.target.value)">
             <option value="">Pilih preset...</option>
@@ -446,7 +446,7 @@
       </div>
 
       <div class="info-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.4rem">
           <span class="info-label">JOIN Clause (Opsional)</span>
           <select v-model="crud.joinType" class="tool-select" style="padding:0.2rem 0.45rem;font-size:0.75rem">
             <option value="">Tanpa JOIN</option>
@@ -459,7 +459,7 @@
       </div>
 
       <div class="info-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.4rem">
           <span class="info-label">ORDER BY</span>
           <select class="tool-select" style="padding:0.2rem 0.45rem;font-size:0.75rem" @change="crud.orderBy = $event.target.value">
             <option value="">Pilih preset...</option>

@@ -94,6 +94,7 @@ export const TOOLS_CATALOG = [
 
   // ---- 7. Keamanan (Lokal) ----
   { id: 'crypto-suite', category: 'security', badge: 'GCM', name: 'Crypto Suite (AES-GCM / HMAC-SHA256 / DH)', desc: 'Encrypt/Decrypt AES-GCM (Secret Key + IV), SHA-256/HMAC-SHA256 & Diffie-Hellman (ECDH) output Base64/Hex', keywords: 'aes gcm encrypt decrypt sha256 hmac dh diffie hellman ecdh secret key iv base64 hex' },
+  { id: 'dh-encrypt', category: 'security', badge: 'DH', name: 'DH Encrypt & Decrypt (Diffie-Hellman)', desc: 'Tukar kunci Diffie-Hellman (DH klasik 2048-bit / ECDH P-256 & P-384) lalu enkripsi & dekripsi teks dengan AES-256-GCM', keywords: 'dh diffie hellman difie helman enc dec encrypt decrypt ecdh key exchange shared secret aes gcm' },
   { id: 'pass-strength', category: 'security', badge: 'ZXC', name: 'Password Strength Checker (zxcvbn)', desc: 'Analisis kekuatan password, estimasi waktu crack, dan saran lokal', keywords: 'password strength zxcvbn crack time security' },
   { id: 'hash-compare', category: 'security', badge: '===', name: 'Hash Compare (Constant-Time)', desc: 'Bandingkan dua checksum/hash secara akurat untuk verifikasi integritas', keywords: 'hash compare checksum verify sha256 md5' },
   { id: 'basic-auth', category: 'security', badge: 'ATH', name: 'Basic Auth Header Generator', desc: 'Buat header Authorization: Basic base64(user:pass) atau decode balik', keywords: 'basic auth authorization header base64' },

@@ -611,6 +611,22 @@ onUnmounted(() => {
   border: 1px solid var(--border-subtle);
   color: var(--accent-cyan);
 }
+
+@media (max-width: 640px) {
+  .tool-chip {
+    max-width: 100%;
+  }
+  .tool-chip-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .active-tool-name {
+    overflow-wrap: anywhere;
+  }
+  .tool-launcher {
+    padding: 0.85rem 0.9rem;
+  }
+}
 </style>
 
 <style>

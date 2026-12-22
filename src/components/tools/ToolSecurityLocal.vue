@@ -26,7 +26,7 @@
     <!-- === AES-GCM === -->
     <template v-if="cryptoTab === 'gcm'">
       <div class="info-grid" style="margin-bottom:1rem">
-        <div class="info-card" style="grid-column: span 2">
+        <div class="info-card" style="grid-column: 1 / -1">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap">
             <span class="info-label">Secret Key</span>
             <div class="toolbar-group">
@@ -86,8 +86,8 @@
     <!-- === SHA-256 / HMAC-SHA256 === -->
     <template v-else-if="cryptoTab === 'sha256'">
       <div class="info-grid" style="margin-bottom:1rem">
-        <div class="info-card" style="grid-column: span 2">
-          <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="info-card" style="grid-column: 1 / -1">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem">
             <span class="info-label">Secret Key (Opsional — isi untuk HMAC-SHA256, kosongkan untuk SHA-256 biasa)</span>
             <select v-model="hmacKeyFmt" class="tool-select" style="padding:0.25rem 0.5rem;font-size:0.78rem">
               <option value="utf8">UTF-8</option>
@@ -180,6 +180,9 @@
       </div>
     </template>
   </section>
+
+  <!-- 0b. DH Encrypt & Decrypt (Diffie-Hellman) -->
+  <ToolDiffieHellman v-else-if="activeTool === 'dh-encrypt'" />
 
   <!-- 1. Password Strength Checker (zxcvbn) -->
   <section v-else-if="activeTool === 'pass-strength'" class="tool-panel">
@@ -307,6 +310,7 @@
 import { ref, reactive, computed } from 'vue';
 import zxcvbn from 'zxcvbn';
 import { useToolCopy } from './useToolCopy';
+import ToolDiffieHellman from './ToolDiffieHellman.vue';
 
 defineProps({ activeTool: { type: String, required: true } });
 const { copyText, toastStore } = useToolCopy();

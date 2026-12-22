@@ -290,7 +290,7 @@
       <button type="button" class="tool-btn tool-btn-emerald" :disabled="!passValue" @click="copyText(passValue, 'Password disalin!')">Copy</button>
     </div>
     <div class="info-grid">
-      <div class="info-card" style="grid-column: span 2">
+      <div class="info-card" style="grid-column: 1 / -1">
         <span class="info-label">Generated Password</span>
         <code class="info-value" style="font-size:1.15rem;color:var(--accent-cyan)">{{ passValue || '—' }}</code>
       </div>
