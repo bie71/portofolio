@@ -17,7 +17,7 @@
 
     <div class="tool-alert tool-alert-warn dhx-note">
       <strong>Referensi <code>decypt_hex</code>:</strong> AES-CBC + PKCS#5 padding, output <strong>Hex</strong>.
-      Default key <code>X4uBQg5ZNyJwWEdTM3LHGxatezcmRApk</code>, IV = <code>key[:16]</code>.
+      Isi key 16/32 byte milikmu; IV default = <code>key[:16]</code> (tidak ada key yang di-hardcode).
       Signature memakai plaintext <code>token|unix_micro</code> (+2 jam) atau
       <code>email|name|groups|unix_micro</code>. Mode Token String memakai key = 32 karakter terakhir token,
       IV = 16 karakter pertama token, output Base64.
@@ -30,7 +30,7 @@
           <span class="info-label">Key (16 atau 32 byte)</span>
           <span class="pane-meta">{{ utf8Bytes(key).length }} byte</span>
         </div>
-        <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="Key AES-CBC..." />
+        <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-key-16-atau-32-byte..." />
         <div class="dhx-head" style="margin-top: 0.65rem">
           <span class="info-label">IV (16 byte)</span>
           <div class="toolbar-group">
@@ -38,7 +38,7 @@
             <button type="button" class="mini-link-btn" @click="iv = key.slice(0, 16)">Pakai key[:16]</button>
           </div>
         </div>
-        <input v-model="iv" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="16 karakter IV..." />
+        <input v-model="iv" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-iv-16-char..." />
       </div>
 
       <div class="toolbar-group dhx-row">
@@ -112,7 +112,7 @@
 
       <div class="info-card dhx-key-card">
         <div class="dhx-head">
-          <span class="info-label">Key (default 32 byte)</span>
+          <span class="info-label">Key (16/32 byte)</span>
           <span class="pane-meta">{{ utf8Bytes(key).length }} byte</span>
         </div>
         <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" />
@@ -214,15 +214,13 @@ import {
 
 const { copyText, toastStore } = useToolCopy();
 
-const DEFAULT_KEY = 'X4uBQg5ZNyJwWEdTM3LHGxatezcmRApk';
-
 const tab = ref('hex');
 const busy = ref(false);
 const err = ref('');
 
 /* Hex AES */
-const key = ref(DEFAULT_KEY);
-const iv = ref(DEFAULT_KEY.slice(0, 16));
+const key = ref('');
+const iv = ref('');
 const hexMode = ref('decrypt');
 const hexInput = ref('');
 const hexOut = ref('');

@@ -19,7 +19,7 @@
       <div class="tool-alert tool-alert-warn gcm-note">
         <strong>Referensi <code>GCM-ENC-DEC/helper.go</code>:</strong> AES-GCM nonce 12 byte (standar),
         output <code>nonce || ciphertext || tag</code> dalam Base64 atau Hex. Key wajib 16, 24, atau 32 byte.
-        Contoh key di bawah berasal dari unit test helper (ganti dengan <code>GCM_SECRET_KEY</code> milikmu).
+        Tidak ada key yang di-hardcode — isi <code>GCM_SECRET_KEY</code> milikmu di bawah.
       </div>
 
       <div class="info-card gcm-card">
@@ -27,7 +27,7 @@
           <span class="info-label">Secret Key (16 / 24 / 32 byte)</span>
           <span class="pane-meta">{{ utf8Bytes(stdKey).length }} byte</span>
         </div>
-        <input v-model="stdKey" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="GCM_SECRET_KEY..." />
+        <input v-model="stdKey" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-gcm-secret-key-32-byte..." />
       </div>
 
       <div class="toolbar-group gcm-row">
@@ -97,7 +97,7 @@
         <strong>Referensi <code>enc_custparam.go</code>:</strong> AES-GCM dengan nonce 16 byte
         (<code>NewGCMWithNonceSize</code>), format <code>hex(IV)-hex(ciphertext+tag)</code>. Enkripsi dua lapis:
         <code>enc(MSISDN)</code> → <code>enc(msisdn)|timestamp</code> → <code>enc(custParam)</code>.
-        Default key contoh dari test: <code>n1x7teq7zPeDX4KkzjuW2fbpH11PA3yI</code>.
+        Tidak ada key yang di-hardcode — isi key milikmu di bawah.
       </div>
 
       <div class="info-grid gcm-grid">
@@ -106,17 +106,16 @@
             <span class="info-label">Key / Password (16/24/32 byte)</span>
             <span class="pane-meta">{{ utf8Bytes(cpKey).length }} byte</span>
           </div>
-          <input v-model="cpKey" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="Key..." />
+          <input v-model="cpKey" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-key-16-24-32-byte..." />
         </div>
         <div class="info-card">
           <div class="gcm-head">
             <span class="info-label">IV Hex (16 byte = 32 hex)</span>
             <div class="toolbar-group">
               <button type="button" class="mini-link-btn" @click="cpIv = bytesToHex(randomBytes(16))">Random</button>
-              <button type="button" class="mini-link-btn" @click="cpIv = 'b1d838593724504510c88a6914ea46dc'">IV Test</button>
             </div>
           </div>
-          <input v-model="cpIv" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="32 hex chars..." />
+          <input v-model="cpIv" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-iv-hex-32-char..." />
         </div>
       </div>
 
@@ -271,7 +270,7 @@ const busy = ref(false);
 const err = ref('');
 
 /* ============ STANDARD GCM ============ */
-const stdKey = ref('apDXHNZSBwhOo9knYsaYboR1ZIQn2Kuv');
+const stdKey = ref('');
 const stdMode = ref('decrypt');
 const stdFormat = ref('base64');
 const stdInput = ref('');
@@ -363,8 +362,8 @@ const stdValidation = computed(() => {
 });
 
 /* ============ CUSTPARAM GCM ============ */
-const cpKey = ref('n1x7teq7zPeDX4KkzjuW2fbpH11PA3yI');
-const cpIv = ref('b1d838593724504510c88a6914ea46dc');
+const cpKey = ref('');
+const cpIv = ref('');
 const cpMode = ref('decrypt');
 const cpInput = ref('');
 const cpOut = ref('');

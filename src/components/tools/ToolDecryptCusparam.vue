@@ -23,11 +23,11 @@
 
     <div class="tool-alert tool-alert-warn csp-note">
       <strong>Referensi <code>decrypt_cusparam</code>:</strong> AES-CBC + PKCS#7.
-      Mode <strong>Hex</strong> memakai key 32 byte dan format <code>hex(IV16)-hex(ciphertext)</code> (default key
-      <code>d1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6</code>). Payload custparam dapat terdiri dari 2 lapis:
+      Mode <strong>Hex</strong> memakai key 32 byte dan format <code>hex(IV16)-hex(ciphertext)</code>.
+      Payload custparam dapat terdiri dari 2 lapis:
       lapis luar berisi <code>enc(msisdn)|uuid|timestamp|operator</code>, lapis pertama didekripsi ulang untuk
       mendapatkan MSISDN. Mode <strong>Base64</strong> memakai IV 16 karakter (default <code>key[:16]</code>)
-      dan output Base64 dengan <code>/</code> diganti <code>_</code>.
+      dan output Base64 dengan <code>/</code> diganti <code>_</code>. Tidak ada key yang di-hardcode — isi key milikmu di bawah.
     </div>
 
     <div class="info-card csp-key-card">
@@ -42,7 +42,7 @@
         class="tool-input mono"
         style="width: 100%"
         spellcheck="false"
-        placeholder="Masukkan key..."
+        placeholder="dummy-key-32-byte..."
       />
       <template v-if="format === 'base64'">
         <div class="csp-card-head" style="margin-top: 0.65rem">
@@ -57,7 +57,7 @@
           class="tool-input mono"
           style="width: 100%"
           spellcheck="false"
-          placeholder="16 karakter IV..."
+          placeholder="dummy-iv-16-char..."
         />
       </template>
     </div>
@@ -248,12 +248,10 @@ import {
 
 const { copyText, toastStore } = useToolCopy();
 
-const DEFAULT_KEY = 'd1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6';
-
 const mode = ref('decrypt');
 const format = ref('hex');
-const key = ref(DEFAULT_KEY);
-const iv = ref(DEFAULT_KEY.slice(0, 16));
+const key = ref('');
+const iv = ref('');
 const layer = ref('1');
 const autoTwoLayer = ref(true);
 

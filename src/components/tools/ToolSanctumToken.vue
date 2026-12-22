@@ -60,7 +60,7 @@
       </div>
       <div class="info-card">
         <span class="info-label">X-DASHBOARD-KEY</span>
-        <input v-model="dashboardKey" class="tool-input mono" style="width: 100%" spellcheck="false" />
+        <input v-model="dashboardKey" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-x-dashboard-key..." />
       </div>
       <div class="info-card">
         <span class="info-label">username</span>
@@ -149,7 +149,7 @@ const tokenHash = ref('');
 const err = ref('');
 
 const url = ref('https://newdashboard-preprod-aws.myorbit.id/api/iframe/guard');
-const dashboardKey = ref('e3AHbGqdR7e6KDbYHu4V3xU24RdiMOOs');
+const dashboardKey = ref('');
 const username = ref('admin@admin.com');
 const userDsc = ref('DSC001');
 const nameDsc = ref('Agent Sandbox');
@@ -219,7 +219,7 @@ function resetAll() {
   autoSecret.value = makeSecret();
   secret.value = '';
   url.value = 'https://newdashboard-preprod-aws.myorbit.id/api/iframe/guard';
-  dashboardKey.value = 'e3AHbGqdR7e6KDbYHu4V3xU24RdiMOOs';
+  dashboardKey.value = '';
   username.value = 'admin@admin.com';
   userDsc.value = 'DSC001';
   nameDsc.value = 'Agent Sandbox';

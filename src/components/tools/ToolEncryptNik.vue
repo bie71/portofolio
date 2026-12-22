@@ -13,15 +13,15 @@
 
     <div class="tool-alert tool-alert-warn nik-note">
       <strong>Referensi <code>ENCRYPT-NIK</code>:</strong> mengenkripsi NIK/plaintext dengan
-      <code>rsa.EncryptPKCS1v15</code> memakai public key PEM <code>faceRecognition.pem</code>, lalu encode
-      Base64. Public key default sudah terisi di bawah dan bisa diganti dengan PEM milikmu.
+      <code>rsa.EncryptPKCS1v15</code> memakai public key PEM milikmu, lalu encode
+      Base64. Tidak ada public key yang di-hardcode — tempel PEM di bawah atau muat file <code>.pem</code>.
     </div>
 
     <div class="info-grid nik-key-info">
       <div class="info-card">
         <span class="info-label">Status Public Key</span>
-        <span class="info-value" :style="{ color: keyMeta.error ? '#f87171' : 'var(--accent-emerald)' }">
-          {{ keyMeta.error ? keyMeta.error : `RSA ${keyMeta.bits}-bit valid` }}
+        <span class="info-value" :style="{ color: keyMeta.error ? '#f87171' : keyMeta.empty ? 'var(--text-muted)' : 'var(--accent-emerald)' }">
+          {{ keyMeta.empty ? 'Belum diisi — tempel public key PEM' : keyMeta.error ? keyMeta.error : `RSA ${keyMeta.bits}-bit valid` }}
         </span>
       </div>
       <div class="info-card">
@@ -48,7 +48,7 @@
         <div class="nik-head">
           <span class="info-label">RSA Public Key (PEM)</span>
           <div class="toolbar-group">
-            <button type="button" class="mini-link-btn" @click="resetPem">Reset Default</button>
+            <button type="button" class="mini-link-btn" @click="clearPem">Clear</button>
             <label class="mini-link-btn nik-file-btn">
               Load .pem
               <input type="file" accept=".pem,.pub,.key,.txt" style="display: none" @change="onPemFile" />
@@ -104,17 +104,7 @@ import {
 
 const { copyText, toastStore } = useToolCopy();
 
-const DEFAULT_PEM = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyss2Y32w8oRlXBnhkpYp
-CtnypMqm/TSJll1zBBsJeMN9/1od+Ds9Z+giZHtyo6jWjQ9tMKuKi48EZij9/wFZ
-HFEy0kcxldGkV07NDeHklTvFV+svH0PALUoekqdqmgNaripMxXHnNjy1MpaE7twS
-vX3RaJalu3BX6tFDEgTkuNdMfVxk3TnodiQAo8M1l1ga9qR4TKJVkI7Zoc2xObOI
-5hdgZUq37cj3yXFnqtJ2nUru5lxLNU/30oxiWW2Wbbg8pPIz95aRofICbdL2lPkZ
-zOnAHddOrUTWQ6NCvSj9H0KbEahASYBx4syi09G4cCgBpmf2dtmo4lvW7ou1qjPN
-sQIDAQAB
------END PUBLIC KEY-----`;
-
-const pemInput = ref(DEFAULT_PEM);
+const pemInput = ref('');
 const plainInput = ref('');
 const output = ref('');
 const err = ref('');
@@ -124,19 +114,22 @@ const inputLines = computed(() => plainInput.value.split(/\r?\n/).filter((l) => 
 const outputLines = computed(() => (output.value ? output.value.split('\n') : []));
 
 const keyMeta = computed(() => {
+  if (!pemInput.value.trim()) {
+    return { bits: 0, maxBytes: 0, error: '', empty: true };
+  }
   try {
     const { n, keyBytesLen } = parseRsaPublicKeyPem(pemInput.value);
     const bits = n.toString(2).length;
-    return { bits, maxBytes: keyBytesLen - 11, error: '' };
+    return { bits, maxBytes: keyBytesLen - 11, error: '', empty: false };
   } catch (e) {
-    return { bits: 0, maxBytes: 0, error: `PEM tidak valid: ${e.message}` };
+    return { bits: 0, maxBytes: 0, error: `PEM tidak valid: ${e.message}`, empty: false };
   }
 });
 
-function resetPem() {
-  pemInput.value = DEFAULT_PEM;
+function clearPem() {
+  pemInput.value = '';
   err.value = '';
-  toastStore.showToast('Public key dikembalikan ke default faceRecognition.pem!');
+  toastStore.showToast('Public key PEM dikosongkan.');
 }
 
 function fillSampleNik() {

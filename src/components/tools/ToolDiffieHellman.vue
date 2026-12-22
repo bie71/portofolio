@@ -56,7 +56,7 @@
           class="tool-input mono"
           style="width: 100%"
           spellcheck="false"
-          placeholder="Tempel 32-char shared key hasil ECDH (misal: W0aIkhvqPdus6inbXfBb/ORfdgLfec8...)"
+          placeholder="dummy-shared-key-32-char..."
         />
         <span class="info-sub">
           Butuh shared key? Buka <strong>Alat Bantu ECDH P-256</strong> di bagian bawah.

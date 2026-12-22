@@ -17,8 +17,8 @@
     <div class="tool-alert tool-alert-warn sig-note">
       <strong>Referensi <code>enc-dec signature time</code>:</strong> Plaintext adalah waktu ISO UTC dengan
       milliseconds (<code>YYYY-MM-DDTHH:mm:ss.SSSZ</code>, format Go <code>2006-01-02T15:04:05.999Z</code>).
-      AES-CBC + PKCS#7, IV = <code>key[:16]</code>, output Base64. Default key
-      <code>Eqe64vgGIPOcSWF5hQNgp8cnAslVuFp9</code>.
+      AES-CBC + PKCS#7, IV = <code>key[:16]</code>, output Base64. Isi key milikmu (minimal 16 byte) —
+      tidak ada key yang di-hardcode.
     </div>
 
     <div class="info-card sig-card">
@@ -26,7 +26,7 @@
         <span class="info-label">Key (minimal 16 byte, dipotong sesuai AES: 16/24/32)</span>
         <span class="pane-meta">{{ utf8Bytes(key).length }} byte</span>
       </div>
-      <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="Key..." />
+      <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-key-min-16-byte..." />
       <span class="info-sub">IV terpakai: <code>{{ key.slice(0, 16) }}</code></span>
     </div>
 
@@ -138,10 +138,8 @@ import {
 
 const { copyText, toastStore } = useToolCopy();
 
-const DEFAULT_KEY = 'Eqe64vgGIPOcSWF5hQNgp8cnAslVuFp9';
-
 const mode = ref('encrypt');
-const key = ref(DEFAULT_KEY);
+const key = ref('');
 const offsetHours = ref(24);
 const timestampInput = ref(formatUtcGoMillis(new Date(Date.now() + 24 * 3600 * 1000)));
 const cipherInput = ref('');

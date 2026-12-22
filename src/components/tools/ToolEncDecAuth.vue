@@ -18,8 +18,8 @@
     <div class="tool-alert tool-alert-warn eda-note">
       <strong>Referensi <code>enc-dec-auth</code>:</strong> AES-CBC + PKCS#5, output Base64.
       Jika token ≥ 32 karakter: <code>IV = token[0:16]</code>, <code>key = token[len-32:]</code>.
-      Jika token &lt; 32 karakter: IV default <code>othAEne8KXzR0YMJ</code>, key default
-      <code>U88Vx2vHll3GU2Pfe3WHqyJ4yuLva8ip</code>. Header Authorization berformat <code>Bearer &lt;token&gt;</code>.
+      Jika token &lt; 32 karakter: pakai Fallback IV (16 char) dan Fallback Key (16/24/32 byte) yang kamu isi
+      di bawah — tidak ada secret yang di-hardcode. Header Authorization berformat <code>Bearer &lt;token&gt;</code>.
     </div>
 
     <div class="info-card eda-card">
@@ -32,20 +32,30 @@
         class="tool-input mono"
         style="width: 100%"
         spellcheck="false"
-        placeholder="Bearer xxxxx... atau tempel token langsung (kosong = pakai default key/iv)"
+        placeholder="Bearer xxxxx... atau tempel token langsung (kosong = pakai fallback IV/key)"
       />
+      <div v-if="needsFallback" class="eda-fallback">
+        <div>
+          <span class="info-label">Fallback IV (16 char, dipakai saat token &lt; 32 char)</span>
+          <input v-model="fallbackIv" class="tool-input mono" style="width: 100%; margin-top: 0.35rem" spellcheck="false" placeholder="dummy-iv-16-char" />
+        </div>
+        <div>
+          <span class="info-label">Fallback Key (16/24/32 byte, dipakai saat token &lt; 32 char)</span>
+          <input v-model="fallbackKey" class="tool-input mono" style="width: 100%; margin-top: 0.35rem" spellcheck="false" placeholder="dummy-secret-key-32-char..." />
+        </div>
+      </div>
       <div class="eda-derived">
         <div>
           <span class="info-label">IV Terpakai</span>
-          <code class="info-value eda-code">{{ derived.iv }}</code>
+          <code class="info-value eda-code">{{ derived.iv || '—' }}</code>
         </div>
         <div>
           <span class="info-label">Key Terpakai</span>
-          <code class="info-value eda-code">{{ derived.key }}</code>
+          <code class="info-value eda-code">{{ derived.key || '—' }}</code>
         </div>
         <div>
           <span class="info-label">Mode Token</span>
-          <span class="info-value">{{ derived.usingDefault ? 'Default (token < 32 char)' : 'Dari Token (>= 32 char)' }}</span>
+          <span class="info-value">{{ derived.usingDefault ? 'Fallback (token < 32 char)' : 'Dari Token (>= 32 char)' }}</span>
         </div>
       </div>
     </div>
@@ -192,13 +202,12 @@ import {
 
 const { copyText, toastStore } = useToolCopy();
 
-const DEFAULT_IV = 'othAEne8KXzR0YMJ';
-const DEFAULT_KEY = 'U88Vx2vHll3GU2Pfe3WHqyJ4yuLva8ip';
-
 const mode = ref('decrypt');
 const busy = ref(false);
 const err = ref('');
 const tokenRaw = ref('');
+const fallbackIv = ref('');
+const fallbackKey = ref('');
 const input = ref('');
 const output = ref('');
 const responseParts = ref(null);
@@ -210,12 +219,14 @@ function cleanToken() {
   return t;
 }
 
+const needsFallback = computed(() => cleanToken().length < 32);
+
 const derived = computed(() => {
   const t = cleanToken();
   if (t.length >= 32) {
     return { iv: t.slice(0, 16), key: t.slice(-32), usingDefault: false };
   }
-  return { iv: DEFAULT_IV, key: DEFAULT_KEY, usingDefault: true };
+  return { iv: fallbackIv.value.trim(), key: fallbackKey.value.trim(), usingDefault: true };
 });
 
 watch(mode, () => {
@@ -224,10 +235,20 @@ watch(mode, () => {
 });
 
 function keyIvBytes() {
-  return {
-    kb: utf8Bytes(derived.value.key),
-    ivb: utf8Bytes(derived.value.iv),
-  };
+  const ivStr = derived.value.iv;
+  const keyStr = derived.value.key;
+  if (!ivStr || !keyStr) {
+    throw new Error('Token < 32 karakter: isi Fallback IV (16 char) dan Fallback Key (16/24/32 byte).');
+  }
+  const ivb = utf8Bytes(ivStr);
+  if (ivb.length !== 16) {
+    throw new Error(`IV harus 16 byte (saat ini ${ivb.length} byte).`);
+  }
+  const kb = utf8Bytes(keyStr);
+  if (![16, 24, 32].includes(kb.length)) {
+    throw new Error(`Key harus 16, 24, atau 32 byte (saat ini ${kb.length} byte).`);
+  }
+  return { kb, ivb, ivStr, keyStr };
 }
 
 function normalizeCipherInput(raw) {
@@ -290,7 +311,7 @@ async function generateResponse() {
   err.value = '';
   busy.value = true;
   try {
-    const { kb, ivb } = keyIvBytes();
+    const { kb, ivb, ivStr, keyStr } = keyIvBytes();
     const unix = String(Math.floor(Date.now() / 1000));
     const md5Hex = SparkMD5.hash(unix);
     const md5Bytes = hexToBytes(md5Hex);
@@ -302,8 +323,6 @@ async function generateResponse() {
     const salt1 = bytesToB64(padded);
     const salt2 = bytesToB64(crypted);
     const salt3 = bytesToB64(utf8Bytes(salt1 + salt2));
-    const ivStr = derived.value.iv;
-    const keyStr = derived.value.key;
     responseParts.value = { iv: ivStr, passphrase: keyStr, salt1, salt2, salt3, unix };
     output.value = ivStr + salt1 + salt2 + salt3 + keyStr;
     toastStore.showToast('Response token berhasil dibuat!');
@@ -319,6 +338,8 @@ async function generateResponse() {
 function clearAll() {
   err.value = '';
   tokenRaw.value = '';
+  fallbackIv.value = '';
+  fallbackKey.value = '';
   input.value = '';
   output.value = '';
   responseParts.value = null;
@@ -352,6 +373,12 @@ function clearAll() {
   margin-top: 0.85rem;
   padding-top: 0.85rem;
   border-top: 1px solid var(--border-subtle);
+}
+.eda-fallback {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
 }
 .eda-code {
   font-size: 0.78rem;

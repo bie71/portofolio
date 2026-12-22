@@ -21,7 +21,7 @@
     <div class="tool-alert tool-alert-warn dsig-note">
       <strong>Referensi <code>decrypt_signature</code>:</strong> AES-256-CBC + PKCS#7, encoding Base64 dengan
       <code>/</code> diganti <code>_</code> (dan saat decrypt <code>_</code> dikembalikan menjadi <code>/</code>).
-      Default key <code>xJiMHTQyzrPaXmgvxspPS4TuEFtyVKvg</code>, IV default <code>key[:16]</code>.
+      Isi Secret Key 32 char milikmu; IV default <code>key[:16]</code> (tidak ada key yang di-hardcode).
       Mode <strong>Id Token</strong> membutuhkan Superapp Access Token ≥ 48 karakter: IV = 16 karakter pertama,
       key = 32 karakter terakhir.
     </div>
@@ -33,7 +33,7 @@
           <span class="info-label">Secret Key (32 char)</span>
           <span class="pane-meta">{{ key.length }} char</span>
         </div>
-        <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="32 karakter key..." />
+        <input v-model="key" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-secret-key-32-char..." />
         <div class="dsig-head" style="margin-top: 0.65rem">
           <span class="info-label">IV (16 char, opsional)</span>
           <div class="toolbar-group">
@@ -41,7 +41,7 @@
             <button type="button" class="mini-link-btn" @click="iv = key.slice(0, 16)">Pakai key[:16]</button>
           </div>
         </div>
-        <input v-model="iv" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="Kosongkan untuk memakai key[:16]" />
+        <input v-model="iv" class="tool-input mono" style="width: 100%" spellcheck="false" placeholder="dummy-iv-16-char (kosong = key[:16])" />
       </div>
     </template>
 
@@ -128,15 +128,13 @@ import {
 
 const { copyText, toastStore } = useToolCopy();
 
-const DEFAULT_KEY = 'xJiMHTQyzrPaXmgvxspPS4TuEFtyVKvg';
-
 const mode = ref('decrypt');
 const scope = ref('standard');
 const busy = ref(false);
 const err = ref('');
 
-const key = ref(DEFAULT_KEY);
-const iv = ref(DEFAULT_KEY.slice(0, 16));
+const key = ref('');
+const iv = ref('');
 const accessToken = ref('');
 const input = ref('');
 const output = ref('');
