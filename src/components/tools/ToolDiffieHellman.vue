@@ -2,23 +2,34 @@
   <section class="tool-panel">
     <div class="tool-toolbar">
       <div class="toolbar-group">
-        <label class="toolbar-label">
-          Skema:
-          <select v-model="scheme" class="tool-select" @change="onSchemeChange">
-            <option value="classic">DH Klasik (RFC 3526 2048-bit)</option>
-            <option value="P-256">ECDH P-256 (secp256r1)</option>
-            <option value="P-384">ECDH P-384 (secp384r1)</option>
-          </select>
-        </label>
-        <label class="toolbar-label">
-          Output Encoding:
-          <select v-model="outFmt" class="tool-select">
-            <option value="base64">Base64</option>
-            <option value="hex">Hex</option>
-          </select>
-        </label>
+        <div class="segmented-control">
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: mode === 'encrypt' }"
+            @click="mode = 'encrypt'"
+          >
+            Encrypt (Plaintext + Key)
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: mode === 'decrypt' }"
+            @click="mode = 'decrypt'"
+          >
+            Decrypt (Key + Payload)
+          </button>
+        </div>
       </div>
       <div class="toolbar-group">
+        <label v-if="mode === 'encrypt'" class="toolbar-label">
+          Format Output:
+          <select v-model="outFormat" class="tool-select">
+            <option value="base64">Base64 Standard</option>
+            <option value="base64url">Base64URL</option>
+            <option value="go-query">Query-safe (_s_ _p_ _e_)</option>
+          </select>
+        </label>
         <button type="button" class="tool-btn" @click="clearAll">Clear</button>
       </div>
     </div>
@@ -26,443 +37,378 @@
     <div v-if="err" class="tool-alert tool-alert-error">{{ err }}</div>
 
     <div class="tool-alert tool-alert-warn dh-note">
-      <strong>Cara pakai:</strong> 1) Klik <strong>Generate Keypair A</strong> &amp; <strong>Generate Keypair B</strong>
-      (atau paste private/public key milikmu &amp; peer) lalu <strong>Hitung Shared Secret</strong>.
-      2) Tulis plaintext lalu <strong>Encrypt</strong>; untuk membuka, tempel ciphertext lalu <strong>Decrypt</strong>.
-      Kunci AES-256-GCM = <code>SHA-256(Shared Secret)</code>; format ciphertext = <code>IV(12 byte) || ciphertext+tag</code>.
+      <strong>Skema referensi <code>decrypt-tools-dh</code>:</strong> ECDH P-256 (<code>prime256v1</code>) +
+      AES-256-CBC (PKCS#7). Shared key = <code>base64(rawECDH(private, peerPublic))[:32]</code> (32 karakter).
+      Ciphertext = <code>Base64(IV 16 byte || ciphertext)</code>. Untuk GET/query, dukung decode
+      <code>_s_</code>→<code>/</code>, <code>_p_</code>→<code>+</code>, <code>_e_</code>→<code>=</code>,
+      spasi→<code>+</code>, maupun Base64URL.
     </div>
 
-    <details v-if="scheme === 'classic'" class="dh-params">
-      <summary>Parameter DH Klasik — RFC 3526 Group 14 (2048-bit), g = 2, private exponent 256-bit</summary>
-      <code class="dh-prime">{{ DH_PRIME_HEX }}</code>
+    <!-- ================= ENCRYPT ================= -->
+    <template v-if="mode === 'encrypt'">
+      <div class="info-card dh-full-card">
+        <div class="dh-card-head">
+          <span class="info-label">Shared / Secret Key (32 karakter — key AES-256-CBC)</span>
+          <span class="pane-meta">{{ byteLength(keyEnc) }} byte</span>
+        </div>
+        <input
+          v-model="keyEnc"
+          class="tool-input mono"
+          style="width: 100%"
+          spellcheck="false"
+          placeholder="Tempel 32-char shared key hasil ECDH (misal: W0aIkhvqPdus6inbXfBb/ORfdgLfec8...)"
+        />
+        <span class="info-sub">
+          Butuh shared key? Buka <strong>Alat Bantu ECDH P-256</strong> di bagian bawah.
+        </span>
+      </div>
+
+      <div class="tool-toolbar dh-actions">
+        <div class="toolbar-group">
+          <button type="button" class="tool-btn tool-btn-primary" :disabled="busy" @click="runEncrypt">
+            {{ busy ? 'Memproses...' : 'Encrypt →' }}
+          </button>
+        </div>
+        <button
+          type="button"
+          class="tool-btn tool-btn-emerald"
+          :disabled="!encOut"
+          @click="copyText(encOut, 'Ciphertext disalin!')"
+        >
+          Copy Output
+        </button>
+      </div>
+
+      <div class="split-editor">
+        <div class="editor-pane">
+          <div class="pane-header"><span>Plaintext (Request / Response)</span></div>
+          <textarea
+            v-model="encInput"
+            class="code-textarea compact"
+            spellcheck="false"
+            placeholder='Tulis plaintext di sini, misal: {"msisdn":"6281122334455"}'
+          ></textarea>
+        </div>
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Output Ciphertext ({{ outLabel }})</span>
+            <span class="pane-meta">{{ encOut.length }} chars</span>
+          </div>
+          <textarea :value="encOut" class="code-textarea compact" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+    </template>
+
+    <!-- ================= DECRYPT ================= -->
+    <template v-else>
+      <div class="dh-keymode-row">
+        <span class="info-label">Sumber Kunci</span>
+        <div class="segmented-control">
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: decKeyMode === 'ecdh' }"
+            @click="setDecKeyMode('ecdh')"
+          >
+            ECDH (Private + Peer Public)
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: decKeyMode === 'shared' }"
+            @click="setDecKeyMode('shared')"
+          >
+            Shared Key Langsung (32 char)
+          </button>
+        </div>
+      </div>
+
+      <div v-if="decKeyMode === 'ecdh'" class="split-editor dh-key-editor">
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Secret / Private Key (Base64 raw P-256, 32 byte)</span>
+            <button type="button" class="mini-link-btn" :disabled="!privKey" @click="copyText(privKey, 'Private key disalin!')">Copy</button>
+          </div>
+          <textarea
+            v-model="privKey"
+            class="code-textarea compact dh-key-area"
+            spellcheck="false"
+            placeholder="Tempel private key Base64 milikmu (44 karakter, 32 byte)..."
+          ></textarea>
+        </div>
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Peer Public Key (Base64 uncompressed P-256, 65 byte)</span>
+            <button type="button" class="mini-link-btn" :disabled="!pubKey" @click="copyText(pubKey, 'Public key disalin!')">Copy</button>
+          </div>
+          <textarea
+            v-model="pubKey"
+            class="code-textarea compact dh-key-area"
+            spellcheck="false"
+            placeholder="Tempel public key Base64 dari peer (88 karakter, diawali B...)..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div v-else class="info-card dh-full-card">
+        <div class="dh-card-head">
+          <span class="info-label">Shared Key (32 karakter)</span>
+          <span class="pane-meta">{{ byteLength(sharedKeyInput) }} byte</span>
+        </div>
+        <input
+          v-model="sharedKeyInput"
+          class="tool-input mono"
+          style="width: 100%"
+          spellcheck="false"
+          placeholder="Tempel 32-char shared key..."
+        />
+      </div>
+
+      <div v-if="derivedKey" class="info-card dh-full-card dh-derived-card">
+        <div class="dh-card-head">
+          <span class="info-label">Shared Key Hasil Derivasi (32 char)</span>
+          <button type="button" class="mini-link-btn" @click="copyText(derivedKey, 'Shared key disalin!')">Copy</button>
+        </div>
+        <code class="info-value dh-key-value">{{ derivedKey }}</code>
+        <span class="info-sub">base64(rawECDH(private, public))[:32] — dipakai sebagai key AES-256-CBC.</span>
+      </div>
+
+      <div class="tool-toolbar dh-actions">
+        <div class="toolbar-group">
+          <button type="button" class="tool-btn tool-btn-primary" :disabled="busy" @click="runDecrypt">
+            {{ busy ? 'Memproses...' : '← Decrypt' }}
+          </button>
+          <button v-if="decKeyMode === 'ecdh'" type="button" class="tool-btn" :disabled="busy" @click="deriveSharedManual">
+            Hitung Shared Key
+          </button>
+        </div>
+        <button
+          type="button"
+          class="tool-btn tool-btn-emerald"
+          :disabled="!decOut"
+          @click="copyText(decOut, 'Plaintext disalin!')"
+        >
+          Copy Plaintext
+        </button>
+      </div>
+
+      <div class="split-editor">
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Payload Terenkripsi (Base64 / Base64URL / Query-safe _s_ _p_ _e_)</span>
+          </div>
+          <textarea
+            v-model="decInput"
+            class="code-textarea compact"
+            spellcheck="false"
+            placeholder="Tempel payload req/res terenkripsi..."
+          ></textarea>
+        </div>
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Plaintext Hasil Decrypt</span>
+            <span class="pane-meta">{{ decOut.length }} chars</span>
+          </div>
+          <textarea :value="decOut" class="code-textarea compact" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+    </template>
+
+    <!-- ================= ECDH HELPER ================= -->
+    <details class="dh-helper">
+      <summary>Alat Bantu ECDH P-256 — Generate Keypair &amp; Derive Shared Key</summary>
+      <p class="info-sub dh-helper-desc">
+        Alur client → server: client membuat keypair sementara, derive shared key dari
+        <strong>client private + server public</strong>, lalu mengenkripsi payload. Server membuka payload dengan
+        <strong>server private + client public</strong> (hasil shared key harus sama).
+      </p>
+
+      <div class="tool-toolbar dh-actions">
+        <div class="toolbar-group">
+          <button type="button" class="tool-btn" @click="generateHelperPair('server')">Generate Server Keypair</button>
+          <button type="button" class="tool-btn" @click="generateHelperPair('client')">Generate Client Keypair</button>
+          <button type="button" class="tool-btn tool-btn-emerald" @click="helperDerive">Derive Shared Key</button>
+        </div>
+      </div>
+
+      <div class="split-editor">
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Server — Private Key (Base64 raw)</span>
+            <button type="button" class="mini-link-btn" :disabled="!helper.serverPriv" @click="copyText(helper.serverPriv, 'Server private key disalin!')">Copy</button>
+          </div>
+          <textarea v-model="helper.serverPriv" class="code-textarea compact dh-helper-area" spellcheck="false" placeholder="Klik Generate Server Keypair..."></textarea>
+          <div class="pane-header dh-subheader">
+            <span>Server — Public Key (Base64 uncompressed)</span>
+            <button type="button" class="mini-link-btn" :disabled="!helper.serverPub" @click="copyText(helper.serverPub, 'Server public key disalin!')">Copy</button>
+          </div>
+          <textarea v-model="helper.serverPub" class="code-textarea compact dh-helper-area" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>Client — Private Key (Base64 raw)</span>
+            <button type="button" class="mini-link-btn" :disabled="!helper.clientPriv" @click="copyText(helper.clientPriv, 'Client private key disalin!')">Copy</button>
+          </div>
+          <textarea v-model="helper.clientPriv" class="code-textarea compact dh-helper-area" spellcheck="false" placeholder="Klik Generate Client Keypair..."></textarea>
+          <div class="pane-header dh-subheader">
+            <span>Client — Public Key (Base64 uncompressed)</span>
+            <button type="button" class="mini-link-btn" :disabled="!helper.clientPub" @click="copyText(helper.clientPub, 'Client public key disalin!')">Copy</button>
+          </div>
+          <textarea v-model="helper.clientPub" class="code-textarea compact dh-helper-area" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="info-grid dh-helper-result">
+        <div class="info-card">
+          <div class="dh-card-head">
+            <span class="info-label">Shared Key Hasil Helper</span>
+            <button type="button" class="mini-link-btn" :disabled="!helper.sharedKey" @click="copyText(helper.sharedKey, 'Shared key disalin!')">Copy</button>
+          </div>
+          <code class="info-value dh-key-value">{{ helper.sharedKey || '—' }}</code>
+          <span v-if="helper.sharedKey" class="info-sub" :class="helper.verified ? 'dh-verify-ok' : ''">
+            {{ helper.verified ? '✓ Terverifikasi: sisi client == sisi server' : 'Dihitung dari Client Private + Server Public' }}
+          </span>
+        </div>
+        <div class="info-card dh-helper-actions-card">
+          <span class="info-label">Aksi Cepat</span>
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn tool-btn-primary" :disabled="!helper.sharedKey" @click="useHelperForEncrypt">
+              Pakai di Encrypt →
+            </button>
+            <button type="button" class="tool-btn" :disabled="!helper.sharedKey" @click="useHelperForDecrypt">
+              Isi Field Decrypt (Server Priv + Client Pub)
+            </button>
+          </div>
+        </div>
+      </div>
     </details>
-
-    <h3 class="dh-step-title">1. Pertukaran Kunci — {{ schemeLabel }}</h3>
-
-    <div class="tool-toolbar dh-actions">
-      <div class="toolbar-group">
-        <button type="button" class="tool-btn tool-btn-primary" :disabled="busy" @click="generatePair('a')">
-          Generate Keypair A
-        </button>
-        <button type="button" class="tool-btn" :disabled="busy" @click="generatePair('b')">
-          Generate Keypair B (Simulasi Peer)
-        </button>
-        <button type="button" class="tool-btn tool-btn-emerald" :disabled="busy" @click="deriveShared">
-          Hitung Shared Secret
-        </button>
-      </div>
-    </div>
-
-    <div class="split-editor">
-      <div class="editor-pane">
-        <div class="pane-header">
-          <span>Party A — Private Key ({{ scheme === 'classic' ? 'x' : 'PKCS8' }} · {{ outFmt.toUpperCase() }})</span>
-          <button type="button" class="mini-link-btn" :disabled="!privA" @click="copyText(privA, 'Private key A disalin!')">Copy</button>
-        </div>
-        <textarea
-          v-model="privA"
-          class="code-textarea compact"
-          style="min-height:96px"
-          spellcheck="false"
-          placeholder="Klik Generate Keypair A atau paste private key..."
-        ></textarea>
-        <div class="pane-header dh-subheader">
-          <span>Party A — Public Key ({{ scheme === 'classic' ? 'g^a mod p' : 'SPKI' }} · {{ outFmt.toUpperCase() }})</span>
-          <button type="button" class="mini-link-btn" :disabled="!pubA" @click="copyText(pubA, 'Public key A disalin!')">Copy</button>
-        </div>
-        <textarea
-          v-model="pubA"
-          class="code-textarea compact"
-          style="min-height:110px"
-          spellcheck="false"
-          placeholder="Public key A untuk dibagikan ke peer..."
-        ></textarea>
-      </div>
-
-      <div class="editor-pane">
-        <div class="pane-header">
-          <span>Party B — Private Key ({{ scheme === 'classic' ? 'y' : 'PKCS8' }} · {{ outFmt.toUpperCase() }})</span>
-          <button type="button" class="mini-link-btn" :disabled="!privB" @click="copyText(privB, 'Private key B disalin!')">Copy</button>
-        </div>
-        <textarea
-          v-model="privB"
-          class="code-textarea compact"
-          style="min-height:96px"
-          spellcheck="false"
-          placeholder="Klik Generate Keypair B (simulasi peer) atau paste private key B..."
-        ></textarea>
-        <div class="pane-header dh-subheader">
-          <span>Party B — Public Key ({{ scheme === 'classic' ? 'g^b mod p' : 'SPKI' }} · {{ outFmt.toUpperCase() }})</span>
-          <button type="button" class="mini-link-btn" :disabled="!pubB" @click="copyText(pubB, 'Public key B disalin!')">Copy</button>
-        </div>
-        <textarea
-          v-model="pubB"
-          class="code-textarea compact"
-          style="min-height:110px"
-          spellcheck="false"
-          placeholder="Paste public key dari peer (Party B)..."
-        ></textarea>
-      </div>
-    </div>
-
-    <div class="dh-shared-grid">
-      <div class="info-card">
-        <div class="dh-card-head">
-          <span class="info-label">Shared Secret ({{ outFmt.toUpperCase() }})</span>
-          <button type="button" class="mini-link-btn" :disabled="!sharedDisplay" @click="copyText(sharedDisplay, 'Shared secret disalin!')">Copy</button>
-        </div>
-        <code class="info-value dh-shared-value">{{ sharedDisplay || '—' }}</code>
-        <span class="info-sub">Raw shared secret{{ scheme === 'classic' ? ' (256 byte)' : '' }}</span>
-      </div>
-
-      <div class="info-card">
-        <div class="dh-card-head">
-          <span class="info-label">AES-256 Key = SHA-256(Shared Secret) ({{ outFmt.toUpperCase() }})</span>
-          <button type="button" class="mini-link-btn" :disabled="!derivedDisplay" @click="copyText(derivedDisplay, 'Kunci AES-256 disalin!')">Copy</button>
-        </div>
-        <code class="info-value dh-key-value">{{ derivedDisplay || '—' }}</code>
-        <span v-if="derivedDisplay && verifyOk" class="info-sub dh-verify-ok">✓ Terverifikasi: shared secret Party A == Party B</span>
-        <span v-else class="info-sub">Dipakai untuk AES-256-GCM di bagian bawah.</span>
-      </div>
-    </div>
-
-    <h3 class="dh-step-title">2. Encrypt &amp; Decrypt — AES-256-GCM dengan Kunci DH</h3>
-
-    <div class="tool-toolbar dh-actions">
-      <div class="toolbar-group">
-        <button type="button" class="tool-btn tool-btn-primary" :disabled="busy" @click="runEncrypt">
-          {{ busy ? 'Memproses...' : 'Encrypt →' }}
-        </button>
-        <button type="button" class="tool-btn tool-btn-primary" :disabled="busy" @click="runDecrypt">
-          ← Decrypt
-        </button>
-        <button type="button" class="tool-btn" @click="swapIo">⇄ Swap</button>
-      </div>
-      <button type="button" class="tool-btn tool-btn-emerald" :disabled="!encOutput" @click="copyText(encOutput, 'Output disalin!')">
-        Copy Output
-      </button>
-    </div>
-
-    <div class="split-editor">
-      <div class="editor-pane">
-        <div class="pane-header">
-          <span>Input (Plaintext untuk Encrypt / Ciphertext {{ outFmt.toUpperCase() }} untuk Decrypt)</span>
-        </div>
-        <textarea
-          v-model="encInput"
-          class="code-textarea compact"
-          spellcheck="false"
-          placeholder="Tulis pesan untuk dienkripsi, atau tempel ciphertext untuk didekripsi..."
-        ></textarea>
-      </div>
-      <div class="editor-pane">
-        <div class="pane-header">
-          <span>Output ({{ outFmt.toUpperCase() }} / Plaintext)</span>
-          <span class="pane-meta">{{ encOutput.length }} chars</span>
-        </div>
-        <textarea v-model="encOutput" class="code-textarea compact" spellcheck="false" readonly></textarea>
-      </div>
-    </div>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import { useToolCopy } from './useToolCopy';
+import {
+  bytesToB64,
+  b64ToBytes,
+  utf8Bytes,
+  bytesToUtf8,
+  randomBytes,
+  concatBytes,
+  ecdhP256GenerateRaw,
+  ecdhP256SharedKey,
+  aesCbcEncrypt,
+  aesCbcDecrypt,
+} from './cryptoHelpers';
 
 const { copyText, toastStore } = useToolCopy();
 
-/* RFC 3526 Group 14 (2048-bit MODP Group) prime, generator g = 2 */
-const DH_PRIME_HEX =
-  'FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DDEF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7EDEE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3DC2007CB8A163BF0598DA48361C55D39A69163FA8FD24CF5F83655D23DCA3AD961C62F356208552BB9ED529077096966D670C354E4ABC9804F1746C08CA18217C32905E462E36CE3BE39E772C180E86039B2783A2EC07A28FB5C55DF06F4C52C9DE2BCBF6955817183995497CEA956AE515D2261898FA051015728E5A8AACAA68FFFFFFFFFFFFFFFF';
-const DH_PRIME = BigInt('0x' + DH_PRIME_HEX);
-const DH_GENERATOR = 2n;
-const DH_SHARED_BYTES = DH_PRIME_HEX.length / 2;
-const DH_PRIVATE_BYTES = 32;
-
-const scheme = ref('classic');
-const outFmt = ref('base64');
+const mode = ref('encrypt');
+const outFormat = ref('base64');
 const err = ref('');
 const busy = ref(false);
 
-const privA = ref('');
-const pubA = ref('');
-const privB = ref('');
-const pubB = ref('');
-
-const sharedHex = ref('');
-const derivedHex = ref('');
-const verifyOk = ref(false);
-
+/* Encrypt state */
+const keyEnc = ref('');
 const encInput = ref('');
-const encOutput = ref('');
+const encOut = ref('');
 
-const schemeLabel = computed(() =>
-  scheme.value === 'classic' ? 'DH Klasik 2048-bit' : `ECDH ${scheme.value}`
-);
-const sharedDisplay = computed(() =>
-  sharedHex.value ? encodeBytes(hexToBytes(sharedHex.value)) : ''
-);
-const derivedDisplay = computed(() =>
-  derivedHex.value ? encodeBytes(hexToBytes(derivedHex.value)) : ''
-);
+/* Decrypt state */
+const decKeyMode = ref('ecdh');
+const privKey = ref('');
+const pubKey = ref('');
+const sharedKeyInput = ref('');
+const decInput = ref('');
+const decOut = ref('');
+const derivedKey = ref('');
 
-/* ---- Encoding helpers ---- */
-function bytesToHex(bytes) {
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function hexToBytes(hex) {
-  const c = String(hex).replace(/^0x/i, '').replace(/\s+/g, '');
-  if (c.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(c)) throw new Error('Format Hex tidak valid.');
-  const out = new Uint8Array(c.length / 2);
-  for (let i = 0; i < c.length; i += 2) out[i / 2] = parseInt(c.slice(i, i + 2), 16);
-  return out;
-}
-
-function bytesToB64(bytes) {
-  let bin = '';
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin);
-}
-
-function b64ToBytes(b64) {
-  const bin = atob(String(b64).replace(/\s+/g, ''));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
-function encodeBytes(bytes, fmt = outFmt.value) {
-  return fmt === 'hex' ? bytesToHex(bytes) : bytesToB64(bytes);
-}
-
-function decodeBytes(str, fmt = outFmt.value) {
-  return fmt === 'hex' ? hexToBytes(str) : b64ToBytes(str);
-}
-
-function bigIntToBytes(n, fixedLen = 0) {
-  let hex = n.toString(16);
-  if (hex.length % 2) hex = '0' + hex;
-  if (fixedLen) hex = hex.padStart(fixedLen * 2, '0');
-  return hexToBytes(hex);
-}
-
-function bytesToBigInt(bytes) {
-  const hex = bytesToHex(bytes);
-  return hex ? BigInt('0x' + hex) : 0n;
-}
-
-function modPow(base, exp, mod) {
-  let result = 1n;
-  let b = base % mod;
-  let e = exp;
-  while (e > 0n) {
-    if (e & 1n) result = (result * b) % mod;
-    b = (b * b) % mod;
-    e >>= 1n;
-  }
-  return result;
-}
-
-/* ---- Shared state helpers ---- */
-function resetShared() {
-  sharedHex.value = '';
-  derivedHex.value = '';
-  verifyOk.value = false;
-}
-
-async function setSharedBytes(bytes, verified) {
-  sharedHex.value = bytesToHex(bytes);
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  derivedHex.value = bytesToHex(digest);
-  verifyOk.value = verified;
-}
-
-/* ---- Scheme / format changes ---- */
-function onSchemeChange() {
-  err.value = '';
-  privA.value = '';
-  pubA.value = '';
-  privB.value = '';
-  pubB.value = '';
-  encOutput.value = '';
-  resetShared();
-}
-
-// Konversi key yang sudah ada saat encoding output diganti, agar tidak perlu generate ulang.
-watch(outFmt, (newFmt, oldFmt) => {
-  const convert = (value) => {
-    const s = value.trim();
-    if (!s) return value;
-    try {
-      return encodeBytes(decodeBytes(s, oldFmt), newFmt);
-    } catch {
-      return value;
-    }
-  };
-  privA.value = convert(privA.value);
-  pubA.value = convert(pubA.value);
-  privB.value = convert(privB.value);
-  pubB.value = convert(pubB.value);
+/* Helper state */
+const helper = reactive({
+  serverPriv: '',
+  serverPub: '',
+  clientPriv: '',
+  clientPub: '',
+  sharedKey: '',
+  verified: false,
 });
 
-/* ---- Key generation ---- */
-async function generatePair(party) {
-  err.value = '';
-  busy.value = true;
+const outLabel = computed(() => {
+  if (outFormat.value === 'base64url') return 'Base64URL';
+  if (outFormat.value === 'go-query') return 'Query-safe (_s_/_p_/_e_)';
+  return 'Base64 Standard';
+});
+
+function byteLength(str) {
+  return str ? utf8Bytes(str.trim()).length : 0;
+}
+
+function encodePacked(bytes) {
+  const b64 = bytesToB64(bytes);
+  if (outFormat.value === 'base64url') {
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+  if (outFormat.value === 'go-query') {
+    return b64.replace(/\//g, '_s_').replace(/\+/g, '_p_').replace(/=/g, '_e_');
+  }
+  return b64;
+}
+
+function decodePacked(raw) {
+  let s = String(raw || '').trim();
+  if (!s) throw new Error('Payload masih kosong.');
   try {
-    let privStr;
-    let pubStr;
-
-    if (scheme.value === 'classic') {
-      let priv;
-      do {
-        priv = bytesToBigInt(crypto.getRandomValues(new Uint8Array(DH_PRIVATE_BYTES)));
-      } while (priv < 2n || priv >= DH_PRIME - 1n);
-      const pub = modPow(DH_GENERATOR, priv, DH_PRIME);
-      privStr = encodeBytes(bigIntToBytes(priv, DH_PRIVATE_BYTES));
-      pubStr = encodeBytes(bigIntToBytes(pub, DH_SHARED_BYTES));
-    } else {
-      const kp = await crypto.subtle.generateKey(
-        { name: 'ECDH', namedCurve: scheme.value },
-        true,
-        ['deriveBits']
-      );
-      const privBytes = new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey));
-      const pubBytes = new Uint8Array(await crypto.subtle.exportKey('spki', kp.publicKey));
-      privStr = encodeBytes(privBytes);
-      pubStr = encodeBytes(pubBytes);
-    }
-
-    if (party === 'a') {
-      privA.value = privStr;
-      pubA.value = pubStr;
-    } else {
-      privB.value = privStr;
-      pubB.value = pubStr;
-    }
-    resetShared();
-    toastStore.showToast(`Keypair ${party.toUpperCase()} (${schemeLabel.value}) dibuat!`);
-  } catch (e) {
-    err.value = `Generate keypair gagal: ${e.message}`;
-  } finally {
-    busy.value = false;
+    if (/%[0-9a-fA-F]{2}/.test(s)) s = decodeURIComponent(s);
+  } catch {
+    // biarkan string asli jika bukan URL-encoded valid
   }
+  if (s.includes('_s_') || s.includes('_p_') || s.includes('_e_')) {
+    s = s.replace(/_s_/g, '/').replace(/_p_/g, '+').replace(/_e_/g, '=');
+  }
+  s = s.replace(/ /g, '+');
+  return b64ToBytes(s);
 }
 
-/* ---- Shared secret derivation ---- */
-async function deriveClassicShared() {
-  const dirs = [];
-  if (privA.value.trim() && pubB.value.trim()) dirs.push(['A', privA.value.trim(), pubB.value.trim()]);
-  if (privB.value.trim() && pubA.value.trim()) dirs.push(['B', privB.value.trim(), pubA.value.trim()]);
-  if (!dirs.length) {
-    throw new Error('Butuh minimal satu pasangan: Private A + Public B, atau Private B + Public A.');
-  }
-
-  const results = dirs.map(([who, privStr, pubStr]) => {
-    const priv = bytesToBigInt(decodeBytes(privStr));
-    const pub = bytesToBigInt(decodeBytes(pubStr));
-    if (priv <= 1n || priv >= DH_PRIME - 1n) {
-      throw new Error(`Private key ${who} di luar rentang valid DH (2 .. p-2).`);
-    }
-    if (pub <= 1n || pub >= DH_PRIME - 1n) {
-      throw new Error(`Public key ${who} tidak valid untuk DH.`);
-    }
-    const shared = modPow(pub, priv, DH_PRIME);
-    return bigIntToBytes(shared, DH_SHARED_BYTES);
-  });
-
-  if (results.length === 2 && bytesToHex(results[0]) !== bytesToHex(results[1])) {
-    throw new Error('Shared secret Party A dan Party B tidak sama — periksa pasangan key.');
-  }
-  return { bytes: results[0], verified: results.length === 2 };
-}
-
-async function importEcdhPrivate(keyStr) {
-  const raw = decodeBytes(keyStr);
-  return crypto.subtle.importKey(
-    'pkcs8',
-    raw,
-    { name: 'ECDH', namedCurve: scheme.value },
-    false,
-    ['deriveBits']
-  );
-}
-
-async function importEcdhPublic(keyStr) {
-  const raw = decodeBytes(keyStr);
-  return crypto.subtle.importKey(
-    'spki',
-    raw,
-    { name: 'ECDH', namedCurve: scheme.value },
-    false,
-    []
-  );
-}
-
-async function deriveEcdhShared() {
-  const dirs = [];
-  if (privA.value.trim() && pubB.value.trim()) dirs.push(['A', privA.value.trim(), pubB.value.trim()]);
-  if (privB.value.trim() && pubA.value.trim()) dirs.push(['B', privB.value.trim(), pubA.value.trim()]);
-  if (!dirs.length) {
-    throw new Error('Butuh minimal satu pasangan: Private A + Public B, atau Private B + Public A.');
-  }
-
-  const bits = scheme.value === 'P-384' ? 384 : 256;
-  const results = [];
-  for (const [, privStr, pubStr] of dirs) {
-    const privKey = await importEcdhPrivate(privStr);
-    const pubKey = await importEcdhPublic(pubStr);
-    const raw = await crypto.subtle.deriveBits({ name: 'ECDH', public: pubKey }, privKey, bits);
-    results.push(new Uint8Array(raw));
-  }
-
-  if (results.length === 2 && bytesToHex(results[0]) !== bytesToHex(results[1])) {
-    throw new Error('Shared secret Party A dan Party B tidak sama — periksa pasangan key.');
-  }
-  return { bytes: results[0], verified: results.length === 2 };
-}
-
-async function deriveShared() {
-  err.value = '';
-  busy.value = true;
-  try {
-    const { bytes, verified } =
-      scheme.value === 'classic' ? await deriveClassicShared() : await deriveEcdhShared();
-    await setSharedBytes(bytes, verified);
-    toastStore.showToast('Shared Secret berhasil dihitung!');
-  } catch (e) {
-    err.value = `Derive Shared Secret gagal: ${e.message}`;
-  } finally {
-    busy.value = false;
-  }
-}
-
-/* ---- AES-256-GCM encrypt / decrypt using derived DH key ---- */
-function getDerivedKeyBytes() {
-  if (!derivedHex.value) {
-    throw new Error('Shared Secret belum dihitung. Generate keypair A & B lalu klik "Hitung Shared Secret".');
-  }
-  return hexToBytes(derivedHex.value);
+async function deriveSharedKeyFromInputs() {
+  const priv = privKey.value.trim();
+  const pub = pubKey.value.trim();
+  if (!priv) throw new Error('Secret / Private Key wajib diisi.');
+  if (!pub) throw new Error('Peer Public Key wajib diisi.');
+  const { sharedKey } = await ecdhP256SharedKey(priv, pub);
+  return sharedKey;
 }
 
 async function runEncrypt() {
   err.value = '';
   busy.value = true;
   try {
-    if (!encInput.value) throw new Error('Input plaintext masih kosong.');
-    const keyBytes = getDerivedKeyBytes();
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['encrypt']);
-    const cipher = new Uint8Array(
-      await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(encInput.value))
-    );
-    const packed = new Uint8Array(iv.length + cipher.length);
-    packed.set(iv, 0);
-    packed.set(cipher, iv.length);
-    encOutput.value = encodeBytes(packed);
-    toastStore.showToast('Teks dienkripsi dengan kunci DH (AES-256-GCM)!');
+    const key = keyEnc.value.trim();
+    if (!key) throw new Error('Shared / Secret Key wajib diisi (32 karakter).');
+    const keyBytes = utf8Bytes(key);
+    if (keyBytes.length !== 32) {
+      throw new Error(`Key AES-256-CBC harus 32 byte (saat ini ${keyBytes.length} byte).`);
+    }
+    if (!encInput.value) throw new Error('Plaintext masih kosong.');
+    const iv = randomBytes(16);
+    const cipher = await aesCbcEncrypt(keyBytes, iv, utf8Bytes(encInput.value));
+    encOut.value = encodePacked(concatBytes(iv, cipher));
+    toastStore.showToast('Plaintext berhasil dienkripsi (ECDH P-256 + AES-256-CBC)!');
   } catch (e) {
     err.value = `Encrypt gagal: ${e.message}`;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function deriveSharedManual() {
+  err.value = '';
+  busy.value = true;
+  try {
+    derivedKey.value = await deriveSharedKeyFromInputs();
+    toastStore.showToast('Shared key berhasil dihitung!');
+  } catch (e) {
+    derivedKey.value = '';
+    err.value = `Derive shared key gagal: ${e.message}`;
   } finally {
     busy.value = false;
   }
@@ -472,40 +418,138 @@ async function runDecrypt() {
   err.value = '';
   busy.value = true;
   try {
-    if (!encInput.value.trim()) throw new Error('Input ciphertext masih kosong.');
-    const keyBytes = getDerivedKeyBytes();
-    const packed = decodeBytes(encInput.value.trim());
-    if (packed.length < 12 + 16) {
-      throw new Error('Ciphertext terlalu pendek / format encoding tidak cocok.');
+    let key;
+    if (decKeyMode.value === 'ecdh') {
+      derivedKey.value = await deriveSharedKeyFromInputs();
+      key = derivedKey.value;
+    } else {
+      key = sharedKeyInput.value.trim();
+      derivedKey.value = '';
     }
-    const iv = packed.slice(0, 12);
-    const cipher = packed.slice(12);
-    const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-    encOutput.value = new TextDecoder().decode(plain);
-    toastStore.showToast('Ciphertext berhasil didekripsi!');
+    if (!key) throw new Error('Shared key / private key wajib diisi.');
+    const keyBytes = utf8Bytes(key);
+    if (keyBytes.length !== 32) {
+      throw new Error(`Key AES-256-CBC harus 32 byte (saat ini ${keyBytes.length} byte).`);
+    }
+    const packed = decodePacked(decInput.value);
+    if (packed.length < 32) {
+      throw new Error('Payload terlalu pendek (minimal IV 16 byte + 1 blok ciphertext).');
+    }
+    const iv = packed.slice(0, 16);
+    const cipher = packed.slice(16);
+    const plain = await aesCbcDecrypt(keyBytes, iv, cipher);
+    decOut.value = bytesToUtf8(plain);
+    toastStore.showToast('Payload berhasil didekripsi!');
   } catch (e) {
-    err.value = `Decrypt gagal (pastikan Shared Secret sama dan encoding ${outFmt.value.toUpperCase()} cocok): ${e.message}`;
+    err.value = `Decrypt gagal (pastikan key, public key, dan format payload cocok): ${e.message}`;
   } finally {
     busy.value = false;
   }
 }
 
-function swapIo() {
-  const prevInput = encInput.value;
-  encInput.value = encOutput.value;
-  encOutput.value = prevInput;
+function setDecKeyMode(next) {
+  decKeyMode.value = next;
+  derivedKey.value = '';
+  err.value = '';
+}
+
+async function generateHelperPair(party) {
+  err.value = '';
+  busy.value = true;
+  try {
+    const kp = await ecdhP256GenerateRaw();
+    if (party === 'server') {
+      helper.serverPriv = kp.privateKey;
+      helper.serverPub = kp.publicKey;
+    } else {
+      helper.clientPriv = kp.privateKey;
+      helper.clientPub = kp.publicKey;
+    }
+    helper.sharedKey = '';
+    helper.verified = false;
+    toastStore.showToast(`Keypair ${party === 'server' ? 'Server' : 'Client'} (ECDH P-256) dibuat!`);
+  } catch (e) {
+    err.value = `Generate keypair gagal: ${e.message}`;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function helperDerive() {
+  err.value = '';
+  busy.value = true;
+  try {
+    const clientPriv = helper.clientPriv.trim();
+    const serverPub = helper.serverPub.trim();
+    const serverPriv = helper.serverPriv.trim();
+    const clientPub = helper.clientPub.trim();
+    if (!clientPriv || !serverPub) {
+      throw new Error('Butuh Client Private Key + Server Public Key.');
+    }
+    const { sharedKey } = await ecdhP256SharedKey(clientPriv, serverPub);
+    let verified = false;
+    if (serverPriv && clientPub) {
+      try {
+        const reverse = await ecdhP256SharedKey(serverPriv, clientPub);
+        verified = reverse.sharedKey === sharedKey;
+      } catch {
+        verified = false;
+      }
+    }
+    helper.sharedKey = sharedKey;
+    helper.verified = verified;
+    toastStore.showToast('Shared key berhasil dihitung!');
+  } catch (e) {
+    helper.sharedKey = '';
+    helper.verified = false;
+    err.value = `Derive shared key gagal: ${e.message}`;
+  } finally {
+    busy.value = false;
+  }
+}
+
+function useHelperForEncrypt() {
+  if (!helper.sharedKey) return;
+  keyEnc.value = helper.sharedKey;
+  mode.value = 'encrypt';
+  err.value = '';
+  toastStore.showToast('Shared key dimasukkan ke mode Encrypt!');
+}
+
+function useHelperForDecrypt() {
+  if (!helper.sharedKey) return;
+  if (helper.serverPriv.trim() && helper.clientPub.trim()) {
+    decKeyMode.value = 'ecdh';
+    privKey.value = helper.serverPriv.trim();
+    pubKey.value = helper.clientPub.trim();
+    derivedKey.value = helper.sharedKey;
+  } else {
+    decKeyMode.value = 'shared';
+    sharedKeyInput.value = helper.sharedKey;
+    derivedKey.value = '';
+  }
+  mode.value = 'decrypt';
+  err.value = '';
+  toastStore.showToast('Field Decrypt sudah diisi dari helper!');
 }
 
 function clearAll() {
   err.value = '';
-  privA.value = '';
-  pubA.value = '';
-  privB.value = '';
-  pubB.value = '';
+  keyEnc.value = '';
   encInput.value = '';
-  encOutput.value = '';
-  resetShared();
+  encOut.value = '';
+  privKey.value = '';
+  pubKey.value = '';
+  sharedKeyInput.value = '';
+  decInput.value = '';
+  decOut.value = '';
+  derivedKey.value = '';
+  helper.serverPriv = '';
+  helper.serverPub = '';
+  helper.clientPriv = '';
+  helper.clientPub = '';
+  helper.sharedKey = '';
+  helper.verified = false;
 }
 </script>
 
@@ -518,35 +562,38 @@ function clearAll() {
   font-family: var(--font-mono);
   font-size: 0.78rem;
 }
-.dh-params {
+.dh-full-card {
   margin-bottom: 1rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface-elevated);
-  padding: 0.65rem 0.9rem;
+}
+.dh-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.dh-keymode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+.dh-key-editor {
+  margin-bottom: 0.9rem;
+}
+.dh-key-area {
+  min-height: 96px;
+}
+.dh-key-value {
   font-size: 0.82rem;
-  color: var(--text-muted);
-}
-.dh-params summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.dh-prime {
-  display: block;
-  margin-top: 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
   line-height: 1.55;
+  color: var(--accent-emerald);
   word-break: break-all;
-  color: var(--text-main);
-  max-height: 150px;
+  max-height: 100px;
   overflow: auto;
 }
-.dh-step-title {
-  margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--text-main);
+.dh-derived-card {
+  border-color: rgba(16, 185, 129, 0.35);
 }
 .dh-actions {
   border-bottom: none;
@@ -556,35 +603,39 @@ function clearAll() {
 .dh-subheader {
   border-top: 1px solid var(--border-subtle);
 }
-.dh-shared-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0.9rem 0 1.25rem;
+.dh-helper {
+  margin-top: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  padding: 0.85rem 1rem;
 }
-.dh-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+.dh-helper summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-main);
 }
-.dh-shared-value,
-.dh-key-value {
-  font-size: 0.78rem;
+.dh-helper-desc {
+  margin: 0.65rem 0 0.85rem;
   line-height: 1.55;
-  word-break: break-all;
-  max-height: 110px;
-  overflow: auto;
 }
-.dh-key-value {
-  color: var(--accent-emerald);
+.dh-helper-area {
+  min-height: 78px;
+}
+.dh-helper-result {
+  margin-top: 0.9rem;
+}
+.dh-helper-actions-card {
+  justify-content: center;
 }
 .dh-verify-ok {
   color: var(--accent-emerald);
 }
-@media (max-width: 900px) {
-  .dh-shared-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  .dh-helper-actions-card .toolbar-group {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 </style>

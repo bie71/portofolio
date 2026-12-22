@@ -183,6 +183,16 @@
 
   <!-- 0b. DH Encrypt & Decrypt (Diffie-Hellman) -->
   <ToolDiffieHellman v-else-if="activeTool === 'dh-encrypt'" />
+  <ToolDecryptCusparam v-else-if="activeTool === 'decrypt-cusparam'" />
+  <ToolDecryptHex v-else-if="activeTool === 'decrypt-hex'" />
+  <ToolDecryptSignature v-else-if="activeTool === 'decrypt-signature'" />
+  <ToolEncDecAuth v-else-if="activeTool === 'enc-dec-auth'" />
+  <ToolSignatureTime v-else-if="activeTool === 'signature-time'" />
+  <ToolEncryptNik v-else-if="activeTool === 'encrypt-nik'" />
+  <ToolGcmEncDec v-else-if="activeTool === 'gcm-enc-dec'" />
+  <ToolOrbitCrack v-else-if="activeTool === 'orbit-md5-crack'" />
+  <ToolFcmToken v-else-if="activeTool === 'fcm-token'" />
+  <ToolSanctumToken v-else-if="activeTool === 'sanctum-token'" />
 
   <!-- 1. Password Strength Checker (zxcvbn) -->
   <section v-else-if="activeTool === 'pass-strength'" class="tool-panel">
@@ -311,6 +321,16 @@ import { ref, reactive, computed } from 'vue';
 import zxcvbn from 'zxcvbn';
 import { useToolCopy } from './useToolCopy';
 import ToolDiffieHellman from './ToolDiffieHellman.vue';
+import ToolDecryptCusparam from './ToolDecryptCusparam.vue';
+import ToolDecryptHex from './ToolDecryptHex.vue';
+import ToolDecryptSignature from './ToolDecryptSignature.vue';
+import ToolEncDecAuth from './ToolEncDecAuth.vue';
+import ToolSignatureTime from './ToolSignatureTime.vue';
+import ToolEncryptNik from './ToolEncryptNik.vue';
+import ToolGcmEncDec from './ToolGcmEncDec.vue';
+import ToolOrbitCrack from './ToolOrbitCrack.vue';
+import ToolFcmToken from './ToolFcmToken.vue';
+import ToolSanctumToken from './ToolSanctumToken.vue';
 
 defineProps({ activeTool: { type: String, required: true } });
 const { copyText, toastStore } = useToolCopy();
