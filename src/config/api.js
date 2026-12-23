@@ -5,3 +5,6 @@ export const API_BASE =
 
 export const PLAYGROUND_URL =
   trimTrailingSlash(import.meta.env.VITE_PLAYGROUND_URL) || 'https://playground.idebox.my.id';
+
+export const ARCADE_URL =
+  trimTrailingSlash(import.meta.env.VITE_ARCADE_URL) || 'https://arcade.idebox.my.id';

@@ -370,7 +370,7 @@ import { computed, ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useThemeStore } from '../stores/theme';
 import { hasText, useSiteStore } from '../stores/site';
-import { PLAYGROUND_URL } from '../config/api';
+import { ARCADE_URL, PLAYGROUND_URL } from '../config/api';
 
 const themeStore = useThemeStore();
 const store = useSiteStore();
@@ -430,7 +430,7 @@ const scheduleCloseHover = (id) => {
 
 const isSameOriginPath = (href) =>
   typeof href === 'string' &&
-  (href.trim().startsWith('/') || href.trim().startsWith(PLAYGROUND_URL));
+  (href.trim().startsWith('/') || href.trim().startsWith(PLAYGROUND_URL) || href.trim().startsWith(ARCADE_URL));
 
 const isNavActive = (item) => {
   if (item.to) return route.path === item.to;

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { resolveAssetUrl } from '../utils/assets';
-import { API_BASE, PLAYGROUND_URL } from '../config/api';
+import { API_BASE, ARCADE_URL, PLAYGROUND_URL } from '../config/api';
 
 export const hasText = (val) => typeof val === 'string' && val.trim().length > 0;
 
@@ -32,6 +32,7 @@ export const defaultSiteData = {
         { id: 'news', label: 'News', href: '', to: '/news' },
         { id: 'docs', label: 'Docs', href: '', to: '/docs' },
         { id: 'playground', label: 'Playground', href: PLAYGROUND_URL, to: '' },
+        { id: 'arcade', label: 'Arcade', href: ARCADE_URL, to: '' },
       ],
     },
     { id: 'contact', label: 'Kontak', href: '#contact', to: '', children: [] },

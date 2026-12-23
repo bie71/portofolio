@@ -27,7 +27,7 @@
                 {{ item.label }}
               </a>
               <a
-                v-else-if="item.href && (item.href.startsWith('/') || item.href.startsWith(playgroundUrl))"
+                v-else-if="item.href && (item.href.startsWith('/') || item.href.startsWith(playgroundUrl) || item.href.startsWith(arcadeUrl))"
                 :href="item.href"
               >
                 {{ item.label }}
@@ -85,9 +85,10 @@
 import { computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { hasText, useSiteStore } from '../stores/site';
-import { PLAYGROUND_URL } from '../config/api';
+import { ARCADE_URL, PLAYGROUND_URL } from '../config/api';
 
 const playgroundUrl = PLAYGROUND_URL;
+const arcadeUrl = ARCADE_URL;
 const route = useRoute();
 const router = useRouter();
 const store = useSiteStore();
