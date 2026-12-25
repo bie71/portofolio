@@ -8,6 +8,7 @@ export const TOOL_CATEGORIES = [
   { id: 'security', label: 'Keamanan (Lokal)', icon: 'SEC' },
   { id: 'calc', label: 'Kalkulator & Referensi', icon: 'REF' },
   { id: 'cloud', label: 'Live API (Rust VPS)', icon: 'API' },
+  { id: 'pdf', label: 'PDF Studio', icon: 'PDF' },
 ];
 
 export const TOOLS_CATALOG = [
@@ -130,4 +131,11 @@ export const TOOLS_CATALOG = [
   { id: 'live-webhook-bin', category: 'cloud', badge: 'BIN', name: 'Live Webhook Inspector (Request Bin)', desc: 'Buat URL webhook pribadi di api.idebox.my.id untuk menangkap & inspeksi request masuk secara real-time', keywords: 'webhook bin request inspector callback hook capture live api' },
   { id: 'live-shortener', category: 'cloud', badge: 'URL', name: 'URL Shortener & Click Stats', desc: 'Buat shortlink https://api.idebox.my.id/s/<kode> dan pantau jumlah klik (Rust + PostgreSQL)', keywords: 'url shortener shortlink redirect click stats api postgres' },
   { id: 'live-secret-share', category: 'cloud', badge: 'BRN', name: 'Burn-After-Reading Secret Share', desc: 'Bagikan .env, password, atau API key via link sekali baca terenkripsi AES-256-GCM (Zero-Knowledge)', keywords: 'burn after reading secret share onetimesecret privatebin env password encrypt aes gcm' },
+
+  // ---- 10. PDF Studio ----
+  { id: 'pdf-organize', category: 'pdf', badge: 'PDF', name: 'Gabung, Pisah & Susun Halaman PDF', desc: 'Merge beberapa PDF, pisah per rentang/halaman (ZIP), susun ulang, putar, duplikat & hapus halaman — 100% lokal', keywords: 'pdf merge split organize reorder rotate page combine extract split' },
+  { id: 'pdf-convert', category: 'pdf', badge: 'PDF', name: 'PDF ↔ Gambar (PNG/JPG)', desc: 'Konversi PDF ke gambar per halaman (DPI 72–300, ZIP) atau gabung gambar JPG/PNG/WebP jadi PDF — 100% lokal', keywords: 'pdf to jpg jpg to pdf png convert image render dpi' },
+  { id: 'pdf-edit', category: 'pdf', badge: 'PDF', name: 'Watermark, Nomor Halaman & Metadata PDF', desc: 'Tambah watermark teks, nomor halaman (6 posisi, 3 format), lihat/ubah/hapus metadata — 100% lokal', keywords: 'pdf watermark page number metadata title author edit' },
+  { id: 'pdf-extract', category: 'pdf', badge: 'PDF', name: 'Ekstrak Teks dari PDF', desc: 'Ekstrak seluruh teks per halaman, salin atau download .txt — 100% lokal', keywords: 'pdf extract text scan ocr txt copy' },
+  { id: 'pdf-secure', category: 'pdf', badge: 'API', name: 'Compress, OCR, Repair & Protect PDF (Server)', desc: 'Operasi PDF berat via server Rust VPS: compress Ghostscript, OCR ind+eng, repair qpdf, protect/unlock password (Phase 2)', keywords: 'pdf compress ocr unlock protect repair password server api' },
 ];

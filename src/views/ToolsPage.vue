@@ -224,6 +224,7 @@ const CATEGORY_COMPONENTS = {
   security: defineAsyncComponent(() => import('../components/tools/ToolSecurityLocal.vue')),
   calc: defineAsyncComponent(() => import('../components/tools/ToolCalcReference.vue')),
   cloud: defineAsyncComponent(() => import('../components/tools/ToolLiveApi.vue')),
+  pdf: defineAsyncComponent(() => import('../components/tools/ToolPdfStudio.vue')),
 };
 
 const searchInputRef = ref(null);
