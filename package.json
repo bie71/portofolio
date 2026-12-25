@@ -7,7 +7,8 @@
     "dev": "vite",
     "fetch:news": "node scripts/fetch-news.mjs",
     "build": "vite build && cp dist/index.html dist/404.html",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs"
   },
   "dependencies": {
     "aos": "^2.3.4",

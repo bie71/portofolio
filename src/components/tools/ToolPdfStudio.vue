@@ -294,7 +294,8 @@ const loadPdfjs = async () => {
   if (pdfjsLib) return pdfjsLib;
   const mod = await import('pdfjs-dist');
   pdfjsLib = mod;
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/node_modules/pdfjs-dist/build/pdf.worker.min.mjs';
+  // bundler-safe: worker di-copy ke public/ oleh script postinstall
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
   return pdfjsLib;
 };
 
