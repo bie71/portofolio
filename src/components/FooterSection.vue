@@ -77,6 +77,12 @@
           <span>{{ store.data.footer.backToTopLabel }}</span>
         </button>
       </div>
+
+      <div class="footer-legal">
+        <a href="/privacy/">Kebijakan Privasi</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/terms/">Syarat &amp; Ketentuan</a>
+      </div>
     </div>
   </footer>
 </template>

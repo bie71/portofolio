@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Syarat &amp; Ketentuan — Idebox Playground</title>
+    <meta
+      name="description"
+      content="Syarat dan Ketentuan penggunaan Idebox Playground: akun, konten pengguna, penggunaan yang dilarang, dan ketentuan layanan."
+    />
+    <meta name="theme-color" content="#090d16" />
+    <link rel="icon" type="image/x-icon" href="/img/favicon/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png" />
+    <link rel="canonical" href="https://www.idebox.my.id/terms" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090d16;
+        --surface: rgba(15, 23, 42, 0.72);
+        --border: rgba(148, 163, 184, 0.16);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.12);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 15% -10%, rgba(56, 189, 248, 0.14), transparent 42rem),
+          radial-gradient(circle at 95% 0%, rgba(99, 102, 241, 0.12), transparent 36rem),
+          var(--bg);
+        color: var(--text);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+      header.site {
+        border-bottom: 1px solid var(--border);
+        background: rgba(9, 13, 22, 0.72);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .site-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 64px;
+        flex-wrap: wrap;
+        padding: 0.65rem 0;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+      }
+      .brand span {
+        color: var(--accent);
+      }
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.15rem;
+        flex-wrap: wrap;
+        font-size: 0.86rem;
+      }
+      .site-nav a {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .site-nav a:hover,
+      .site-nav a[aria-current='page'] {
+        color: #f8fafc;
+        text-decoration: none;
+      }
+      .site-nav a[aria-current='page'] {
+        color: var(--accent);
+      }
+      main {
+        padding: 3rem 0 4rem;
+      }
+      .doc-head {
+        margin-bottom: 2.25rem;
+        padding-bottom: 1.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .eyebrow {
+        display: inline-block;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 999px;
+        padding: 0.28rem 0.75rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin: 0 0 0.85rem;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+      }
+      .lead {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+        max-width: 68ch;
+      }
+      .updated {
+        margin-top: 1rem;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      section {
+        margin-bottom: 2.25rem;
+      }
+      h2 {
+        margin: 0 0 0.85rem;
+        font-size: 1.2rem;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        color: #f1f5f9;
+      }
+      p {
+        margin: 0 0 0.9rem;
+        color: var(--text);
+      }
+      ul,
+      ol {
+        margin: 0 0 0.9rem;
+        padding-left: 1.35rem;
+      }
+      li {
+        margin-bottom: 0.45rem;
+      }
+      li::marker {
+        color: var(--accent);
+      }
+      .callout {
+        margin: 1.25rem 0;
+        padding: 1.1rem 1.25rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+      .callout strong {
+        color: #f8fafc;
+      }
+      code {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.85em;
+        background: rgba(148, 163, 184, 0.12);
+        border-radius: 5px;
+        padding: 0.1rem 0.35rem;
+        color: #e2e8f0;
+      }
+      footer.site {
+        border-top: 1px solid var(--border);
+        padding: 1.75rem 0 2.25rem;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .footer-links {
+        display: flex;
+        gap: 1.15rem;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 2.25rem 0 3rem;
+        }
+        .site-inner {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 0.35rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap site-inner">
+        <a class="brand" href="https://www.idebox.my.id/">Idebox<span>.</span></a>
+        <nav class="site-nav" aria-label="Navigasi">
+          <a href="https://www.idebox.my.id/">Beranda</a>
+          <a href="https://playground.idebox.my.id/">Playground</a>
+          <a href="/privacy/">Kebijakan Privasi</a>
+          <a href="/terms/" aria-current="page">Syarat &amp; Ketentuan</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <div class="doc-head">
+          <span class="eyebrow">Legal · Terms</span>
+          <h1>Syarat &amp; Ketentuan</h1>
+          <p class="lead">
+            Syarat dan ketentuan ini mengatur penggunaanmu atas <strong>Idebox Playground</strong> dan layanan
+            terkait di <code>idebox.my.id</code>.
+          </p>
+          <p class="updated">Terakhir diperbarui: 25 Desember 2026</p>
+        </div>
+
+        <section id="penerimaan">
+          <h2>1. Penerimaan Syarat</h2>
+          <p>
+            Dengan mengakses atau menggunakan Idebox Playground (<a href="https://playground.idebox.my.id/"
+              >playground.idebox.my.id</a
+            >), kamu menyatakan telah membaca, memahami, dan menyetujui Syarat &amp; Ketentuan ini beserta
+            <a href="/privacy/">Kebijakan Privasi</a>. Jika kamu tidak setuju, harap berhenti menggunakan layanan.
+          </p>
+        </section>
+
+        <section id="kelayakan">
+          <h2>2. Kelayakan &amp; Akun</h2>
+          <ul>
+            <li>
+              Untuk membuat postingan, berkomentar, memberi reaksi, menambah teman, atau menggunakan Inbox,
+              kamu wajib masuk menggunakan akun Google melalui <strong>Google Sign-In</strong>.
+            </li>
+            <li>
+              Kamu bertanggung jawab menjaga keamanan akun Google milikmu dan atas seluruh aktivitas yang
+              dilakukan melalui akunmu di layanan ini.
+            </li>
+            <li>
+              Kamu harus berusia minimal 13 tahun (atau usia minimum yang berlaku di yurisdiksimu) untuk
+              menggunakan layanan.
+            </li>
+            <li>
+              Kamu wajib memberikan informasi yang akurat dan tidak boleh menggunakan identitas orang lain
+              tanpa izin.
+            </li>
+          </ul>
+        </section>
+
+        <section id="konten-pengguna">
+          <h2>3. Konten Pengguna</h2>
+          <ul>
+            <li>
+              Kamu tetap memiliki hak atas konten yang kamu unggah (teks, gambar, komentar, pesan). Kami tidak
+              mengklaim kepemilikan atas kontenmu.
+            </li>
+            <li>
+              Dengan mengunggah konten, kamu memberi kami lisensi terbatas, non-eksklusif, dan bebas royalti
+              untuk menyimpan, memproses, dan menampilkan konten tersebut semata-mata untuk mengoperasikan
+              layanan sesuai pengaturan privasi yang kamu pilih.
+            </li>
+            <li>
+              Kamu menjamin bahwa kamu memiliki hak yang diperlukan untuk mengunggah konten tersebut dan bahwa
+              konten itu tidak melanggar hak kekayaan intelektual, privasi, atau hak lain pihak ketiga.
+            </li>
+            <li>
+              Pengaturan privasi (<em>Publik</em>, <em>Teman</em>, <em>Hanya Saya</em>) dapat diubah kapan saja
+              oleh pemilik konten. Konten publik dapat dilihat dan dibagikan oleh siapa saja.
+            </li>
+          </ul>
+        </section>
+
+        <section id="penggunaan-terlarang">
+          <h2>4. Penggunaan yang Dilarang</h2>
+          <p>Kamu setuju untuk tidak:</p>
+          <ul>
+            <li>Mengunggah konten ilegal, menyesatkan, ujaran kebencian, pelecehan, ancaman, pornografi, atau kekerasan.</li>
+            <li>Mengunggah malware, virus, atau file berbahaya lainnya, atau mencoba meretas/mengeksploitasi layanan.</li>
+            <li>Mengirim spam, melakukan scraping otomatis secara agresif, atau melewati pembatasan laju (rate limit).</li>
+            <li>Menyamar sebagai orang lain atau memalsukan identitas.</li>
+            <li>Mengganggu, membanjiri, atau membebani infrastruktur layanan secara tidak wajar.</li>
+            <li>Menggunakan layanan untuk aktivitas yang melanggar hukum yang berlaku di Republik Indonesia.</li>
+          </ul>
+        </section>
+
+        <section id="moderasi">
+          <h2>5. Moderasi &amp; Penangguhan</h2>
+          <p>
+            Kami berhak menghapus konten yang melanggar ketentuan ini, membatasi fitur, menonaktifkan akun,
+            atau memblokir akses pengguna apabila diperlukan untuk menjaga keamanan layanan, menegakkan
+            ketentuan, atau memenuhi kewajiban hukum. Kami berupaya melakukan moderasi secara wajar, namun
+            tidak menjamin bahwa setiap konten akan diperiksa terlebih dahulu.
+          </p>
+        </section>
+
+        <section id="penghentian">
+          <h2>6. Penghentian Layanan &amp; Akun</h2>
+          <ul>
+            <li>
+              Kamu dapat berhenti menggunakan layanan kapan saja dan dapat menutup akun secara permanen melalui
+              menu <strong>Pengaturan Akun</strong> di aplikasi.
+            </li>
+            <li>
+              Penutupan akun akan menghapus profil dan konten terkait dari basis data produksi, dengan sisa
+              cadangan/log dihapus paling lambat 30 hari sebagaimana dijelaskan dalam Kebijakan Privasi.
+            </li>
+            <li>
+              Kami dapat menghentikan atau mengubah layanan sewaktu-waktu, sebagian atau seluruhnya, tanpa
+              kewajiban ganti rugi.
+            </li>
+          </ul>
+        </section>
+
+        <section id="layanan-pihak-ketiga">
+          <h2>7. Layanan Pihak Ketiga</h2>
+          <p>
+            Layanan ini menggunakan layanan pihak ketiga seperti Google (Google Sign-In, Google OAuth, dan
+            Google Drive), Cloudflare, dan penyedia hosting/VPS. Penggunaan layanan tersebut juga tunduk pada
+            syarat dan kebijakan masing-masing penyedia. Kami tidak bertanggung jawab atas tindakan atau
+            ketersediaan layanan pihak ketiga tersebut.
+          </p>
+        </section>
+
+        <section id="kekayaan-intelektual">
+          <h2>8. Kekayaan Intelektual</h2>
+          <p>
+            Nama, logo, desain antarmuka, kode, dan materi lain yang disediakan oleh Idebox (kecuali konten
+            yang dibuat pengguna) merupakan milik operator atau pemberi lisensinya dan dilindungi oleh hukum
+            kekayaan intelektual yang berlaku. Kamu tidak boleh menyalin, memodifikasi, atau mendistribusikan
+            materi tersebut tanpa izin tertulis, kecuali untuk penggunaan layanan secara normal.
+          </p>
+        </section>
+
+        <section id="penafian">
+          <h2>9. Penafian &amp; Batasan Tanggung Jawab</h2>
+          <p>
+            Layanan disediakan &ldquo;sebagaimana adanya&rdquo; dan &ldquo;sebagaimana tersedia&rdquo; tanpa
+            jaminan apa pun, baik tersurat maupun tersirat, termasuk jaminan ketersediaan, keakuratan, atau
+            kesesuaian untuk tujuan tertentu. Ini adalah proyek pribadi yang dapat mengalami gangguan,
+            pemeliharaan, atau perubahan sewaktu-waktu.
+          </p>
+          <p>
+            Sejauh diizinkan oleh hukum yang berlaku, operator tidak bertanggung jawab atas kerugian tidak
+            langsung, insidental, atau konsekuensial yang timbul dari penggunaan atau ketidakmampuan
+            menggunakan layanan, termasuk kehilangan data atau keuntungan.
+          </p>
+        </section>
+
+        <section id="perubahan-syarat">
+          <h2>10. Perubahan Syarat</h2>
+          <p>
+            Kami dapat memperbarui Syarat &amp; Ketentuan ini dari waktu ke waktu. Versi terbaru akan selalu
+            tersedia di halaman ini dengan tanggal pembaruan. Penggunaan layanan setelah perubahan berarti kamu
+            menyetujui syarat yang diperbarui.
+          </p>
+        </section>
+
+        <section id="hukum-yang-berlaku">
+          <h2>11. Hukum yang Berlaku</h2>
+          <p>
+            Syarat &amp; Ketentuan ini diatur dan ditafsirkan berdasarkan hukum Republik Indonesia. Setiap
+            perselisihan akan diupayakan untuk diselesaikan secara musyawarah terlebih dahulu.
+          </p>
+        </section>
+
+        <section id="kontak">
+          <h2>12. Kontak</h2>
+          <p>Pertanyaan mengenai Syarat &amp; Ketentuan ini dapat dikirim ke:</p>
+          <ul>
+            <li>Operator: <strong>Habibi (Bie77)</strong> — Idebox</li>
+            <li>Email: <a href="mailto:bie77.habibi@gmail.com">bie77.habibi@gmail.com</a></li>
+            <li>Situs: <a href="https://www.idebox.my.id/">https://www.idebox.my.id</a></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site">
+      <div class="wrap footer-inner">
+        <span>&copy; 2026 Habibi (Bie77) — Idebox Playground</span>
+        <div class="footer-links">
+          <a href="https://www.idebox.my.id/">Beranda</a>
+          <a href="/privacy/">Kebijakan Privasi</a>
+          <a href="/terms/">Syarat &amp; Ketentuan</a>
+          <a href="mailto:bie77.habibi@gmail.com">Kontak</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
