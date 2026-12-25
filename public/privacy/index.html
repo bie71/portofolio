@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,505 +18,505 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <style>
-      :root {
-        color-scheme: dark;
-        --bg: #090d16;
-        --surface: rgba(15, 23, 42, 0.72);
-        --border: rgba(148, 163, 184, 0.16);
-        --text: #e2e8f0;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-        --accent-soft: rgba(56, 189, 248, 0.12);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background:
-          radial-gradient(circle at 15% -10%, rgba(56, 189, 248, 0.14), transparent 42rem),
-          radial-gradient(circle at 95% 0%, rgba(99, 102, 241, 0.12), transparent 36rem),
-          var(--bg);
-        color: var(--text);
-        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        line-height: 1.75;
-        -webkit-font-smoothing: antialiased;
-      }
-      a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      .wrap {
-        max-width: 860px;
-        margin: 0 auto;
-        padding: 0 1.25rem;
-      }
-      header.site {
-        border-bottom: 1px solid var(--border);
-        background: rgba(9, 13, 22, 0.72);
-        backdrop-filter: blur(12px);
-        position: sticky;
-        top: 0;
-        z-index: 10;
-      }
-      .site-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        min-height: 64px;
-        flex-wrap: wrap;
-        padding: 0.65rem 0;
-      }
-      .brand {
-        font-weight: 800;
-        font-size: 1.05rem;
-        letter-spacing: -0.02em;
-        color: #f8fafc;
-      }
-      .brand span {
-        color: var(--accent);
-      }
-      .site-nav {
-        display: flex;
-        align-items: center;
-        gap: 1.15rem;
-        flex-wrap: wrap;
-        font-size: 0.86rem;
-      }
-      .site-nav a {
-        color: var(--muted);
-        font-weight: 500;
-      }
-      .site-nav a:hover,
-      .site-nav a[aria-current='page'] {
-        color: #f8fafc;
-        text-decoration: none;
-      }
-      .site-nav a[aria-current='page'] {
-        color: var(--accent);
-      }
-      main {
-        padding: 3rem 0 4rem;
-      }
-      .doc-head {
-        margin-bottom: 2.25rem;
-        padding-bottom: 1.75rem;
-        border-bottom: 1px solid var(--border);
-      }
-      .eyebrow {
-        display: inline-block;
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 0.72rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--accent);
-        background: var(--accent-soft);
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 999px;
-        padding: 0.28rem 0.75rem;
-        margin-bottom: 1rem;
-      }
-      h1 {
-        margin: 0 0 0.85rem;
-        font-size: clamp(1.75rem, 4vw, 2.5rem);
-        line-height: 1.2;
-        letter-spacing: -0.03em;
-        color: #f8fafc;
-      }
-      .lead {
-        margin: 0;
-        color: var(--muted);
-        font-size: 1rem;
-        max-width: 68ch;
-      }
-      .updated {
-        margin-top: 1rem;
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 0.78rem;
-        color: var(--muted);
-      }
-      section {
-        margin-bottom: 2.25rem;
-      }
-      h2 {
-        margin: 0 0 0.85rem;
-        font-size: 1.2rem;
-        line-height: 1.35;
-        letter-spacing: -0.01em;
-        color: #f1f5f9;
-      }
-      p {
-        margin: 0 0 0.9rem;
-        color: var(--text);
-      }
-      ul,
-      ol {
-        margin: 0 0 0.9rem;
-        padding-left: 1.35rem;
-      }
-      li {
-        margin-bottom: 0.45rem;
-      }
-      li::marker {
-        color: var(--accent);
-      }
-      .callout {
-        margin: 1.25rem 0;
-        padding: 1.1rem 1.25rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 3px solid var(--accent);
-        border-radius: 12px;
-        color: var(--muted);
-        font-size: 0.93rem;
-      }
-      .callout strong {
-        color: #f8fafc;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 1rem 0 1.25rem;
-        font-size: 0.9rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        overflow: hidden;
-      }
-      th,
-      td {
-        text-align: left;
-        vertical-align: top;
-        padding: 0.75rem 0.9rem;
-        border-bottom: 1px solid var(--border);
-      }
-      th {
-        color: #f8fafc;
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        background: rgba(148, 163, 184, 0.06);
-      }
-      tr:last-child td {
-        border-bottom: none;
-      }
-      code {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 0.85em;
-        background: rgba(148, 163, 184, 0.12);
-        border-radius: 5px;
-        padding: 0.1rem 0.35rem;
-        color: #e2e8f0;
-      }
-      footer.site {
-        border-top: 1px solid var(--border);
-        padding: 1.75rem 0 2.25rem;
-        color: var(--muted);
-        font-size: 0.84rem;
-      }
-      .footer-inner {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 1rem;
-        flex-wrap: wrap;
-      }
-      .footer-links {
-        display: flex;
-        gap: 1.15rem;
-        flex-wrap: wrap;
-      }
-      @media (max-width: 640px) {
-        main {
-          padding: 2.25rem 0 3rem;
-        }
-        .site-inner {
-          align-items: flex-start;
-          flex-direction: column;
-          gap: 0.35rem;
-        }
-        table,
-        thead,
-        tbody,
-        th,
-        td,
-        tr {
-          display: block;
-        }
-        thead {
-          display: none;
-        }
-        tr {
-          padding: 0.65rem 0.9rem;
-          border-bottom: 1px solid var(--border);
-        }
-        tr:last-child {
-          border-bottom: none;
-        }
-        td {
-          border: none;
-          padding: 0.2rem 0;
-        }
-        td:first-child {
-          font-weight: 600;
-          color: #f8fafc;
-        }
-      }
-    </style>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('portfolio-theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/legal/legal.css" />
   </head>
   <body>
-    <header class="site">
-      <div class="wrap site-inner">
-        <a class="brand" href="https://www.idebox.my.id/">Idebox<span>.</span></a>
-        <nav class="site-nav" aria-label="Navigasi">
-          <a href="https://www.idebox.my.id/">Beranda</a>
-          <a href="https://playground.idebox.my.id/">Playground</a>
-          <a href="/privacy/" aria-current="page">Kebijakan Privasi</a>
-          <a href="/terms/">Syarat &amp; Ketentuan</a>
+    <!-- Reading Progress Bar -->
+    <div id="scroll-progress" class="scroll-progress-bar" aria-hidden="true"></div>
+
+    <!-- Ambient Background Lighting & Grid -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-glow ambient-glow-1"></div>
+      <div class="ambient-glow ambient-glow-2"></div>
+      <div class="ambient-glow ambient-glow-3"></div>
+      <div class="ambient-grid"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header id="navbar" class="site-header">
+      <div class="container header-container">
+        <a href="https://www.idebox.my.id/" class="brand-logo" aria-label="Bie77 Homepage">
+          <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
+          <span class="availability-badge" title="Open for Work">
+            <span class="pulse-dot"></span>
+            <span class="status-label">Open for Work</span>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navigasi Utama">
+          <ul class="nav-list">
+            <li><a href="https://www.idebox.my.id/" class="nav-link">Beranda</a></li>
+            <li><a href="https://www.idebox.my.id/#about" class="nav-link">Tentang</a></li>
+            <li><a href="https://www.idebox.my.id/#skills" class="nav-link">Keahlian</a></li>
+            <li><a href="https://www.idebox.my.id/#portfolio" class="nav-link">Proyek</a></li>
+            <li><a href="https://www.idebox.my.id/#blog" class="nav-link">Blog</a></li>
+            <li class="nav-dropdown">
+              <button
+                type="button"
+                class="nav-link nav-dropdown-trigger"
+                aria-expanded="false"
+                aria-haspopup="true"
+              >
+                <span>Idebox</span>
+                <svg
+                  class="nav-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div class="nav-dropdown-panel">
+                <ul class="nav-dropdown-menu">
+                  <li><a href="https://www.idebox.my.id/tools" class="nav-dropdown-link">Tools</a></li>
+                  <li><a href="https://www.idebox.my.id/news" class="nav-dropdown-link">News</a></li>
+                  <li><a href="https://www.idebox.my.id/docs" class="nav-dropdown-link">Docs</a></li>
+                  <li>
+                    <a
+                      href="https://playground.idebox.my.id/"
+                      class="nav-dropdown-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Playground</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://arcade.idebox.my.id/"
+                      class="nav-dropdown-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Arcade</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li><a href="https://www.idebox.my.id/#contact" class="nav-link">Kontak</a></li>
+          </ul>
         </nav>
+
+        <div class="header-action">
+          <button
+            id="theme-toggle"
+            class="theme-toggle-btn"
+            type="button"
+            aria-label="Ganti ke mode terang"
+            title="Ganti Tema"
+          >
+            <svg
+              class="sun-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg
+              class="moon-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <button
+            id="menu-toggle"
+            class="menu-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Buka menu navigasi"
+          >
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+            <span class="hamburger-bar"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-drawer" aria-hidden="true">
+        <div class="mobile-nav-inner">
+          <ul class="mobile-nav-list">
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/">Beranda</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/#about">Tentang</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/#skills">Keahlian</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/#portfolio">Proyek</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/#blog">Blog</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/tools">Tools</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/news">News</a></li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/docs">Docs</a></li>
+            <li>
+              <a
+                class="mobile-nav-link"
+                href="https://playground.idebox.my.id/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Playground</a
+              >
+            </li>
+            <li>
+              <a
+                class="mobile-nav-link"
+                href="https://arcade.idebox.my.id/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Arcade</a
+              >
+            </li>
+            <li><a class="mobile-nav-link" href="https://www.idebox.my.id/#contact">Kontak</a></li>
+          </ul>
+          <div class="mobile-nav-footer">
+            <a href="/privacy/" class="active">Kebijakan Privasi</a>
+            <a href="/terms/">Syarat &amp; Ketentuan</a>
+          </div>
+        </div>
       </div>
     </header>
 
-    <main>
-      <div class="wrap">
-        <div class="doc-head">
-          <span class="eyebrow">Legal · Privacy</span>
-          <h1>Kebijakan Privasi</h1>
-          <p class="lead">
-            Kebijakan ini menjelaskan bagaimana <strong>Idebox Playground</strong> dan layanan terkait di
-            <code>idebox.my.id</code> mengumpulkan, menggunakan, menyimpan, dan melindungi data kamu.
-          </p>
-          <p class="updated">Terakhir diperbarui: 25 Desember 2026</p>
-        </div>
-
-        <section id="pendahuluan">
-          <h2>1. Pendahuluan</h2>
-          <p>
-            Idebox Playground (<a href="https://playground.idebox.my.id/">playground.idebox.my.id</a>) adalah
-            aplikasi media sosial ringan yang dikembangkan dan dioperasikan secara pribadi oleh Habibi
-            (&ldquo;Bie77&rdquo;) sebagai bagian dari proyek Idebox. Kebijakan Privasi ini berlaku untuk situs
-            <a href="https://www.idebox.my.id/">www.idebox.my.id</a>,
-            <a href="https://playground.idebox.my.id/">playground.idebox.my.id</a>, dan API
-            <code>api.idebox.my.id</code>.
-          </p>
-          <p>
-            Dengan menggunakan Idebox Playground, kamu menyetujui praktik yang dijelaskan dalam kebijakan ini.
-            Jika kamu tidak setuju, mohon jangan gunakan layanan.
-          </p>
-        </section>
-
-        <section id="data-yang-dikumpulkan">
-          <h2>2. Data yang Kami Kumpulkan</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Kategori</th>
-                <th>Data</th>
-                <th>Tujuan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Akun Google</td>
-                <td>
-                  Nama, alamat email, foto profil, dan ID akun Google yang diberikan saat kamu masuk dengan
-                  <strong>Google Sign-In</strong>.
-                </td>
-                <td>Membuat dan mengelola akun, menampilkan profil, serta mengautentikasi sesi.</td>
-              </tr>
-              <tr>
-                <td>Konten pengguna</td>
-                <td>
-                  Postingan teks atau styled text, gambar yang diunggah, komentar, reaksi, daftar teman dan
-                  permintaan pertemanan, pesan Inbox (termasuk foto sekali lihat), serta pengaturan profil dan
-                  privasi.
-                </td>
-                <td>Menjalankan fitur feed, pertemanan, chat, notifikasi, dan moderasi.</td>
-              </tr>
-              <tr>
-                <td>Media</td>
-                <td>File gambar yang kamu unggah melalui layanan.</td>
-                <td>
-                  Disimpan di penyimpanan yang dikelola operator layanan (Google Drive milik operator atau
-                  penyimpanan objek MinIO self-hosted).
-                </td>
-              </tr>
-              <tr>
-                <td>Data teknis &amp; keamanan</td>
-                <td>
-                  Alamat IP, user agent, waktu akses, token sesi, serta log aktivitas dan keamanan (login,
-                  pembatasan laju/rate limit, dan tindakan moderasi).
-                </td>
-                <td>Menjaga keamanan layanan, mencegah penyalahgunaan/spam, dan memenuhi kebutuhan audit internal.</td>
-              </tr>
-              <tr>
-                <td>Analitik</td>
-                <td>
-                  Statistik kunjungan agregat melalui Umami (self-hosted di
-                  <code>analytics.idebox.my.id</code>), tanpa iklan dan tanpa pelacakan lintas situs.
-                </td>
-                <td>Memahami penggunaan situs secara agregat untuk perbaikan layanan.</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>
-            Kami tidak meminta kata sandi akun Google kamu, dan kami tidak mengakses isi Google Drive pribadi
-            milikmu. Google Drive yang digunakan untuk menyimpan media adalah milik operator layanan.
-          </p>
-        </section>
-
-        <section id="penggunaan-data">
-          <h2>3. Cara Kami Menggunakan Data</h2>
-          <ul>
-            <li>Menyediakan, mengoperasikan, dan memelihara fitur Idebox Playground.</li>
-            <li>Mengautentikasi identitasmu melalui Google Sign-In dan menjaga sesi login.</li>
-            <li>Menampilkan konten kepada pengguna lain sesuai pengaturan privasi yang kamu pilih (Publik, Teman, atau Hanya Saya).</li>
-            <li>Mengirim notifikasi dalam aplikasi terkait komentar, reaksi, permintaan teman, dan pesan Inbox.</li>
-            <li>Mendeteksi, mencegah, dan menangani spam, penyalahgunaan, serta pelanggaran keamanan.</li>
-            <li>Memenuhi kewajiban hukum yang berlaku.</li>
-          </ul>
-          <p>
-            Kami <strong>tidak menjual</strong> data pribadimu, <strong>tidak menggunakan</strong> data untuk iklan
-            bertarget, dan <strong>tidak menggunakannya</strong> untuk melatih model AI pihak ketiga.
-          </p>
-        </section>
-
-        <section id="google-api">
-          <h2>4. Data dari Google API &amp; Limited Use</h2>
-          <p>
-            Informasi yang diterima dari Google API digunakan hanya untuk menyediakan fitur yang terlihat oleh
-            pengguna sebagaimana dijelaskan dalam kebijakan ini (login akun dan penyimpanan media yang diunggah
-            ke penyimpanan operator).
-          </p>
-          <div class="callout">
-            <strong>Google API Services User Data Policy — Limited Use:</strong> Penggunaan dan transfer oleh
-            Idebox Playground atas informasi yang diterima dari Google API akan mematuhi Kebijakan Data Pengguna
-            Layanan API Google (<em>Google API Services User Data Policy</em>), termasuk persyaratan
-            <em>Limited Use</em>.
+    <!-- Main Content -->
+    <main id="main-content" class="legal-main">
+      <div class="container">
+        <div class="legal-layout">
+          <div class="doc-head">
+            <span class="section-tag">Legal · Privacy</span>
+            <h1 class="legal-title">Kebijakan Privasi <span class="gradient-text">Idebox Playground</span></h1>
+            <p class="legal-lead">
+              Kebijakan ini menjelaskan bagaimana <strong>Idebox Playground</strong> dan layanan terkait di
+              <code>idebox.my.id</code> mengumpulkan, menggunakan, menyimpan, dan melindungi data kamu.
+            </p>
+            <div class="legal-meta">
+              <span class="legal-updated">Terakhir diperbarui: 25 Desember 2026</span>
+              <nav class="legal-switch" aria-label="Dokumen legal">
+                <a href="/privacy/" class="active" aria-current="page">Kebijakan Privasi</a>
+                <a href="/terms/">Syarat &amp; Ketentuan</a>
+              </nav>
+            </div>
           </div>
-          <p>
-            Kamu dapat mencabut akses aplikasi kapan saja melalui
-            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer"
-              >Pengaturan Akun Google &rarr; Keamanan &rarr; Aplikasi pihak ketiga</a
-            >.
-          </p>
-        </section>
 
-        <section id="pembagian-data">
-          <h2>5. Pembagian Data</h2>
-          <p>Kami hanya membagikan data dalam situasi berikut:</p>
-          <ul>
-            <li>
-              <strong>Sesuai pengaturan privasimu:</strong> konten berstatus <em>Publik</em> dapat dilihat siapa
-              saja; konten <em>Teman</em> hanya untuk teman yang saling terhubung; konten <em>Hanya Saya</em>
-              tidak ditampilkan ke pengguna lain. Pesan Inbox hanya dapat diakses oleh peserta percakapan.
-            </li>
-            <li>
-              <strong>Penyedia infrastruktur:</strong> Google (Google Sign-In, Google OAuth, dan Google Drive
-              untuk penyimpanan media), Cloudflare (jaringan pengiriman konten dan perlindungan keamanan), serta
-              penyedia VPS tempat layanan dijalankan. Mereka hanya memproses data untuk kepentingan operasional
-              layanan.
-            </li>
-            <li>
-              <strong>Kewajiban hukum:</strong> jika diwajibkan oleh hukum yang berlaku atau diminta oleh
-              otoritas yang berwenang.
-            </li>
-            <li>
-              <strong>Persetujuanmu:</strong> untuk tujuan lain dengan persetujuan eksplisit darimu.
-            </li>
-          </ul>
-        </section>
+          <section id="pendahuluan" class="legal-card">
+            <h2>1. Pendahuluan</h2>
+            <p>
+              Idebox Playground (<a href="https://playground.idebox.my.id/">playground.idebox.my.id</a>) adalah
+              aplikasi media sosial ringan yang dikembangkan dan dioperasikan secara pribadi oleh Habibi
+              (&ldquo;Bie77&rdquo;) sebagai bagian dari proyek Idebox. Kebijakan Privasi ini berlaku untuk situs
+              <a href="https://www.idebox.my.id/">www.idebox.my.id</a>,
+              <a href="https://playground.idebox.my.id/">playground.idebox.my.id</a>, dan API
+              <code>api.idebox.my.id</code>.
+            </p>
+            <p>
+              Dengan menggunakan Idebox Playground, kamu menyetujui praktik yang dijelaskan dalam kebijakan ini.
+              Jika kamu tidak setuju, mohon jangan gunakan layanan.
+            </p>
+          </section>
 
-        <section id="penyimpanan-keamanan">
-          <h2>6. Penyimpanan, Retensi &amp; Keamanan</h2>
-          <ul>
-            <li>
-              Data akun dan konten disimpan di basis data PostgreSQL pada server milik operator; media disimpan
-              di Google Drive operator atau MinIO self-hosted.
-            </li>
-            <li>
-              Konten yang kamu hapus akan dihapus dari layanan. Jika kamu menutup akun secara permanen melalui
-              menu Pengaturan Akun, profil dan konten terkait dihapus dari basis data produksi; sisa cadangan
-              atau log keamanan dihapus paling lambat 30 hari.
-            </li>
-            <li>
-              Kami menerapkan langkah keamanan yang wajar, termasuk enkripsi transportasi HTTPS/TLS, verifikasi
-              token Google di sisi server, hashing kata sandi admin dengan Argon2id, serta rate limiting untuk
-              mencegah penyalahgunaan.
-            </li>
-            <li>
-              Tidak ada metode transmisi atau penyimpanan data yang 100% aman. Meskipun demikian, kami berupaya
-              melindungi data kamu dengan praktik keamanan yang wajar.
-            </li>
-          </ul>
-        </section>
+          <section id="data-yang-dikumpulkan" class="legal-card">
+            <h2>2. Data yang Kami Kumpulkan</h2>
+            <table class="legal-table">
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Data</th>
+                  <th>Tujuan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Akun Google</td>
+                  <td>
+                    Nama, alamat email, foto profil, dan ID akun Google yang diberikan saat kamu masuk dengan
+                    <strong>Google Sign-In</strong>.
+                  </td>
+                  <td>Membuat dan mengelola akun, menampilkan profil, serta mengautentikasi sesi.</td>
+                </tr>
+                <tr>
+                  <td>Konten pengguna</td>
+                  <td>
+                    Postingan teks atau styled text, gambar yang diunggah, komentar, reaksi, daftar teman dan
+                    permintaan pertemanan, pesan Inbox (termasuk foto sekali lihat), serta pengaturan profil dan
+                    privasi.
+                  </td>
+                  <td>Menjalankan fitur feed, pertemanan, chat, notifikasi, dan moderasi.</td>
+                </tr>
+                <tr>
+                  <td>Media</td>
+                  <td>File gambar yang kamu unggah melalui layanan.</td>
+                  <td>
+                    Disimpan di penyimpanan yang dikelola operator layanan (Google Drive milik operator atau
+                    penyimpanan objek MinIO self-hosted).
+                  </td>
+                </tr>
+                <tr>
+                  <td>Data teknis &amp; keamanan</td>
+                  <td>
+                    Alamat IP, user agent, waktu akses, token sesi, serta log aktivitas dan keamanan (login,
+                    pembatasan laju/rate limit, dan tindakan moderasi).
+                  </td>
+                  <td>
+                    Menjaga keamanan layanan, mencegah penyalahgunaan/spam, dan memenuhi kebutuhan audit
+                    internal.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Analitik</td>
+                  <td>
+                    Statistik kunjungan agregat melalui Umami (self-hosted di
+                    <code>analytics.idebox.my.id</code>), tanpa iklan dan tanpa pelacakan lintas situs.
+                  </td>
+                  <td>Memahami penggunaan situs secara agregat untuk perbaikan layanan.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Kami tidak meminta kata sandi akun Google kamu, dan kami tidak mengakses isi Google Drive pribadi
+              milikmu. Google Drive yang digunakan untuk menyimpan media adalah milik operator layanan.
+            </p>
+          </section>
 
-        <section id="hak-pengguna">
-          <h2>7. Hak Kamu</h2>
-          <ul>
-            <li>Akses dan meminta salinan data pribadi yang kami simpan tentangmu.</li>
-            <li>Memperbaiki data yang tidak akurat (nama tampilan dan foto profil dapat diubah di aplikasi).</li>
-            <li>Menghapus konten tertentu atau menutup akun secara permanen dari aplikasi.</li>
-            <li>Mencabut akses Google melalui halaman izin akun Google.</li>
-            <li>Mengajukan pertanyaan atau keberatan terkait privasi melalui email kontak di bawah.</li>
-          </ul>
-          <p>
-            Permintaan dapat dikirim ke <a href="mailto:aicode0777@gmail.com">aicode0777@gmail.com</a>. Kami
-            akan menanggapi dalam waktu yang wajar (umumnya paling lambat 30 hari).
-          </p>
-        </section>
+          <section id="penggunaan-data" class="legal-card">
+            <h2>3. Cara Kami Menggunakan Data</h2>
+            <ul>
+              <li>Menyediakan, mengoperasikan, dan memelihara fitur Idebox Playground.</li>
+              <li>Mengautentikasi identitasmu melalui Google Sign-In dan menjaga sesi login.</li>
+              <li>
+                Menampilkan konten kepada pengguna lain sesuai pengaturan privasi yang kamu pilih (Publik,
+                Teman, atau Hanya Saya).
+              </li>
+              <li>
+                Mengirim notifikasi dalam aplikasi terkait komentar, reaksi, permintaan teman, dan pesan Inbox.
+              </li>
+              <li>Mendeteksi, mencegah, dan menangani spam, penyalahgunaan, serta pelanggaran keamanan.</li>
+              <li>Memenuhi kewajiban hukum yang berlaku.</li>
+            </ul>
+            <p>
+              Kami <strong>tidak menjual</strong> data pribadimu, <strong>tidak menggunakan</strong> data untuk
+              iklan bertarget, dan <strong>tidak menggunakannya</strong> untuk melatih model AI pihak ketiga.
+            </p>
+          </section>
 
-        <section id="anak">
-          <h2>8. Privasi Anak</h2>
-          <p>
-            Layanan ini tidak ditujukan untuk anak di bawah usia 13 tahun (atau usia minimum yang berlaku di
-            yurisdiksimu). Kami tidak dengan sengaja mengumpulkan data pribadi anak-anak. Jika kamu mengetahui
-            adanya akun anak-anak, hubungi kami agar dapat dihapus.
-          </p>
-        </section>
+          <section id="google-api" class="legal-card">
+            <h2>4. Data dari Google API &amp; Limited Use</h2>
+            <p>
+              Informasi yang diterima dari Google API digunakan hanya untuk menyediakan fitur yang terlihat oleh
+              pengguna sebagaimana dijelaskan dalam kebijakan ini (login akun dan penyimpanan media yang
+              diunggah ke penyimpanan operator).
+            </p>
+            <div class="callout">
+              <strong>Google API Services User Data Policy — Limited Use:</strong> Penggunaan dan transfer oleh
+              Idebox Playground atas informasi yang diterima dari Google API akan mematuhi Kebijakan Data
+              Pengguna Layanan API Google (<em>Google API Services User Data Policy</em>), termasuk persyaratan
+              <em>Limited Use</em>.
+            </div>
+            <p>
+              Kamu dapat mencabut akses aplikasi kapan saja melalui
+              <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer"
+                >Pengaturan Akun Google &rarr; Keamanan &rarr; Aplikasi pihak ketiga</a
+              >.
+            </p>
+          </section>
 
-        <section id="perubahan">
-          <h2>9. Perubahan Kebijakan</h2>
-          <p>
-            Kebijakan ini dapat diperbarui dari waktu ke waktu. Perubahan materiil akan diumumkan melalui situs
-            atau halaman ini dengan memperbarui tanggal &ldquo;Terakhir diperbarui&rdquo;. Penggunaan layanan
-            setelah perubahan berarti kamu menyetujui kebijakan yang diperbarui.
-          </p>
-        </section>
+          <section id="pembagian-data" class="legal-card">
+            <h2>5. Pembagian Data</h2>
+            <p>Kami hanya membagikan data dalam situasi berikut:</p>
+            <ul>
+              <li>
+                <strong>Sesuai pengaturan privasimu:</strong> konten berstatus <em>Publik</em> dapat dilihat
+                siapa saja; konten <em>Teman</em> hanya untuk teman yang saling terhubung; konten
+                <em>Hanya Saya</em> tidak ditampilkan ke pengguna lain. Pesan Inbox hanya dapat diakses oleh
+                peserta percakapan.
+              </li>
+              <li>
+                <strong>Penyedia infrastruktur:</strong> Google (Google Sign-In, Google OAuth, dan Google Drive
+                untuk penyimpanan media), Cloudflare (jaringan pengiriman konten dan perlindungan keamanan),
+                serta penyedia VPS tempat layanan dijalankan. Mereka hanya memproses data untuk kepentingan
+                operasional layanan.
+              </li>
+              <li>
+                <strong>Kewajiban hukum:</strong> jika diwajibkan oleh hukum yang berlaku atau diminta oleh
+                otoritas yang berwenang.
+              </li>
+              <li>
+                <strong>Persetujuanmu:</strong> untuk tujuan lain dengan persetujuan eksplisit darimu.
+              </li>
+            </ul>
+          </section>
 
-        <section id="kontak">
-          <h2>10. Kontak</h2>
-          <p>
-            Pertanyaan, permintaan, atau keluhan terkait privasi dapat disampaikan kepada:
-          </p>
-          <ul>
-            <li>Operator: <strong>Habibi (Bie77)</strong> — Idebox</li>
-            <li>Email: <a href="mailto:aicode0777@gmail.com">aicode0777@gmail.com</a></li>
-            <li>Situs: <a href="https://www.idebox.my.id/">https://www.idebox.my.id</a></li>
-          </ul>
-        </section>
+          <section id="penyimpanan-keamanan" class="legal-card">
+            <h2>6. Penyimpanan, Retensi &amp; Keamanan</h2>
+            <ul>
+              <li>
+                Data akun dan konten disimpan di basis data PostgreSQL pada server milik operator; media
+                disimpan di Google Drive operator atau MinIO self-hosted.
+              </li>
+              <li>
+                Konten yang kamu hapus akan dihapus dari layanan. Jika kamu menutup akun secara permanen melalui
+                menu Pengaturan Akun, profil dan konten terkait dihapus dari basis data produksi; sisa cadangan
+                atau log keamanan dihapus paling lambat 30 hari.
+              </li>
+              <li>
+                Kami menerapkan langkah keamanan yang wajar, termasuk enkripsi transportasi HTTPS/TLS,
+                verifikasi token Google di sisi server, hashing kata sandi admin dengan Argon2id, serta rate
+                limiting untuk mencegah penyalahgunaan.
+              </li>
+              <li>
+                Tidak ada metode transmisi atau penyimpanan data yang 100% aman. Meskipun demikian, kami
+                berupaya melindungi data kamu dengan praktik keamanan yang wajar.
+              </li>
+            </ul>
+          </section>
+
+          <section id="hak-pengguna" class="legal-card">
+            <h2>7. Hak Kamu</h2>
+            <ul>
+              <li>Akses dan meminta salinan data pribadi yang kami simpan tentangmu.</li>
+              <li>Memperbaiki data yang tidak akurat (nama tampilan dan foto profil dapat diubah di aplikasi).</li>
+              <li>Menghapus konten tertentu atau menutup akun secara permanen dari aplikasi.</li>
+              <li>Mencabut akses Google melalui halaman izin akun Google.</li>
+              <li>Mengajukan pertanyaan atau keberatan terkait privasi melalui email kontak di bawah.</li>
+            </ul>
+            <p>
+              Permintaan dapat dikirim ke <a href="mailto:aicode0777@gmail.com">aicode0777@gmail.com</a>. Kami
+              akan menanggapi dalam waktu yang wajar (umumnya paling lambat 30 hari).
+            </p>
+          </section>
+
+          <section id="anak" class="legal-card">
+            <h2>8. Privasi Anak</h2>
+            <p>
+              Layanan ini tidak ditujukan untuk anak di bawah usia 13 tahun (atau usia minimum yang berlaku di
+              yurisdiksimu). Kami tidak dengan sengaja mengumpulkan data pribadi anak-anak. Jika kamu mengetahui
+              adanya akun anak-anak, hubungi kami agar dapat dihapus.
+            </p>
+          </section>
+
+          <section id="perubahan" class="legal-card">
+            <h2>9. Perubahan Kebijakan</h2>
+            <p>
+              Kebijakan ini dapat diperbarui dari waktu ke waktu. Perubahan materiil akan diumumkan melalui
+              situs atau halaman ini dengan memperbarui tanggal &ldquo;Terakhir diperbarui&rdquo;. Penggunaan
+              layanan setelah perubahan berarti kamu menyetujui kebijakan yang diperbarui.
+            </p>
+          </section>
+
+          <section id="kontak" class="legal-card">
+            <h2>10. Kontak</h2>
+            <p>Pertanyaan, permintaan, atau keluhan terkait privasi dapat disampaikan kepada:</p>
+            <ul>
+              <li>Operator: <strong>Habibi (Bie77)</strong> — Idebox</li>
+              <li>Email: <a href="mailto:aicode0777@gmail.com">aicode0777@gmail.com</a></li>
+              <li>Situs: <a href="https://www.idebox.my.id/">https://www.idebox.my.id</a></li>
+            </ul>
+          </section>
+        </div>
       </div>
     </main>
 
-    <footer class="site">
-      <div class="wrap footer-inner">
-        <span>&copy; 2026 Habibi (Bie77) — Idebox Playground</span>
-        <div class="footer-links">
-          <a href="https://www.idebox.my.id/">Beranda</a>
-          <a href="/privacy/">Kebijakan Privasi</a>
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a href="https://www.idebox.my.id/" class="brand-logo" aria-label="Bie77.dev Homepage">
+              <span class="logo-text">Bie77<span class="accent-dot">.</span><span class="logo-sub">dev</span></span>
+            </a>
+            <p class="footer-tagline">
+              Rekayasa perangkat lunak modern dengan standar performa, keamanan, dan arsitektur bersih.
+            </p>
+          </div>
+
+          <nav class="footer-nav" aria-label="Navigasi Footer">
+            <ul class="footer-links">
+              <li><a href="https://www.idebox.my.id/">Beranda</a></li>
+              <li><a href="https://www.idebox.my.id/#about">Tentang</a></li>
+              <li><a href="https://www.idebox.my.id/#skills">Keahlian</a></li>
+              <li><a href="https://www.idebox.my.id/#portfolio">Proyek</a></li>
+              <li><a href="https://www.idebox.my.id/#blog">Blog</a></li>
+              <li><a href="https://www.idebox.my.id/tools">Tools</a></li>
+              <li><a href="https://www.idebox.my.id/news">News</a></li>
+              <li><a href="https://www.idebox.my.id/docs">Docs</a></li>
+              <li>
+                <a href="https://playground.idebox.my.id/" target="_blank" rel="noopener noreferrer"
+                  >Playground</a
+                >
+              </li>
+              <li>
+                <a href="https://arcade.idebox.my.id/" target="_blank" rel="noopener noreferrer">Arcade</a>
+              </li>
+              <li><a href="https://www.idebox.my.id/#contact">Kontak</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="footer-bottom">
+          <p class="copyright-text">
+            &copy; 2026 Habibi (Bie77 Habibi). Dikembangkan dengan performa tinggi &amp; tanpa bloat.
+          </p>
+          <div class="footer-location">
+            <span class="location-dot"></span>
+            <span>Serang - Banten</span>
+          </div>
+          <button id="back-to-top" type="button" class="back-to-top-btn" aria-label="Kembali ke atas">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 15l-6-6-6 6" />
+            </svg>
+            <span>Ke Atas</span>
+          </button>
+        </div>
+
+        <div class="footer-legal">
+          <a href="/privacy/" aria-current="page">Kebijakan Privasi</a>
+          <span aria-hidden="true">&middot;</span>
           <a href="/terms/">Syarat &amp; Ketentuan</a>
-          <a href="mailto:aicode0777@gmail.com">Kontak</a>
         </div>
       </div>
     </footer>
+
+    <script src="/legal/legal.js" defer></script>
   </body>
 </html>
