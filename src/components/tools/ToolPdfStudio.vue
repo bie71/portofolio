@@ -254,26 +254,10 @@
       </div>
     </div>
     <p v-if="noTextPages.length" class="tool-alert tool-alert-warn" style="margin-top:0.85rem">
-      Halaman tanpa text layer: {{ noTextPages.join(', ') }} — kemungkinan hasil scan, gunakan OCR (fitur server, Phase 2).
+      Halaman tanpa text layer: {{ noTextPages.join(', ') }} — kemungkinan hasil scan (tidak ada teks yang bisa diekstrak).
     </p>
     <div v-if="pdfError" class="tool-alert tool-alert-error" style="margin-top:0.85rem">{{ pdfError }}</div>
     <div v-if="busy" class="tool-alert tool-alert-warn" style="margin-top:0.85rem">Memproses... {{ progress }}</div>
-  </section>
-
-  <!-- 5. Server-only placeholder -->
-  <section v-else-if="activeTool === 'pdf-secure'" class="tool-panel">
-    <div class="tool-toolbar">
-      <div class="segmented-control">
-        <button type="button" class="seg-btn">Compress</button>
-        <button type="button" class="seg-btn">OCR</button>
-        <button type="button" class="seg-btn">Repair</button>
-        <button type="button" class="seg-btn">Protect / Unlock</button>
-      </div>
-      <span class="privacy-badge-local">Butuh server (Rust VPS)</span>
-    </div>
-    <div class="tool-alert tool-alert-warn">
-      Fitur ini berjalan di server (Phase 2) dan <strong>belum tersedia</strong>. Tool PDF lokal lain (merge, split, watermark, konversi gambar, ekstrak teks) sudah bisa dipakai dari kategori ini.
-    </div>
   </section>
 </template>
 

@@ -137,5 +137,4 @@ export const TOOLS_CATALOG = [
   { id: 'pdf-convert', category: 'pdf', badge: 'PDF', name: 'PDF ↔ Gambar (PNG/JPG)', desc: 'Konversi PDF ke gambar per halaman (DPI 72–300, ZIP) atau gabung gambar JPG/PNG/WebP jadi PDF — 100% lokal', keywords: 'pdf to jpg jpg to pdf png convert image render dpi' },
   { id: 'pdf-edit', category: 'pdf', badge: 'PDF', name: 'Watermark, Nomor Halaman & Metadata PDF', desc: 'Tambah watermark teks, nomor halaman (6 posisi, 3 format), lihat/ubah/hapus metadata — 100% lokal', keywords: 'pdf watermark page number metadata title author edit' },
   { id: 'pdf-extract', category: 'pdf', badge: 'PDF', name: 'Ekstrak Teks dari PDF', desc: 'Ekstrak seluruh teks per halaman, salin atau download .txt — 100% lokal', keywords: 'pdf extract text scan ocr txt copy' },
-  { id: 'pdf-secure', category: 'pdf', badge: 'API', name: 'Compress, OCR, Repair & Protect PDF (Server)', desc: 'Operasi PDF berat via server Rust VPS: compress Ghostscript, OCR ind+eng, repair qpdf, protect/unlock password (Phase 2)', keywords: 'pdf compress ocr unlock protect repair password server api' },
 ];
